@@ -8,14 +8,13 @@ import {
 import {
 	updatePwd,
 	updateUser,
-	updateAvatar
+	getUserClassList
 } from '@/api/user'
 import {
 	getToken,
 	setToken,
 	removeToken
 } from '@/utils/auth'
-import { log } from 'util'
 
 const baseUrl = config.baseUrl
 
@@ -24,7 +23,10 @@ const user = {
 		token: getToken(),
 		roles: storage.get('roles') || '',
 		permissions: storage.get('permissions') || '',
+		roleId: storage.get('roleId') || '',
+		sysUserClassVo: storage.get('sysUserClassVo') || {},
 		userData: (storage.get('userData') && JSON.parse(storage.get('userData'))) || {},
+		userClass: (storage.get('userClass') && JSON.parse(storage.get('userClass'))) || [],
 	},
 
 	mutations: {
@@ -38,6 +40,18 @@ const user = {
 		SET_ROLES: (state, roles) => {
 			state.roles = roles
 			storage.set('roles', roles)
+		},
+		SET_SYSUSERCLASSVO: (state, sysUserClassVo) => {
+			state.sysUserClassVo = sysUserClassVo
+			storage.set('sysUserClassVo', sysUserClassVo)
+		},
+		SET_ROLE_ID: (state, roleId) => {
+			state.roleId = roleId
+			storage.set('roleId', roleId)
+		},
+		SET_USER_CLASS: (state, userClass) => {
+			state.userClass = userClass
+			storage.set('userClass', JSON.stringify(userClass))
 		},
 		SET_PERMISSIONS: (state, permissions) => {
 			state.permissions = permissions
@@ -76,9 +90,11 @@ const user = {
 					if (res.roles && res.roles.length > 0) {
 						commit('SET_ROLES', res.roles)
 						commit('SET_PERMISSIONS', res.permissions)
+						commit('SET_SYSUSERCLASSVO', res.sysUserClassVo)
 					} else {
 						commit('SET_ROLES', ['ROLE_DEFAULT'])
 					}
+					console.log(res.roles, 'sss', res.permissions)
 					commit('SET_USER_DATA', user)
 					resolve(res)
 				}).catch(error => {
@@ -86,7 +102,41 @@ const user = {
 				})
 			})
 		},
-		
+
+		// 获取用户身份
+		GetUserClass({
+			commit,
+			state
+		}) {
+			return new Promise((resolve, reject) => {
+				getUserClassList().then(res => {
+					commit('SET_USER_CLASS', res.userClassVos)
+					commit('SET_ROLE_ID', res.selRoleId)
+					resolve(res)
+				}).catch(error => {
+					reject(error)
+				})
+			})
+		},
+
+		// 切换用户身份
+		SwitchUserClass({
+			commit,
+			state
+		}) {
+			return new Promise((resolve, reject) => {
+				this.dispatch('GetInfo').then(res => {
+					this.dispatch('GetUserClass').then(res => {
+						resolve(true)
+					}).catch(error => {
+						reject(error)
+					})
+				}).catch(error => {
+					reject(error)
+				})
+			})
+		},
+
 		// 修改密码
 		UpdatePwd({
 			commit
@@ -96,14 +146,14 @@ const user = {
 			return new Promise((resolve, reject) => {
 				console.log(oldPassword, newPassword)
 				updatePwd(oldPassword, newPassword).then(res => {
-					this.LogOut()
+					this.dispatch('LogOut')
 					resolve(res)
 				}).catch(error => {
 					reject(error)
 				})
 			})
 		},
-		
+
 		// 修改个人信息
 		UpdateUser({
 			commit
@@ -115,21 +165,6 @@ const user = {
 			return new Promise((resolve, reject) => {
 				console.log(nickName, phonenumber, email, sex)
 				updateUser(nickName, phonenumber, email, sex).then(res => {
-					resolve(res)
-				}).catch(error => {
-					reject(error)
-				})
-			})
-		},
-		
-		// 修改头像
-		UpdateAvatar({
-			commit
-		}, avatarfile) {
-			return new Promise((resolve, reject) => {
-				
-				console.log(avatarfile)
-				updateAvatar(avatarfile).then(res => {
 					resolve(res)
 				}).catch(error => {
 					reject(error)

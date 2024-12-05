@@ -37,6 +37,7 @@ const request = config => {
 				header: config.header,
 				dataType: 'json'
 			}).then(response => {
+				// console.log(response, 'ss', config)
 				let [error, res] = response
 				if (error) {
 					toast('后端接口连接异常')

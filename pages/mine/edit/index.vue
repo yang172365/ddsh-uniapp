@@ -32,7 +32,7 @@
 		data() {
 			return {
 				version: getApp().globalData.config.appInfo.version,
-				avatar: config.baseUrl + this.$store.state.user.userData.avatar || '',
+				avatar: this.$store.state.user.userData.avatar ? config.baseUrl + this.$store.state.user.userData.avatar : 'http://localhost:8080/static/profile.jpg',
 				menuList: [{
 						id: 1,
 						icon: 'icon-user',

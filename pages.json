@@ -46,6 +46,11 @@
 			"navigationBarTitleText": "修改头像"
 		}
 	}, {
+		"path": "pages/mine/identity/index",
+		"style": {
+			"navigationBarTitleText": "我的身份"
+		}
+	}, {
 		"path": "pages/mine/info/index",
 		"style": {
 			"navigationBarTitleText": "个人信息"

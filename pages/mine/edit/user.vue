@@ -45,7 +45,9 @@
 		data() {
 			return {
 				version: getApp().globalData.config.appInfo.version,
-				avatarfile: {},
+				avatarfile: {
+					path: 'http://localhost:8080/static/profile.jpg'
+				},
 				loginForm: {
 					nickName: '',
 					phonenumber: '',
@@ -60,12 +62,14 @@
 			const user = this.$store.state.user.userData
 			if (user && user.userName) {
 				this.loginForm = {
-					nickName: user.userName,
+					nickName: user.nickName,
 					phonenumber: user.phonenumber,
 					email: user.email,
 					sex: user.sex
 				}
-				this.avatarfile.path = config.baseUrl + user.avatar
+				if (user.avatar) {
+					this.avatarfile.path = config.baseUrl + user.avatar
+				}
 			}
 		},
 		computed: {
@@ -88,45 +92,39 @@
 			},
 			handleLogin() {
 				if (this.avatarFlag) {
-					console.log(this.avatarfile, 'sss')
-					// let formData = new FormData();
-					// formdata.append('file', this.avatarfile)
-					// console.log(formData, 'sss')
-					// this.$store.dispatch('UpdateAvatar', this.avatarfile).then(() => {
-
-					// }).catch((err) => {
-					// 	this.$modal.msgError(err)
-					// })
-					// uni.uploadFile({
-					// 	url: '/api/prod-api/system/user/profile/avatar', //仅为示例，非真实的接口地址
-					// 	filePath: this.avatarfile.path,
-					// 	name: this.avatarfile.name,
-					// 	formData: {
-					// 		'avatarfile': this.avatarfile
-					// 	},
-					// 	header: {
-					// 		'authorization': this.$store.state.user.token
-					// 	},
-					// 	success: (uploadFileRes) => {
-					// 		console.log(uploadFileRes.data);
-					// 	}
-					// });
+					console.log(this.avatarfile, 'sss', this.$store.state.user)
+					uni.uploadFile({
+						url: '/api/prod-api/system/user/profile/avatar', //仅为示例，非真实的接口地址
+						filePath: this.avatarfile.path,
+						name: this.avatarfile.name,
+						formData: {
+							'avatarfile': this.avatarfile
+						},
+						header: {
+							'authorization': this.$store.state.user.token
+						},
+						success: (uploadFileRes) => {
+							console.log(uploadFileRes.data);
+							this.avatarfile.path = config.baseUrl + uploadFileRes.data.imgUrl
+						}
+					});
 				}
 				if (this.loginForm.nickName === "") {
 					this.$modal.msgError("请输入您的用户名")
 				} else if (this.loginForm.phonenumber === "") {
 					this.$modal.msgError("请输入您的手机号码")
 				} else if (this.loginForm.email === "") {
-					this.$modal.msgError("请输认您的邮箱")
+					this.$modal.msgError("请输入您的邮箱")
 				} else {
-
-					// this.$store.dispatch('UpdateUser', this.loginForm).then(() => {
-					// 	this.$modal.msgError("修改成功")
-					// 	this.$store.dispatch('GetInfo').then(res => {
-					// 	})
-					// }).catch((err) => {
-					// 	this.$modal.msgError(err)
-					// })
+					this.$store.dispatch('UpdateUser', this.loginForm).then(() => {
+						this.$store.commit('SET_USER_DATA', {
+							...this.$store.state.user.userData,
+							...this.loginForm
+						})
+						this.$modal.showToast('个人信息修改成功')
+					}).catch((err) => {
+						this.$modal.msgError(err)
+					})
 				}
 			}
 		}

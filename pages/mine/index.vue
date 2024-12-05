@@ -2,10 +2,9 @@
 	<view class="mine-container" :style="{height: `${windowHeight}px`}">
 		<!--顶部个人信息栏-->
 		<view class="header-section">
-			<view class="flex padding justify-between" @click="changeUser">
-				<view class="flex align-center">
-					<image :src="avatar" class="cu-avatar xl round"
-						mode="widthFix">
+			<view class="flex padding justify-between">
+				<view class="flex align-center user-flex">
+					<image :src="avatar" class="cu-avatar xl round" mode="widthFix">
 					</image>
 					<view class="user-info">
 						<view class="u_title">
@@ -16,7 +15,7 @@
 						</view>
 					</view>
 				</view>
-				<view class="flex align-center">
+				<view class="flex align-center" @click="changeUser">
 					<view class="iconfont icon-setting" style="font-size: 50rpx;"></view>
 				</view>
 			</view>
@@ -44,7 +43,8 @@
 
 			<view class="menu-list">
 				<view class="list-cell menu-title">我的服务</view>
-				<view v-for="item in menuList" :key="item.id" class="list-cell list-cell-arrow" @click="handleToEditInfo(item)">
+				<view v-for="item in menuList" :key="item.id" class="list-cell list-cell-arrow"
+					@click="handleToEditInfo(item.page)">
 					<view class="menu-item-box">
 						<view class="iconfont menu-icon" :class="item.icon"></view>
 						<view>{{item.name}}</view>
@@ -57,47 +57,47 @@
 </template>
 
 <script>
-import config from '@/config'
+	import config from '@/config'
+
 	export default {
 		data() {
 			return {
-				name: this.$store.state.user.userData.userName || '',
+				name: this.$store.state.user.userData.nickName || '',
 				phonenumber: this.$store.state.user.userData.phonenumber || '',
 				version: getApp().globalData.config.appInfo.version,
-				avatar: config.baseUrl + this.$store.state.user.userData.avatar || '',
-				menuList: [
-					{
+				avatar: this.$store.state.user.userData.avatar ? config.baseUrl + this.$store.state.user.userData.avatar :
+					'http://localhost:8080/static/profile.jpg',
+				menuList: [{
 						id: 1,
 						icon: 'icon-user',
 						name: '我的粉丝',
-						page: 'fans/index.vue'
+						page: 'fans/index'
 					},
 					{
 						id: 2,
 						icon: 'icon-setting',
 						name: '我的二维码',
-						page: 'qrCode/index.vue'
+						page: 'qrCode/index'
 					},
 					{
 						id: 3,
 						icon: 'icon-setting',
 						name: '我的佣金',
-						page: 'commission/index.vue'
+						page: 'commission/index'
 					},
 					{
 						id: 4,
 						icon: 'icon-setting',
 						name: '我的身份',
-						page: 'identity/index.vue'
-					},
-					{
-						id: 5,
-						icon: 'icon-setting',
-						name: '切换身份',
-						page: 'switch/index.vue'
+						page: 'identity/index'
 					}
 				]
 			}
+		},
+		mounted() {
+			this.$store.dispatch('GetUserClass').then(res => {
+
+			})
 		},
 		computed: {
 			windowHeight() {
@@ -108,11 +108,12 @@ import config from '@/config'
 			changeUser() {
 				this.$tab.navigateTo('/pages/mine/edit/index')
 			},
+			handleToEditInfo(page) {
+				this.$tab.navigateTo('/pages/mine/' + page)
+			},
+
 			handleToInfo() {
 				this.$tab.navigateTo('/pages/mine/info/index')
-			},
-			handleToEditInfo() {
-				this.$tab.navigateTo('/pages/mine/info/edit')
 			},
 			handleToSetting() {
 				this.$tab.navigateTo('/pages/mine/setting/index')
@@ -173,20 +174,27 @@ import config from '@/config'
 					font-size: 80rpx;
 				}
 			}
+			
+			.user-flex {
+				width: 90%;
+			}
 
 			.user-info {
+				width: 70%;
 				margin-left: 30rpx;
 
 				.u_title {
-					font-size: 50rpx;
+					font-size: 40rpx;
 					line-height: 60rpx;
 					color: #000;
 					font-weight: 700;
+					overflow: hidden;
+					white-space: nowrap;
+					text-overflow: ellipsis;
 				}
-				
+
 				.u_twxt {
 					color: #ccc;
-					font-size: 36rpx;
 					line-height: 60rpx;
 				}
 			}
@@ -213,17 +221,17 @@ import config from '@/config'
 					}
 				}
 			}
-			
+
 			.menu-list {
 				background-color: #fff;
 				border-radius: 30rpx;
 			}
-			
+
 			.menu-title {
 				font-size: 36rpx;
 				font-weight: 700;
 			}
-			
+
 			.menu-title::after {
 				display: none;
 			}
