@@ -1,8 +1,11 @@
 <template>
 	<view class="mine-container" :style="{height: `${windowHeight}px`}">
-		<view class="mine-header">
+		<view class="mine-header" v-if="userClassVos && userClassVos.length > 0">
 			<view class="mine-data" :class="item.classId === classId ? 'mine-checked' : ''" v-for="item in userClassVos"
 				:key="item.classId" @click="changeUserClass(item.classId)">职位名称：{{item.postName}}</view>
+		</view>
+		<view class="mine-header" v-else>
+			<view class="mine-data">暂无职位</view>
 		</view>
 		<view class="mine-content">
 			<view class="mine-list" v-if="userClassData.mainType === 2">
@@ -53,7 +56,7 @@
 				</view>
 			</view>
 		</view>
-		<view @click="switchRole" class="action-btn">
+		<view @click="switchRole" class="action-btn" v-if="userClassVos && userClassVos.length > 0">
 			<button class="login-btn cu-btn block bg-blue lg round">切换</button>
 		</view>
 	</view>
@@ -90,6 +93,7 @@
 		},
 		mounted() {
 			const user = this.$store.state.user
+			console.log(user, 'uuu');
 			if (user.userClass && user.userClass.length > 0) {
 				this.userClassVos = user.userClass
 			}
@@ -107,7 +111,7 @@
 						}
 					}
 				}).catch((err) => {
-					this.$modal.msgError(err)
+					this.$modal.showToast(err)
 				})
 				getMerchantType().then((res) => {
 					this.merchatType = res.data
@@ -135,7 +139,7 @@
 						}
 					}
 				}).catch((err) => {
-					this.$modal.msgError(err)
+					this.$modal.showToast(err)
 				})
 				getOperateMode().then((res) => {
 					this.operateMode = res.data
@@ -146,7 +150,7 @@
 							'').dictLabel
 					}
 				}).catch((err) => {
-					this.$modal.msgError(err)
+					this.$modal.showToast(err)
 				})
 				getDeptDataScope().then((res) => {
 					this.deptDataScope = res.data
@@ -157,7 +161,7 @@
 							'').dictLabel
 					}
 				}).catch((err) => {
-					this.$modal.msgError(err)
+					this.$modal.showToast(err)
 				})
 				getPostDataScope().then((res) => {
 					this.postDataScope = res.data
@@ -168,7 +172,7 @@
 							'').dictLabel
 					}
 				}).catch((err) => {
-					this.$modal.msgError(err)
+					this.$modal.showToast(err)
 				})
 			}
 		},
@@ -216,7 +220,7 @@
 						this.$modal.showToast('身份切换成功')
 					})
 				}).catch((err) => {
-					this.$modal.msgError(err)
+					this.$modal.showToast(err)
 				})
 			}
 		}

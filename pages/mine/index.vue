@@ -1,6 +1,5 @@
 <template>
 	<view class="mine-container" :style="{height: `${windowHeight}px`}">
-		<!--顶部个人信息栏-->
 		<view class="header-section">
 			<view class="flex padding justify-between">
 				<view class="flex align-center user-flex">
@@ -22,32 +21,19 @@
 		</view>
 
 		<view class="content-section">
-			<!--      <view class="mine-actions grid col-4 text-center">
-        <view class="action-item" @click="handleJiaoLiuQun">
-          <view class="iconfont icon-friendfill text-pink icon"></view>
-          <text class="text">交流群</text>
-        </view>
-        <view class="action-item" @click="handleBuilding">
-          <view class="iconfont icon-service text-blue icon"></view>
-          <text class="text">在线客服</text>
-        </view>
-        <view class="action-item" @click="handleBuilding">
-          <view class="iconfont icon-community text-mauve icon"></view>
-          <text class="text">反馈社区</text>
-        </view>
-        <view class="action-item" @click="handleBuilding">
-          <view class="iconfont icon-dianzan text-green icon"></view>
-          <text class="text">点赞我们</text>
-        </view>
-      </view> -->
-
 			<view class="menu-list">
 				<view class="list-cell menu-title">我的服务</view>
 				<view v-for="item in menuList" :key="item.id" class="list-cell list-cell-arrow"
-					@click="handleToEditInfo(item.page)">
+					@click="handleToEditInfo(item.page, item.id)">
 					<view class="menu-item-box">
 						<view class="iconfont menu-icon" :class="item.icon"></view>
 						<view>{{item.name}}</view>
+					</view>
+				</view>
+				<view class="list-cell list-cell-arrow" @click="handleLogout">
+					<view class="menu-item-box">
+						<view class="iconfont menu-icon icon-setting"></view>
+						<view>退出登录</view>
 					</view>
 				</view>
 			</view>
@@ -64,9 +50,8 @@
 			return {
 				name: this.$store.state.user.userData.nickName || '',
 				phonenumber: this.$store.state.user.userData.phonenumber || '',
-				version: getApp().globalData.config.appInfo.version,
 				avatar: this.$store.state.user.userData.avatar ? config.baseUrl + this.$store.state.user.userData.avatar :
-					'http://localhost:8080/static/profile.jpg',
+					'/static/profile.jpg',
 				menuList: [{
 						id: 1,
 						icon: 'icon-user',
@@ -96,7 +81,7 @@
 		},
 		mounted() {
 			this.$store.dispatch('GetUserClass').then(res => {
-
+				console.log(res, 'userClass 1')
 			})
 		},
 		computed: {
@@ -108,40 +93,20 @@
 			changeUser() {
 				this.$tab.navigateTo('/pages/mine/edit/index')
 			},
-			handleToEditInfo(page) {
+			handleToEditInfo(page, id) {
+				if (id !== 4) {
+					this.$modal.showToast('模块建设中~')
+					return
+				}
 				this.$tab.navigateTo('/pages/mine/' + page)
 			},
-
-			handleToInfo() {
-				this.$tab.navigateTo('/pages/mine/info/index')
-			},
-			handleToSetting() {
-				this.$tab.navigateTo('/pages/mine/setting/index')
-			},
-			handleToLogin() {
-				this.$tab.reLaunch('/pages/login')
-			},
-			handleToAvatar() {
-				this.$tab.navigateTo('/pages/mine/avatar/index')
-			},
 			handleLogout() {
-				this.$modal.confirm('确定注销并退出系统吗？').then(() => {
+				this.$modal.confirm('确定退出登录吗？').then(() => {
 					this.$store.dispatch('LogOut').then(() => {
-						this.$tab.reLaunch('/pages/index')
+						console.log(this.$store.state.user)
+						this.$tab.reLaunch('/pages/login')
 					})
 				})
-			},
-			handleHelp() {
-				this.$tab.navigateTo('/pages/mine/help/index')
-			},
-			handleAbout() {
-				this.$tab.navigateTo('/pages/mine/about/index')
-			},
-			handleJiaoLiuQun() {
-				this.$modal.showToast('QQ群：①133713780、②146013835')
-			},
-			handleBuilding() {
-				this.$modal.showToast('模块建设中~')
 			}
 		}
 	}

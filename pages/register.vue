@@ -74,15 +74,15 @@
       // 注册方法
       async handleRegister() {
         if (this.registerForm.username === "") {
-          this.$modal.msgError("请输入您的账号")
+          this.$modal.showToast("请输入您的账号")
         } else if (this.registerForm.password === "") {
-          this.$modal.msgError("请输入您的密码")
+          this.$modal.showToast("请输入您的密码")
         } else if (this.registerForm.confirmPassword === "") {
-          this.$modal.msgError("请再次输入您的密码")
+          this.$modal.showToast("请再次输入您的密码")
         } else if (this.registerForm.password !== this.registerForm.confirmPassword) {
-          this.$modal.msgError("两次输入的密码不一致")
+          this.$modal.showToast("两次输入的密码不一致")
         } else if (this.registerForm.code === "" && this.captchaEnabled) {
-          this.$modal.msgError("请输入验证码")
+          this.$modal.showToast("请输入验证码")
         } else {
           this.$modal.loading("注册中，请耐心等待...")
           this.register()

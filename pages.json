@@ -2,23 +2,54 @@
 	"pages": [{
 		"path": "pages/login",
 		"style": {
-			"navigationBarTitleText": "登录"
+			"navigationBarTitleText": "登录",
+			"navigationStyle": "custom"
 		}
 	}, {
 		"path": "pages/register",
 		"style": {
-			"navigationBarTitleText": "注册"
+			"navigationBarTitleText": "注册",
+			"navigationStyle": "custom"
 		}
 	}, {
 		"path": "pages/index",
 		"style": {
-			"navigationBarTitleText": "若依移动端框架",
-			"navigationStyle": "custom"
+			"navigationBarTitleText": "若依移动端框架"
 		}
 	}, {
 		"path": "pages/work/index",
 		"style": {
 			"navigationBarTitleText": "工作台"
+		}
+	}, {
+		"path": "pages/orderProcessing/index",
+		"style": {
+			"navigationBarTitleText": "订单处理"
+		}
+	}, {
+		"path": "pages/orderDelivery/index",
+		"style": {
+			"navigationBarTitleText": "订单配送"
+		}
+	}, {
+		"path": "pages/orderDelivery/content",
+		"style": {
+			"navigationBarTitleText": "配送节点"
+		}
+	}, {
+		"path": "pages/orderDelivery/detail",
+		"style": {
+			"navigationBarTitleText": "配送详情"
+		}
+	}, {
+		"path": "pages/operate/index",
+		"style": {
+			"navigationBarTitleText": "订单操作"
+		}
+	}, {
+		"path": "pages/operate/detail",
+		"style": {
+			"navigationBarTitleText": "理货详情"
 		}
 	}, {
 		"path": "pages/mine/index",
@@ -66,21 +97,6 @@
 			"navigationBarTitleText": "修改密码"
 		}
 	}, {
-		"path": "pages/mine/setting/index",
-		"style": {
-			"navigationBarTitleText": "应用设置"
-		}
-	}, {
-		"path": "pages/mine/help/index",
-		"style": {
-			"navigationBarTitleText": "常见问题"
-		}
-	}, {
-		"path": "pages/mine/about/index",
-		"style": {
-			"navigationBarTitleText": "关于我们"
-		}
-	}, {
 		"path": "pages/common/webview/index",
 		"style": {
 			"navigationBarTitleText": "浏览网页"
@@ -96,6 +112,9 @@
 		"selectedColor": "#000000",
 		"borderStyle": "white",
 		"backgroundColor": "#ffffff",
+		"fontSize": "30px",
+		"height": "100px",
+		"iconWidth": "40px",
 		"list": [{
 			"pagePath": "pages/index",
 			"iconPath": "static/images/tabbar/home.png",

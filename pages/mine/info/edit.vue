@@ -120,8 +120,8 @@
   .button {
     display: flex;
     align-items: center;
-    height: 35px;
-    line-height: 35px;
-    margin-left: 10px;
+    height: 70rpx;
+    line-height: 70rpx;
+    margin-left: 20rpx;
   }
 </style>

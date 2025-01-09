@@ -24,6 +24,7 @@ const user = {
 		roles: storage.get('roles') || '',
 		permissions: storage.get('permissions') || '',
 		roleId: storage.get('roleId') || '',
+		sysRole: storage.get('sysRole') || {},
 		sysUserClassVo: storage.get('sysUserClassVo') || {},
 		userData: (storage.get('userData') && JSON.parse(storage.get('userData'))) || {},
 		userClass: (storage.get('userClass') && JSON.parse(storage.get('userClass'))) || [],
@@ -40,6 +41,10 @@ const user = {
 		SET_ROLES: (state, roles) => {
 			state.roles = roles
 			storage.set('roles', roles)
+		},
+		SET_SYSROLES: (state, sysRole) => {
+			state.sysRole = sysRole
+			storage.set('sysRole', sysRole)
 		},
 		SET_SYSUSERCLASSVO: (state, sysUserClassVo) => {
 			state.sysUserClassVo = sysUserClassVo
@@ -89,6 +94,7 @@ const user = {
 					const user = res.user
 					if (res.roles && res.roles.length > 0) {
 						commit('SET_ROLES', res.roles)
+						commit('SET_SYSROLES', res.sysRole)
 						commit('SET_PERMISSIONS', res.permissions)
 						commit('SET_SYSUSERCLASSVO', res.sysUserClassVo)
 					} else {
@@ -112,6 +118,7 @@ const user = {
 				getUserClassList().then(res => {
 					commit('SET_USER_CLASS', res.userClassVos)
 					commit('SET_ROLE_ID', res.selRoleId)
+					console.log(res, 'userClass 2', this.userClass)
 					resolve(res)
 				}).catch(error => {
 					reject(error)
@@ -182,6 +189,8 @@ const user = {
 					commit('SET_TOKEN', '')
 					commit('SET_USER_DATA', {})
 					commit('SET_ROLES', [])
+					commit('SET_SYSROLES', {})
+					commit('SET_SYSUSERCLASSVO', {})
 					commit('SET_PERMISSIONS', [])
 					removeToken()
 					storage.clean()

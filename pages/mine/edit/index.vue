@@ -21,7 +21,6 @@
 			<button @click="changePassword" class="login-btn cu-btn block bg-blue lg round">修改密码</button>
 		</view>
 	</view>
-	</view>
 </template>
 
 <script>
@@ -32,7 +31,7 @@
 		data() {
 			return {
 				version: getApp().globalData.config.appInfo.version,
-				avatar: this.$store.state.user.userData.avatar ? config.baseUrl + this.$store.state.user.userData.avatar : 'http://localhost:8080/static/profile.jpg',
+				avatar: this.$store.state.user.userData.avatar ? config.baseUrl + this.$store.state.user.userData.avatar : '/static/profile.jpg',
 				menuList: [{
 						id: 1,
 						icon: 'icon-user',
@@ -100,21 +99,6 @@
 				this.$tab.navigateTo('/pages/mine/edit/password')
 			},
 			
-			handleToInfo() {
-				this.$tab.navigateTo('/pages/mine/info/index')
-			},
-			handleToEditInfo() {
-				this.$tab.navigateTo('/pages/mine/info/edit')
-			},
-			handleToSetting() {
-				this.$tab.navigateTo('/pages/mine/setting/index')
-			},
-			handleToLogin() {
-				this.$tab.reLaunch('/pages/login')
-			},
-			handleToAvatar() {
-				this.$tab.navigateTo('/pages/mine/avatar/index')
-			},
 			handleLogout() {
 				this.$modal.confirm('确定注销并退出系统吗？').then(() => {
 					this.$store.dispatch('LogOut').then(() => {
@@ -122,18 +106,6 @@
 					})
 				})
 			},
-			handleHelp() {
-				this.$tab.navigateTo('/pages/mine/help/index')
-			},
-			handleAbout() {
-				this.$tab.navigateTo('/pages/mine/about/index')
-			},
-			handleJiaoLiuQun() {
-				this.$modal.showToast('QQ群：①133713780、②146013835')
-			},
-			handleBuilding() {
-				this.$modal.showToast('模块建设中~')
-			}
 		}
 	}
 </script>
@@ -147,11 +119,10 @@
 		width: 100%;
 		height: 100%;
 
-
 		.header-section {
 			display: flex;
 			justify-content: center;
-			margin: 30rpx;
+			padding: 30rpx;
 
 			.xl {
 				width: 200rpx;

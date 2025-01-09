@@ -34,7 +34,6 @@
 			</view>
 		</view>
 	</view>
-	</view>
 </template>
 
 <script>
@@ -46,7 +45,7 @@
 			return {
 				version: getApp().globalData.config.appInfo.version,
 				avatarfile: {
-					path: 'http://localhost:8080/static/profile.jpg'
+					path: '/static/profile.jpg'
 				},
 				loginForm: {
 					nickName: '',
@@ -110,11 +109,11 @@
 					});
 				}
 				if (this.loginForm.nickName === "") {
-					this.$modal.msgError("请输入您的用户名")
+					this.$modal.showToast("请输入您的用户名")
 				} else if (this.loginForm.phonenumber === "") {
-					this.$modal.msgError("请输入您的手机号码")
+					this.$modal.showToast("请输入您的手机号码")
 				} else if (this.loginForm.email === "") {
-					this.$modal.msgError("请输入您的邮箱")
+					this.$modal.showToast("请输入您的邮箱")
 				} else {
 					this.$store.dispatch('UpdateUser', this.loginForm).then(() => {
 						this.$store.commit('SET_USER_DATA', {
@@ -123,7 +122,7 @@
 						})
 						this.$modal.showToast('个人信息修改成功')
 					}).catch((err) => {
-						this.$modal.msgError(err)
+						this.$modal.showToast(err)
 					})
 				}
 			}
@@ -157,7 +156,7 @@
 			border-bottom: 2rpx solid #ccc;
 
 			.text {
-				width: 130rpx;
+				width: 140rpx;
 			}
 
 			.input {

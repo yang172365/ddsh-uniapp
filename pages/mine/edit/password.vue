@@ -21,7 +21,6 @@
 			</view>
 		</view>
 	</view>
-	</view>
 </template>
 
 <script>
@@ -47,18 +46,18 @@
 		methods: {
 			handleLogin() {
 				if (this.loginForm.oldPassword === "") {
-					this.$modal.msgError("请输入您的旧密码")
+					this.$modal.showToast("请输入您的旧密码")
 				} else if (this.loginForm.newPassword === "") {
-					this.$modal.msgError("请输入您的新密码")
+					this.$modal.showToast("请输入您的新密码")
 				} else if (this.loginForm.password === "") {
-					this.$modal.msgError("请输认您的新密码")
+					this.$modal.showToast("请输认您的新密码")
 				} else if (this.loginForm.password !== this.loginForm.newPassword) {
-					this.$modal.msgError("您两次输入的新密码不相同")
+					this.$modal.showToast("您两次输入的新密码不相同")
 				} else {
 					this.$store.dispatch('UpdatePwd', this.loginForm).then(() => {
 						this.$tab.reLaunch('/pages/login')
 					}).catch((err) => {
-						this.$modal.msgError(err)
+						this.$modal.showToast(err)
 					})
 				}
 			}
@@ -82,7 +81,7 @@
 			border-bottom: 2rpx solid #ccc;
 
 			.text {
-				width: 130rpx;
+				width: 140rpx;
 			}
 
 			.input {

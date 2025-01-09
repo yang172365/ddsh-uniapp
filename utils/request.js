@@ -11,7 +11,7 @@ import {
 } from '@/utils/common'
 
 let timeout = 10000
-const baseUrl = config.baseUrl
+let baseUrl = config.baseUrl
 
 const request = config => {
 	// 是否需要设置 token
@@ -31,21 +31,26 @@ const request = config => {
 		uni.request({
 				method: config.method || 'get',
 				timeout: config.timeout || timeout,
-				// url: config.baseUrl || baseUrl + config.url,
-				url:  '/api/prod-api' + config.url,
+				// url: baseUrl + config.url,
+				url:  '/api' + config.url,
 				data: config.data,
 				header: config.header,
 				dataType: 'json'
 			}).then(response => {
-				// console.log(response, 'ss', config)
+				console.log(response, 'request-success', baseUrl + config.url)
 				let [error, res] = response
+				console.log(error, 'ss', res, Boolean(error), Boolean(res && (res.statusCode === 500 || res.data.code === 500)))
 				if (error) {
-					toast('后端接口连接异常')
 					reject('后端接口连接异常')
+					return
+				}
+				if (res && (res.statusCode === 500 || res.data.code === 500)) {
+					reject(res.data.msg || '后端接口连接异常')
 					return
 				}
 				const code = res.data.code || 200
 				const msg = errorCode[code] || res.data.msg || errorCode['default']
+				
 				if (code === 401) {
 					showConfirm('登录状态已过期，您可以继续留在该页面，或者重新登录?').then(res => {
 						if (res.confirm) {
@@ -67,6 +72,7 @@ const request = config => {
 				resolve(res.data)
 			})
 			.catch(error => {
+				console.log(error, 'request-error')
 				let {
 					message
 				} = error

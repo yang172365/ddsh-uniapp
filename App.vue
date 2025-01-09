@@ -1,6 +1,5 @@
 <script>
   import config from './config'
-  import store from '@/store'
   import { getToken } from '@/utils/auth'
 
   export default {
@@ -30,5 +29,6 @@
 </script>
 
 <style lang="scss">
-  @import '@/static/scss/index.scss'
+  @import '@/static/scss/index.scss';
+  @import "@/uni_modules/uview-ui/index.scss";
 </style>

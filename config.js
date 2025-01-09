@@ -1,7 +1,8 @@
 // 应用全局配置
 module.exports = {
 	// baseUrl: 'https://vue.ruoyi.vip/prod-api',
-	baseUrl: 'http://192.168.10.3:20002/prod-api',
+	// baseUrl: 'http://192.168.10.3:20005/prod-api',
+	baseUrl: 'https://paysz.hzqiyun.com/prod-api',
 	// baseUrl: 'http://localhost:8080',
 	// 应用信息
 	appInfo: {
