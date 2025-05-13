@@ -428,371 +428,382 @@ export default {
 </style> -->
 
 <template>
-    <view class="index">
-        <view class="index-content">
-            <u-picker
-                :show="showPickerProcessing"
-                :columns="columnsProcessing"
-                keyName="name"
-                @confirm="handleConfirmProcessing"
-                @cancel="handleConfrimProcessing"
-            ></u-picker>
-            <u-picker
-                :show="showPickerText"
-                :columns="columns"
-                keyName="name"
-                ref="uPicker"
-                @confirm="handleConfirmText"
-                @change="handleChange"
-                @cancel="handleConfrimText"
-            ></u-picker>
-            <view class="order">
-                <view
-                    class="item"
-                    v-for="item in dataList"
-                    :key="item.id"
-                    @click="handlePage(item)"
-                >
-                    <image
-                        :src="item.image"
-                        class="cu-avatar xl"
-                        mode="widthFix"
-                    />
-                    <text>{{ item.text }}</text>
-                </view>
-            </view>
-        </view>
-    </view>
+	<view class="index">
+		<view class="index-content">
+			<u-picker :show="showPickerProcessing" :columns="columnsProcessing" keyName="merchantName"
+				@confirm="handleConfirmProcessing" @cancel="handleConfrimProcessing"></u-picker>
+			<u-picker :show="showPickerText" :columns="columns" keyName="name" ref="uPicker"
+				@confirm="handleConfirmText" @change="handleChange" @cancel="handleConfrimText"></u-picker>
+			<view class="order">
+				<view class="item" v-for="item in dataList" :key="item.id" @click="handlePage(item)">
+					<image :src="item.image" class="cu-avatar xl" mode="widthFix" />
+					<text>{{ item.text }}</text>
+				</view>
+			</view>
+		</view>
+	</view>
 </template>
 
 <script>
-import OrderHeader from "@/components/OrderHeader";
-import OrderStatus from "@/components/OrderStatus";
-import OrderButton from "@/components/OrderButton";
-import OrderExpand from "@/components/OrderExpand";
-import OrderServiceStoreContent from "@/components/OrderContent/serviceStore.vue";
-import OrderMerchantContent from "@/components/OrderContent/merchant.vue";
+	import OrderHeader from "@/components/OrderHeader";
+	import OrderStatus from "@/components/OrderStatus";
+	import OrderButton from "@/components/OrderButton";
+	import OrderExpand from "@/components/OrderExpand";
+	import OrderServiceStoreContent from "@/components/OrderContent/serviceStore.vue";
+	import OrderMerchantContent from "@/components/OrderContent/merchant.vue";
+	import {
+		commodityMerchantList,
+	} from "@/api/system/userOrder"
+	export default {
+		data() {
+			return {
+				dataList: [{
+						id: 1,
+						image: "/static/profile.jpg",
+						text: "订单处理",
+						page: "/pages/orderProcessing/index",
+						title: "商户",
+					},
+					{
+						id: 2,
+						image: "/static/profile.jpg",
+						text: "订单管理",
+						page: "/pages/orderProcessing/index",
+						title: "商户",
+					},
+					{
+						id: 3,
+						image: "/static/profile.jpg",
+						text: "订单配送",
+						page: "/pages/orderDelivery/index",
+						title: "商户",
+					},
+					{
+						id: 4,
+						image: "/static/profile.jpg",
+						text: "客户服务",
+						page: "/pages/orderProcessing/index",
+						title: "商户",
+					},
+				],
+				optionText: {
+					name: "",
+					value: "",
+				},
+				columnsProcessing: [],
+				columns: [],
+				columnsText: [
+					[],
+					[]
+				],
+				columnsDelivery: [{
+						id: 1,
+						name: "七星街道商户",
+						value: "1",
+						children: [{
+								id: 1,
+								name: "路线1",
+								value: "11",
+							},
+							{
+								id: 2,
+								name: "路线2",
+								value: "12",
+							},
+						],
+					},
+					{
+						id: 2,
+						name: "八里桥道商户",
+						value: "2",
+						children: [{
+								id: 3,
+								name: "路线3",
+								value: "21",
+							},
+							{
+								id: 4,
+								name: "路线4",
+								value: "22",
+							},
+						],
+					},
+				],
+				showPickerProcessing: false,
+				showPickerText: false,
+				pickerTitle: "",
+				optionModal: 1,
+				orderHeader: {
+					id: 1,
+					name: "名称1",
+					phone: "1377656324",
+					node: "节点名称",
+					num: 6,
+					address: "新昌",
+					flag: true,
+					expand: false,
+					children: [],
+					type: 1,
+				},
+				orderStatus: {
+					id: 1,
+					name: "服务门店商户名称",
+					status: "订单状态",
+					num: 3423,
+				},
+				orderButton: [{
+						id: 1,
+						name: "完成",
+						handle: this.handleComplete,
+					},
+					{
+						id: 2,
+						name: "核销",
+						handle: this.handleWriteOff,
+					},
+				],
+				orderServiceStoreContent: {
+					id: 1,
+					name: "人员",
+					phone: "1377656324",
+					time: "2024-12-12 10：43：23",
+					nameSecond: "人员2",
+					phoneSecond: "1377656324",
+					startTime: "2024-12-13 10：43：23",
+					endTime: "2024-12-13 11：31：30",
+				},
+				orderMerchantContent: {
+					id: 1,
+					name: "人员",
+					phone: "1377656324",
+					startTime: "2024-12-13 10：43：23",
+					endTime: "2024-12-13 11：31：30",
+				},
+				valId: ''
+			};
+		},
 
-export default {
-    data() {
-        return {
-            dataList: [
-                {
-                    id: 1,
-                    image: "/static/profile.jpg",
-                    text: "订单处理",
-                    page: "/pages/orderProcessing/index",
-                    title: "商户",
-                },
-                {
-                    id: 2,
-                    image: "/static/profile.jpg",
-                    text: "订单管理",
-                    page: "/pages/orderProcessing/index",
-                    title: "商户",
-                },
-                {
-                    id: 3,
-                    image: "/static/profile.jpg",
-                    text: "订单配送",
-                    page: "/pages/orderDelivery/index",
-                    title: "商户",
-                },
-                {
-                    id: 4,
-                    image: "/static/profile.jpg",
-                    text: "客户服务",
-                    page: "/pages/orderProcessing/index",
-                    title: "商户",
-                },
-            ],
-            optionText: {
-                name: "",
-                value: "",
-            },
-            columnsProcessing: [
-                [
-                    {
-                        id: 1,
-                        name: "七星街道商户",
-                    },
-                    {
-                        id: 2,
-                        name: "八里桥道商户",
-                    },
-                ],
-            ],
-            columns: [],
-            columnsText: [[], []],
-            columnsDelivery: [
-                {
-                    id: 1,
-                    name: "七星街道商户",
-                    value: "1",
-                    children: [
-                        {
-                            id: 1,
-                            name: "路线1",
-                            value: "11",
-                        },
-                        {
-                            id: 2,
-                            name: "路线2",
-                            value: "12",
-                        },
-                    ],
-                },
-                {
-                    id: 2,
-                    name: "八里桥道商户",
-                    value: "2",
-                    children: [
-                        {
-                            id: 3,
-                            name: "路线3",
-                            value: "21",
-                        },
-                        {
-                            id: 4,
-                            name: "路线4",
-                            value: "22",
-                        },
-                    ],
-                },
-            ],
-            showPickerProcessing: false,
-            showPickerText: false,
-            pickerTitle: "",
-            optionModal: 1,
-            orderHeader: {
-                id: 1,
-                name: "名称1",
-                phone: "1377656324",
-                node: "节点名称",
-                num: 6,
-                address: "新昌",
-                flag: true,
-                expand: false,
-                children: [],
-                type: 1,
-            },
-            orderStatus: {
-                id: 1,
-                name: "服务门店商户名称",
-                status: "订单状态",
-                num: 3423,
-            },
-            orderButton: [
-                {
-                    id: 1,
-                    name: "完成",
-                    handle: this.handleComplete,
-                },
-                {
-                    id: 2,
-                    name: "核销",
-                    handle: this.handleWriteOff,
-                },
-            ],
-            orderServiceStoreContent: {
-                id: 1,
-                name: "人员",
-                phone: "1377656324",
-                time: "2024-12-12 10：43：23",
-                nameSecond: "人员2",
-                phoneSecond: "1377656324",
-                startTime: "2024-12-13 10：43：23",
-                endTime: "2024-12-13 11：31：30",
-            },
-            orderMerchantContent: {
-                id: 1,
-                name: "人员",
-                phone: "1377656324",
-                startTime: "2024-12-13 10：43：23",
-                endTime: "2024-12-13 11：31：30",
-            },
-        };
-    },
-    components: {
-        OrderHeader,
-        OrderStatus,
-        OrderButton,
-        OrderExpand,
-        OrderServiceStoreContent,
-        OrderMerchantContent,
-    },
-    methods: {
-        handlePage(val) {
-            this.pickerTitle = "请选择" + val.title;
-            this.pageData = val;
-            if (val.id === 1) {
-                this.showPickerProcessing = true;
-            } else if (val.id === 3) {
-                this.columnsText[0] = this.columnsDelivery;
-                this.columnsText[1] = this.columnsDelivery[0].children;
-                this.columns = this.columnsText
-                this.showPickerText = true;
-            }
-            // console.log(val.id, "v", this.columns);
-        },
-        handleChange(e) {
-            const {
-                columnIndex,
-                value,
-                values,
-                index,
-                picker = this.$refs.uPicker,
-            } = e;
-            // console.log(index, columnIndex, "handleChange", value, values);
-            if (columnIndex === 0) {
-                picker.setColumnValues(1, values[0][index].children);
-            }
-        },
-        handleConfirmProcessing(val) {
-            this.showPickerProcessing = false;
-            this.$tab.navigateTo(
-                this.pageData.page + "?data=" + JSON.stringify(val.value[0])
-            );
-        },
-        handleConfirmText(val) {
-            console.log(val, "te", this.columnsText);
-            let data = {};
-            let node = val.value[1]
-                ? val.value[1]
-                : this.columns[0][0].children[0];
-            data = {
-                ...val.value[0],
-                node: node,
-            };
-            this.showPickerText = false;
-            this.$tab.navigateTo(
-                this.pageData.page + "?data=" + JSON.stringify(data)
-            );
-        },
-        handleConfrimProcessing() {
-            this.showPickerProcessing = false;
-        },
-        handleConfrimText() {
-            this.showPickerText = false;
-            this.$refs.uPicker.setIndexs([0, 0], true);
-        },
-        handleComplete(val) {
-            console.log("完成", val);
-        },
-        handleWriteOff(val) {
-            console.log("核销", val);
-        },
-    },
-};
+		components: {
+			OrderHeader,
+			OrderStatus,
+			OrderButton,
+			OrderExpand,
+			OrderServiceStoreContent,
+			OrderMerchantContent,
+		},
+		onLoad() {
+
+
+		},
+		methods: {
+			handlePage(val) {
+				this.valId = val.id
+				if (this.valId == 1) {
+					this.$tab.navigateTo(
+						'/pages/orderProcessingA/choose'
+					);
+				}else if (this.valId == 3) {
+					this.$tab.navigateTo(
+						'/pages/delivery/choose'
+					);
+				}else if (this.valId == 2) {
+					this.$tab.navigateTo(
+						'/pages/transfer/choose'
+					);
+				}
+				// console.log('val', val);
+				// this.columnsProcessing = []
+				// if (val.id <= 3) {
+				// 	commodityMerchantList().then(res => {
+				// 		if (res.code == 200) {
+				// 			this.showPickerProcessing = true;
+				// 			this.columnsProcessing.push(res.rows)
+				// 		}
+				// 	})
+				// }
+				// this.pickerTitle = "请选择" + val.title;
+				// this.pageData = val;
+				// if (val.id === 1) {
+				// 	this.showPickerProcessing = true;
+				// } else if (val.id === 3) {
+				// 	this.columnsText[0] = this.columnsDelivery;
+				// 	this.columnsText[1] = this.columnsDelivery[0].children;
+				// 	this.columns = this.columnsText
+				// 	this.showPickerText = true;
+				// }
+				// console.log(val.id, "v", this.columns);
+			},
+			handleChange(e) {
+				const {
+					columnIndex,
+					value,
+					values,
+					index,
+					picker = this.$refs.uPicker,
+				} = e;
+				// console.log(index, columnIndex, "handleChange", value, values);
+				if (columnIndex === 0) {
+					picker.setColumnValues(1, values[0][index].children);
+				}
+			},
+			handleConfirmProcessing(val) {
+				// this.showPickerProcessing = false;
+				// this.$tab.navigateTo(
+				// 	'/pages/orderProcessing/index' + "?merchantId=" + val.value[0].merchantId
+				// );
+				if (this.valId == 1) {
+					this.$tab.navigateTo(
+						'/pages/orderProcessingA/choose?merchantId=' + val.value[0].merchantId
+					);
+				}else if (this.valId == 3) {
+					this.$tab.navigateTo(
+						'/pages/delivery/choose?merchantId=' + val.value[0].merchantId
+					);
+				}else if (this.valId == 2) {
+					this.$tab.navigateTo(
+						'/pages/transfer/choose?merchantId=' + val.value[0].merchantId
+					);
+				}
+			},
+			handleConfirmText(val) {
+				console.log(val, "te", this.columnsText);
+				let data = {};
+				let node = val.value[1] ?
+					val.value[1] :
+					this.columns[0][0].children[0];
+				data = {
+					...val.value[0],
+					node: node,
+				};
+				this.showPickerText = false;
+				this.$tab.navigateTo(
+					this.pageData.page + "?data=" + JSON.stringify(data)
+				);
+			},
+			handleConfrimProcessing() {
+				this.showPickerProcessing = false;
+			},
+			handleConfrimText() {
+				this.showPickerText = false;
+				this.$refs.uPicker.setIndexs([0, 0], true);
+			},
+			handleComplete(val) {
+				console.log("完成", val);
+			},
+			handleWriteOff(val) {
+				console.log("核销", val);
+			},
+		},
+	};
 </script>
 
 <style lang="scss" scoped>
-.index {
-    .index-content {
-        width: 100%;
+	.index {
+		.index-content {
+			width: 100%;
 
-        .order {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10rpx 30rpx;
+			.order {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 10rpx 30rpx;
 
-            .item {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
+				.item {
+					display: flex;
+					flex-direction: column;
+					align-items: center;
 
-                image {
-                    width: 130rpx;
-                }
+					image {
+						width: 130rpx;
+					}
 
-                text {
-                    width: 118rpx;
-                    border: 1px solid #000;
-                    padding: 6rpx;
-                }
-            }
-        }
+					text {
+						width: 118rpx;
+						border: 1px solid #000;
+						padding: 6rpx;
+					}
+				}
+			}
 
-        .marker {
-            position: fixed;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(0, 0, 0, 0.3);
-        }
+			.marker {
+				position: fixed;
+				top: 0;
+				bottom: 0;
+				left: 0;
+				right: 0;
+				background: rgba(0, 0, 0, 0.3);
+			}
 
-        .modal {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 70%;
-            background: #fff;
-            padding: 20rpx 30rpx;
+			.modal {
+				position: fixed;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				width: 70%;
+				background: #fff;
+				padding: 20rpx 30rpx;
 
-            > text {
-                text-align: center;
-                font-weight: 700;
-                display: block;
-            }
+				>text {
+					text-align: center;
+					font-weight: 700;
+					display: block;
+				}
 
-            .top {
-                margin: 30rpx 0;
+				.top {
+					margin: 30rpx 0;
 
-                select {
-                    margin-left: 20rpx;
-                    width: 260rpx;
-                    padding: 6rpx 10rpx;
-                    border-radius: 10rpx;
-                }
-            }
+					select {
+						margin-left: 20rpx;
+						width: 260rpx;
+						padding: 6rpx 10rpx;
+						border-radius: 10rpx;
+					}
+				}
 
-            .bottom {
-                display: flex;
-                justify-content: center;
+				.bottom {
+					display: flex;
+					justify-content: center;
 
-                button {
-                    height: 60rpx;
-                    line-height: 40rpx;
-                    padding: 10rpx 40rpx;
-                    font-size: 28rpx;
-                    border: 1px solid #000;
-                    border-radius: 10rpx;
-                    background: none;
-                    margin: 0 0 0 20rpx;
-                }
-            }
-        }
-    }
+					button {
+						height: 60rpx;
+						line-height: 40rpx;
+						padding: 10rpx 40rpx;
+						font-size: 28rpx;
+						border: 1px solid #000;
+						border-radius: 10rpx;
+						background: none;
+						margin: 0 0 0 20rpx;
+					}
+				}
+			}
+		}
 
-    .index-content ::v-deep .u-toolbar {
-        height: 100rpx;
-    }
+		// .index-content ::v-deep .u-toolbar {
+		// 	height: 100rpx;
+		// }
 
-    .index-content ::v-deep .u-toolbar {
-        height: 80rpx;
-    }
+		// .index-content ::v-deep .u-toolbar {
+		// 	height: 80rpx;
+		// }
 
-    .index-content ::v-deep .u-toolbar__wrapper__cancel,
-    .index-content ::v-deep .u-toolbar__wrapper__confirm {
-        font-size: 28rpx;
-    }
+		// .index-content ::v-deep .u-toolbar__wrapper__cancel,
+		// .index-content ::v-deep .u-toolbar__wrapper__confirm {
+		// 	font-size: 28rpx;
+		// }
 
-    .index-content ::v-deep .uni-picker-view-content {
-        padding: 136rpx 0 !important;
-    }
+		// .index-content ::v-deep .uni-picker-view-content {
+		// 	padding: 136rpx 0 !important;
+		// }
 
-    .index-content ::v-deep .u-picker__view {
-        height: 320rpx!important;
-    }
+		// .index-content ::v-deep .u-picker__view {
+		// 	height: 320rpx !important;
+		// }
 
-    .index-content ::v-deep .u-picker__view__column__item {
-        display: block;
-        font-size: 30rpx;
-        height: 44rpx!important;
-        line-height: 44rpx!important;
-    }
-}
+		// .index-content ::v-deep .u-picker__view__column__item {
+		// 	display: block;
+		// 	font-size: 30rpx;
+		// 	height: 44rpx !important;
+		// 	line-height: 44rpx !important;
+		// }
+	}
 </style>

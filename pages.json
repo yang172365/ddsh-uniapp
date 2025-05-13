@@ -77,6 +77,11 @@
 			"navigationBarTitleText": "修改头像"
 		}
 	}, {
+		"path": "pages/mine/avatar/indexA",
+		"style": {
+			"navigationBarTitleText": "修改图片"
+		}
+	}, {
 		"path": "pages/mine/identity/index",
 		"style": {
 			"navigationBarTitleText": "我的身份"
@@ -105,6 +110,66 @@
 		"path": "pages/common/textview/index",
 		"style": {
 			"navigationBarTitleText": "浏览文本"
+		}
+	}, {
+		"path": "pages/foundation/index",
+		"style": {
+			"navigationBarTitleText": "基础数据"
+		}
+	}, {
+		"path": "pages/foundation/merchantproducts/index",
+		"style": {
+			"navigationBarTitleText": "平台商家商品"
+		}
+	},{
+		"path": "pages/foundation/merchantproducts/specificationList",
+		"style": {
+			"navigationBarTitleText": "规格列表"
+		}
+	},{
+		"path": "pages/foundation/merchantproducts/productspecifications",
+		"style": {
+			"navigationBarTitleText": "商品规格"
+		}
+	}, {
+		"path": "pages/orderProcessingA/choose",
+		"style": {
+			"navigationBarTitleText": "订单处理"
+		}
+	}, {
+		"path": "pages/orderProcessingA/index",
+		"style": {
+			"navigationBarTitleText": "订单处理"
+		}
+	}, {
+		"path": "pages/orderProcessingA/detail",
+		"style": {
+			"navigationBarTitleText": "订单详情"
+		}
+	}, {
+		"path": "pages/delivery/choose",
+		"style": {
+			"navigationBarTitleText": "订单配送"
+		}
+	}, {
+		"path": "pages/delivery/index",
+		"style": {
+			"navigationBarTitleText": "配送处理"
+		}
+	}, {
+		"path": "pages/delivery/detail",
+		"style": {
+			"navigationBarTitleText": "配送详情"
+		}
+	}, {
+		"path": "pages/transfer/choose",
+		"style": {
+			"navigationBarTitleText": "订单中转"
+		}
+	}, {
+		"path": "pages/transfer/index",
+		"style": {
+			"navigationBarTitleText": "订单中转(到货)"
 		}
 	}],
 	"tabBar": {

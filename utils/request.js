@@ -27,19 +27,21 @@ const request = config => {
 		config.url = url
 	}
 	return new Promise((resolve, reject) => {
-		console.log(config.url, 'dssadsda')
+		// console.log(config.url, 'dssadsda')
 		uni.request({
 				method: config.method || 'get',
 				timeout: config.timeout || timeout,
 				// url: baseUrl + config.url,
+				// url:  'https://www.zhuididao.com/prod-api' + config.url,
 				url:  '/api' + config.url,
 				data: config.data,
 				header: config.header,
 				dataType: 'json'
 			}).then(response => {
-				console.log(response, 'request-success', baseUrl + config.url)
+				console.log('response',response);
+				// console.log(response, 'request-success', baseUrl + config.url)
 				let [error, res] = response
-				console.log(error, 'ss', res, Boolean(error), Boolean(res && (res.statusCode === 500 || res.data.code === 500)))
+				// console.log(error, 'ss', res, Boolean(error), Boolean(res && (res.statusCode === 500 || res.data.code === 500)))
 				if (error) {
 					reject('后端接口连接异常')
 					return
@@ -72,10 +74,11 @@ const request = config => {
 				resolve(res.data)
 			})
 			.catch(error => {
-				console.log(error, 'request-error')
+				// console.log(error, 'request-error')
 				let {
 					message
 				} = error
+				toast(message)
 				if (message === 'Network Error') {
 					message = '后端接口连接异常'
 				} else if (message.includes('timeout')) {

@@ -28,7 +28,7 @@
 			handleItem(val) {
 				let data = {
 					...val,
-					upId: this.itemValue.id
+					upId: this.itemValue.id,
 				}
 				val.handle(data)
 			},

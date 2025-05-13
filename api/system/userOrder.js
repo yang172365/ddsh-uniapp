@@ -1,0 +1,211 @@
+import request from '@/utils/request'
+import upload from '@/utils/upload'
+// 订单处理-商户列表
+export function commodityMerchantList(params) {
+	return request({
+		url: '/bus/commodityMerchant/list',
+		method: 'get',
+		params
+	})
+}
+// 订单处理-订单[子]列表
+export function getchildOrderList(params) {
+	return request({
+		url: '/bus/orderDeal/v1/childOrderList',
+		method: 'get',
+		params
+	})
+}
+// 根据商户id查询数量
+export function getChildOrderCount(merchantId) {
+	return request({
+		url: '/bus/orderDeal/v1/getChildOrderCount/' + merchantId,
+		method: 'get',
+	})
+}
+// 查询订单状态的数量
+export function getChildOrderDetailCount(data) {
+	return request({
+		url: '/bus/orderDeal/v1/getChildOrderDetailCount',
+		method: 'post',
+		data
+	})
+}
+// 打印子小票-测试
+export function printChildOrder(params) {
+	return request({
+		url: '/bus/print/printChildOrder',
+		method: 'get',
+		params
+	})
+}
+// 理货-单个
+export function updateOneTidyUpStatus(data) {
+	return request({
+		url: '/bus/orderDeal/v1/updateOneTidyUpStatus',
+		method: 'post',
+		data
+	})
+}
+// 理单
+export function updateChildOrderTidyUpStatus(data) {
+	return request({
+		url: '/bus/orderDeal/v1/updateChildOrderTidyUpStatus',
+		method: 'post',
+		data
+	})
+}
+// 发货
+export function updateChildOrderShipment(data) {
+	return request({
+		url: '/bus/orderDeal/v1/updateChildOrderShipment',
+		method: 'post',
+		data
+	})
+}
+// 理货商品列表
+export function getChildOrderGoodsList(params) {
+	return request({
+		url: '/bus/orderDeal/v1/getChildOrderGoodsList',
+		method: 'get',
+		params
+	})
+}
+// 理单-订单列表
+export function getTidyUpOrderList(params) {
+	return request({
+		url: '/bus/orderDeal/v1/getTidyUpOrderList',
+		method: 'get',
+		params
+	})
+}
+
+// 用户头像上传
+export function uploadImgA(data) {
+	return upload({
+		url: '/common/upload',
+		name: data.name,
+		filePath: data.filePath
+	})
+}
+// 获取街道
+export function allAreaList() {
+	return request({
+		url: '/system/area/allAreaList',
+		method: 'get',
+
+	})
+}
+// 获取街道
+export function getAllStreets(data) {
+	return request({
+		url: '/system/area/getAllStreets/' + data,
+		method: 'get',
+
+	})
+}
+// 一级分类商品
+export function levelOneTreeData() {
+	return request({
+		url: '/bus/commodityCategory/levelOneTreeData',
+		method: 'get',
+
+	})
+}
+// 二级分类商品
+export function levelTwoTreeData(data) {
+	return request({
+		url: '/bus/commodityCategory/levelTwoTreeData/' + data,
+		method: 'get',
+
+	})
+}
+// 一级分类半成品
+export function flevelOneTreeData() {
+	return request({
+		url: '/bus/foodCategory/levelOneTreeData',
+		method: 'get',
+
+	})
+}
+// 二级分类半成品
+export function flevelTwoTreeData(data) {
+	return request({
+		url: '/bus/foodCategory/levelTwoTreeData/' + data,
+		method: 'get',
+
+	})
+}
+//**订单信息列表
+export function apShoppingChildOrderList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/list',
+		method: 'get',
+		params
+	})
+}
+
+// **订单信息 - 商户名称展开列表 （1-理货（当日）4-理货信息（待理货，加日期筛选）6-历史理货信息）
+export function DetailOneList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/DetailOneList',
+		method: 'get',
+		params
+	})
+}
+//主**订单信息 - (商品名称、半成品名称)展开列表 （ 1-理货（当日）4-理货信息（待理货，加日期筛选）6-历史理货信息）
+export function commodityList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/commodityList',
+		method: 'get',
+		params
+	})
+}
+// **订单信息 - 商户名称展开列表 （ 2-发货（当日）3-待取货订单信息  5-订单信息（待处理） 7-历史订单信息）
+export function DetailTwoList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/DetailTwoList',
+		method: 'get',
+		params
+	})
+}
+//**订单详情 -  （ 2-发货（当日）3-待取货订单信息  5-订单信息（待处理） 7-历史订单信息）
+export function apShoppingorderDetail(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/orderDetail',
+		method: 'get',
+		params
+	})
+}
+// 子**订单信息 - (商品名称、半成品名称)展开列表 （ 1-理货（当日）4-理货信息（待理货，加日期筛选）6-历史理货信息）
+export function commoditySpecsList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/commoditySpecsList',
+		method: 'get',
+		params
+	})
+}
+//**理货操作
+export function compute(data) {
+	return request({
+		url: '/bus/apShoppingChildOrder/compute',
+		method: 'post',
+		data
+	})
+}
+//**发货操作
+export function delivery(data) {
+	return request({
+		url: '/bus/apShoppingChildOrder/delivery',
+		method: 'post',
+		data
+	})
+}
+//**作废操作
+export function cance(data) {
+	return request({
+		url: '/bus/apShoppingChildOrder/cance',
+		method: 'post',
+		data
+	})
+}

@@ -87,7 +87,7 @@
                 </view>
             </view>
             <view class="text text-center"
-                >Copyright @ 2024 All Rights Reservde
+                >Copyright @ 2025 All Rights Reservde
             </view>
         </view>
     </view>
@@ -101,8 +101,8 @@ export default {
         return {
             codeUrl: "",
             loginForm: {
-                username: "ceshi01",
-                password: "123456",
+                username: "admin",
+                password: "admin9527",
                 code: "",
                 uuid: "",
                 userFlag: true,
@@ -133,9 +133,9 @@ export default {
             ],
         };
     },
-    created() {
-        this.getCode();
-    },
+	mounted() {
+		this.getCode();
+	},
     methods: {
         checkboxChange(value) {
             console.log(value, "check");
@@ -161,6 +161,8 @@ export default {
         // 获取图形验证码
         getCode() {
             getCodeImg().then((res) => {
+				if(res.code==200){
+					
                 this.captchaEnabled =
                     res.captchaEnabled === undefined
                         ? true
@@ -169,6 +171,20 @@ export default {
                     this.codeUrl = "data:image/gif;base64," + res.img;
                     this.loginForm.uuid = res.uuid;
                 }
+				}else{
+					uni.showModal({
+					  title: '提示', // 对话框标题
+					  content: res.msg, // 对话框内容
+					  showCancel: false, // 是否显示取消按钮
+					  success: (res) => {
+					    if (res.confirm) {
+					      console.log('用户点击了“确定”按钮');
+					    } else if (res.cancel) {
+					      console.log('用户点击了“取消”按钮');
+					    }
+					  }
+					});
+				}
             });
         },
         // 登录方法

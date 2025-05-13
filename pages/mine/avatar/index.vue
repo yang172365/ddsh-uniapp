@@ -40,6 +40,7 @@
   import config from '@/config'
   import store from "@/store"
   import { uploadAvatar } from "@/api/system/user"
+import { log } from 'util'
   
   const baseUrl = config.baseUrl
 	let sysInfo = uni.getSystemInfoSync()
@@ -254,12 +255,14 @@
 						quality: 0.5,
 						canvasId: 'myCanvas',
 						success: function (res) {
+							console.log(123,res,'res')
 							uni.hideLoading()
 							let data = {name: 'avatarfile', filePath: res.tempFilePath}
 							uploadAvatar(data).then(response => {
-								store.commit('SET_AVATAR', baseUrl + response.imgUrl)
-								uni.showToast({ title: "修改成功", icon: 'success' })
-								uni.navigateBack()
+								console.log(123,data)
+								// store.commit('SET_AVATAR', baseUrl + response.imgUrl)
+								// uni.showToast({ title: "修改成功", icon: 'success' })
+								// uni.navigateBack()
 							})
 						}
 					})

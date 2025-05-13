@@ -31,4 +31,7 @@
 <style lang="scss">
   @import '@/static/scss/index.scss';
   @import "@/uni_modules/uview-ui/index.scss";
+  ::v-deep .uni-system-preview-image {
+  	z-index: 10076;
+  }
 </style>

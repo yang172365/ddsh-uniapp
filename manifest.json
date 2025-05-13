@@ -1,6 +1,6 @@
 {
-    "name" : "若依移动端",
-    "appid" : "__UNI__AFD2BCE",
+    "name" : "地道生活",
+    "appid" : "__UNI__0235562",
     "description" : "",
     "versionName" : "1.1.0",
     "versionCode" : "100",
@@ -8,12 +8,13 @@
     "app-plus" : {
         "usingComponents" : true,
         "nvueCompiler" : "uni-app",
-        "splashscreen" : {
-            "alwaysShowBeforeRender" : true,
-            "waiting" : true,
-            "autoclose" : true,
-            "delay" : 0
-        },
+        // "splashscreen" : {
+        //     "alwaysShowBeforeRender" : true,
+        //     "waiting" : true,
+        //     "autoclose" : true,
+        //     "delay" : 0
+        // },
+		"splashscreen" :false,
         "modules" : {},
         "distribute" : {
             "android" : {
@@ -42,7 +43,8 @@
                 "ad" : {}
             },
             "splashscreen" : {
-                "useOriginalMsgbox" : true
+                "useOriginalMsgbox" : true,
+                "androidStyle" : "common"
             }
         }
     },
@@ -69,7 +71,7 @@
             "disableHostCheck" : true,
             "proxy" : {
                 "/api" : {
-                    "target" : "https://paysz.hzqiyun.com",
+                    "target" : "https://www.zhuididao.com",
                     "changeOrigin" : true,
                     "pathRewrite" : {
                         "^/api" : "/prod-api"
@@ -77,6 +79,13 @@
                 }
             }
         },
+        // "/api" : {
+        //     "target" : "http://192.168.0.104:8080",
+        //     "changeOrigin" : true,
+        //     "pathRewrite" : {
+        //         "^/api" : "/"
+        //     }
+        // }
         "title" : "RuoYi-App",
         "router" : {
             "mode" : "hash",

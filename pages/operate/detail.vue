@@ -2,22 +2,22 @@
     <view class="order-processing">
         <view class="content">
             <view class="content-list">
-                <!-- <OrderHeader
+            <!--    <OrderHeader
                     v-for="item in dataList"
                     :key="item.id"
                     :orderHeader="item"
                 ></OrderHeader> -->
                 <view class="item">
                     <view class="top">
-                        <image :src="data.image" mode="widthFix"></image>
+                         <!-- <image :src="data.image" mode="widthFix"></image> -->
                         <view>
-                            <text>商品名称：{{ data.name }}</text>
-                            <text>合计：{{ data.count }}</text>
+                            <text>商品名称：{{ data.commodityName }}</text>
+                            <text>合计：{{ data.childOrderCnt }}</text>
                         </view>
                     </view>
                     <view
                         class="spec"
-                        v-for="val in data.specList"
+                        v-for="val in data.specsList"
                         :key="val.id"
                     >
                         <view class="text">
@@ -27,23 +27,23 @@
                                     <view>
                                         <text
                                             :class="
-                                                val.status === 2
+                                                val.commodityType === 2
                                                     ? 'text-over'
                                                     : ''
                                             "
-                                            >规格名称：{{ val.name }}</text
+                                            >规格名称：{{ val.specsName }}</text
                                         >
-                                        <text v-if="val.status === 2"
+                                        <text v-if="val.commodityType === 2"
                                             >半成品清单</text
                                         >
                                     </view>
                                     <view>
                                         <view>
-                                            <text>规格：{{ val.spec }}</text>
-                                            <text>单位：{{ val.unit }}</text>
+                                            <text>规格：{{ val.specsNum }}</text>
+                                            <text>单位：{{ val.unitName }}</text>
                                         </view>
                                         <view>
-                                            <text>数量：{{ val.num }}</text>
+                                            <text>数量：{{ val.quantity }}</text>
                                             <!-- <text>合计：{{ val.count }}</text> -->
                                         </view>
                                     </view>
@@ -121,32 +121,33 @@ export default {
         OrderHeader,
     },
     onLoad(options) {
-        console.log("ssss", options);
-        let data = options.data ? JSON.parse(options.data) : {};
-        this.data = {
-            ...data,
-            specList: data.specList.map((item, index) => {
-                return {
-                    ...item,
-                    orderList: [
-                        {
-                            id: index + 1,
-                            startTime: "2024-12-12",
-                            endTime: "2024-12-13",
-                            nick: "人员" + (index + 1),
-                            phone: 13422131,
-                            num: index + 10,
-                            number: 321132,
-                            status: 1,
-                            code: 213312123,
-                            time: "2024-12-12",
-                            name: "服务门店" + (index + 1),
-                            nameCode: 132321,
-                        },
-                    ],
-                };
-            }),
-        };
+        console.log("ssss", options.data);
+        this.data = options.data ? JSON.parse(options.data) : {};
+		
+        // this.data = {
+        //     ...data,
+        //     specList: data.specList.map((item, index) => {
+        //         return {
+        //             ...item,
+        //             orderList: [
+        //                 {
+        //                     id: index + 1,
+        //                     startTime: "2024-12-12",
+        //                     endTime: "2024-12-13",
+        //                     nick: "人员" + (index + 1),
+        //                     phone: 13422131,
+        //                     num: index + 10,
+        //                     number: 321132,
+        //                     status: 1,
+        //                     code: 213312123,
+        //                     time: "2024-12-12",
+        //                     name: "服务门店" + (index + 1),
+        //                     nameCode: 132321,
+        //                 },
+        //             ],
+        //         };
+        //     }),
+        // };
     },
     mounted() {
         // let data = this.$route.query.data
