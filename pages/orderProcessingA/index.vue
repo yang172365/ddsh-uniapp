@@ -65,7 +65,7 @@
 									口袋号:{{itemb.childPocketNumber}}
 								</view>
 								<view class="titlew" style="width: 65%;">
-									备注:{{itemb.specsRemark}}
+									备注:<text class="address_tips" v-for="ritem in itemb.specsRemarkList">{{ritem}}</text>
 								</view>
 								<view class="titlew">
 									数量:{{itemb.quantity}}
@@ -137,7 +137,7 @@
 						</view>
 					</view>
 					<view class="moret" v-if="item.mFlag">
-						暂无数据
+						暂无更多
 					</view>
 				</scroll-view>
 			</view>
@@ -172,7 +172,7 @@
 							口袋号:{{item.childPocketNumber}}
 						</view>
 						<view class="titlew" style="width: 65%;">
-							备注:{{item.specsRemark}}
+							备注:<text class="address_tips" v-for="ritem in item.specsRemarkList">{{ritem}}</text>
 						</view>
 						<view class="titlew">
 							数量:{{item.quantity}}
@@ -619,7 +619,7 @@
 
 			},
 			changeHandler(e) {
-				uni.hideKeyboard();
+				// uni.hideKeyboard();
 				const {
 					columnIndex,
 					index,
@@ -627,7 +627,7 @@
 					// 微信小程序无法将picker实例传出来，只能通过ref操作
 					picker = this.$refs.uPicker
 				} = e
-				if (this.changeFlag) {
+				if (this.changeFlag && columnIndex!=3) {
 					// 模拟网络请求
 					uni.$u.sleep(500).then(() => {
 						let list1 = []
@@ -811,24 +811,24 @@
 				}
 			},
 			cargoClick(item) {
-				console.log(this.list);
-				const specsIdList = []
-				this.list.forEach(item => {
-					item.goodsList.forEach(itema => {
-						itema.detailList.forEach(itemb => {
-							console.log('itemb', typeof itemb.checkboxValue);
-							// console.log('itemb', itemb.checkboxValue.length);
-							console.log('itemb', itemb.checkboxValue);
-							if (itemb.checkboxValue?.length) {
-								specsIdList.push(itemb.specsId)
-							}
-						})
-					})
-				})
-				console.log('specsIdList', specsIdList);
+				// console.log(this.list);
+				// const specsIdList = []
+				// this.list.forEach(item => {
+				// 	item.goodsList.forEach(itema => {
+				// 		itema.detailList.forEach(itemb => {
+				// 			console.log('itemb', typeof itemb.checkboxValue);
+				// 			// console.log('itemb', itemb.checkboxValue.length);
+				// 			console.log('itemb', itemb.checkboxValue);
+				// 			if (itemb.checkboxValue?.length) {
+				// 				specsIdList.push(itemb.specsId)
+				// 			}
+				// 		})
+				// 	})
+				// })
+				// console.log('specsIdList', specsIdList);
 				// this.tidyUp.childOrderId = item.childOrderId
 				// this.tidyUp.specsId = item.specsId
-				// this.tidyshowB = true
+				this.tidyshowB = true
 			},
 			cancelClick(item) {
 				console.log(item);
@@ -916,7 +916,7 @@
 		width: 100%;
 		min-height: 70rpx;
 		// height: auto;
-		background-color: #ccc;
+		background-color: #ffd020;
 		// border-radius: 20rpx;
 		// box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 		padding: 20rpx 25rpx;
@@ -941,7 +941,7 @@
 	}
 
 	.scrlist {
-		height: 75vh;
+		max-height: 75vh;
 	}
 
 	.listB {
