@@ -177,9 +177,9 @@
 		"selectedColor": "#000000",
 		"borderStyle": "white",
 		"backgroundColor": "#ffffff",
-		"fontSize": "30px",
-		"height": "100px",
-		"iconWidth": "40px",
+		"height": "75px",
+		"fontSize": "15px",
+		"spacing": "3px",
 		"list": [{
 			"pagePath": "pages/index",
 			"iconPath": "static/images/tabbar/home.png",

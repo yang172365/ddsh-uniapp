@@ -44,7 +44,9 @@
 
 <script>
 	import config from '@/config'
-
+	import {
+		getFansList,
+	} from "@/api/system/bus"
 	export default {
 		data() {
 			return {
@@ -94,6 +96,15 @@
 				this.$tab.navigateTo('/pages/mine/edit/index')
 			},
 			handleToEditInfo(page, id) {
+				if(id==1){
+					getFansList({
+						pageNum: 1,
+						pageSize: 10
+					}).then(res=>{
+						
+					})
+					return
+				}
 				if (id !== 4) {
 					this.$modal.showToast('模块建设中~')
 					return

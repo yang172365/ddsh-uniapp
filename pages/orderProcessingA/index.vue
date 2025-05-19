@@ -2,16 +2,16 @@
 	<view class="">
 		<view class="top-bu">
 			<u-button type="primary" text="商家筛选" style="width: 30%;margin-top: 30rpx;"
-				@click="fulterClick(1)"></u-button>
+				@click="fulterClick(1)" color='#ff7f00'></u-button>
 			<u-button type="primary" text="商品筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)"
-				v-if="type==6 || type==3|| type==4"></u-button>
+				v-if="type==6 || type==3|| type==4" color='#ff7f00'></u-button>
 			<u-button type="primary" text="半成品筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"
-				v-if="type==6 || type==3|| type==4"></u-button>
+				v-if="type==6 || type==3|| type==4" color='#ff7f00'></u-button>
 			<u-button type="primary" :text="calendarTitle" style="min-width: 30%;width: auto;margin-top: 30rpx;"
-				@click="fulterClick(4)" v-if="type<=5"></u-button>
+				@click="fulterClick(4)" v-if="type<=5" color='#ff7f00'></u-button>
 		</view>
 		<view style="padding: 20rpx 40rpx;">
-			<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
+			<view class="allbox" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 				<view class="list-item">
 					<view class="">
 						商户名称:{{item.specsMerchantName}}
@@ -79,7 +79,7 @@
 								<view class="">
 									<u-checkbox-group v-model="itemb.checkboxValue" placement="column"
 										@change="checkboxChange">
-										<u-checkbox :customStyle="{marginBottom: '8px'}">
+										<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
 										</u-checkbox>
 									</u-checkbox-group>
 								</view>
@@ -93,45 +93,53 @@
 								</view>
 							</view>
 						</view>
-					</view>
-				</view>
-				<view class="listB" v-for="(itema,indexa) in item.goodsList"
-					v-if="item.arrFlag && (type==7 || type==5 ||type==1)" :key="indexa" @click="todetail(itema)">
-					<view class="list-itemb-bu">
-						<view class="itemb-title">
-							<view class="titlew" style="width: 100%;">
-								订单状态:{{itema.merchantOrderState|fliterOrderState}}
-							</view>
-							<view class="titlew" style="width: 65%;">
-								订单编号:{{itema.childOrderCode}}
-							</view>
-							<view class="titlew">
-								口袋号:{{itema.childPocketNumber}}
-							</view>
-							<view class="titlew" style="width: 100%;">
-								发货时间:{{itema.deliveryTime}}
-							</view>
-						</view>
-						<view
-							style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-							<view class="">
-								<u-checkbox-group placement="column" @change="checkboxChange">
-									<u-checkbox :customStyle="{marginBottom: '8px'}">
-									</u-checkbox>
-								</u-checkbox-group>
-							</view>
-							<view class="bu-list">
-								<view class="bu-l">
-									发 货
-								</view>
-								<view class="bu-l">
-									打 印
-								</view>
-							</view>
+						<view class="nline" v-if="indexb!=itema.detailList.length-1">
 						</view>
 					</view>
 				</view>
-
+				<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
+					@scrolltolower="scrolltolowerRight(index)" v-if="item.arrFlag && (type==7 || type==5 ||type==1)">
+					<view class="listB" v-for="(itema,indexa) in item.goodsList" :key="indexa" @click="todetail(itema)">
+						<view class="list-itemb-bu">
+							<view class="itemb-title">
+								<view class="titlew" style="width: 100%;">
+									订单状态:{{itema.merchantOrderState|fliterOrderState}}
+								</view>
+								<view class="titlew" style="width: 65%;">
+									订单编号:{{itema.childOrderCode}}
+								</view>
+								<view class="titlew">
+									口袋号:{{itema.childPocketNumber}}
+								</view>
+								<view class="titlew" style="width: 100%;">
+									发货时间:{{itema.deliveryTime}}
+								</view>
+							</view>
+							<view
+								style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
+								<view class="">
+									<u-checkbox-group placement="column" @change="checkboxChange">
+										<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
+										</u-checkbox>
+									</u-checkbox-group>
+								</view>
+								<view class="bu-list">
+									<view class="bu-l">
+										发 货
+									</view>
+									<view class="bu-l">
+										打 印
+									</view>
+								</view>
+							</view>
+						</view>
+						<view class="nline" v-if="indexa!=item.goodsList.length-1">
+						</view>
+					</view>
+					<view class="moret" v-if="item.mFlag">
+						暂无数据
+					</view>
+				</scroll-view>
 			</view>
 		</view>
 		<u-popup :show="tidyshow" @close="tidyclose" @open="tidyopen" mode="center" :round="20">
@@ -177,7 +185,7 @@
 						style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
 						<view class="">
 							<u-checkbox-group placement="column" @change="checkboxChange">
-								<u-checkbox :customStyle="{marginBottom: '8px'}">
+								<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
 								</u-checkbox>
 							</u-checkbox-group>
 						</view>
@@ -200,7 +208,7 @@
 				<u--form labelPosition="left" :model="query" ref="uForm">
 					<view class="" v-if="ddtype==1">
 						<u-form-item label="商家归属:" borderBottom @click="sjClick">
-							<u--input v-model="query.areaIdName" disabledColor="#ffffff" placeholder="请选择商家归属"
+							<u--input v-model="query.areaIdName" disabled disabledColor="#ffffff" placeholder="请选择商家归属"
 								border="none"></u--input>
 							<u-icon slot="right" name="arrow-right"></u-icon>
 						</u-form-item>
@@ -210,17 +218,17 @@
 					</view>
 					<view class="" v-if="ddtype==2">
 						<u-form-item label="商品类型:" borderBottom @click="sjClickA(1)">
-							<u--input v-model="query.commodityCategoryName" disabledColor="#ffffff"
+							<u--input v-model="query.commodityCategoryName" disabled disabledColor="#ffffff"
 								placeholder="请选择商品类型" border="none"></u--input>
 							<u-icon slot="right" name="arrow-right"></u-icon>
 						</u-form-item>
 						<u-form-item label="一级分类:" borderBottom @click="sjClickA(2)">
-							<u--input v-model="query.commoditySuperiorCategoryName" disabledColor="#ffffff"
+							<u--input v-model="query.commoditySuperiorCategoryName" disabled disabledColor="#ffffff"
 								placeholder="请选择一级分类" border="none"></u--input>
 							<u-icon slot="right" name="arrow-right"></u-icon>
 						</u-form-item>
 						<u-form-item label="二级分类:" borderBottom @click="sjClickA(3)">
-							<u--input v-model="query.commoditySubordinateCategoryName" disabledColor="#ffffff"
+							<u--input v-model="query.commoditySubordinateCategoryName" disabled disabledColor="#ffffff"
 								placeholder="请选择二级分类" border="none"></u--input>
 							<u-icon slot="right" name="arrow-right"></u-icon>
 						</u-form-item>
@@ -230,12 +238,12 @@
 					</view>
 					<view class="" v-if="ddtype==3">
 						<u-form-item label="一级分类:" borderBottom @click="sjClickA(4)">
-							<u--input v-model="query.commoditySuperiorCategoryNameA" disabledColor="#ffffff"
+							<u--input v-model="query.commoditySuperiorCategoryNameA" disabled disabledColor="#ffffff"
 								placeholder="请选择一级分类" border="none"></u--input>
 							<u-icon slot="right" name="arrow-right"></u-icon>
 						</u-form-item>
 						<u-form-item label="二级分类:" borderBottom @click="sjClickA(5)">
-							<u--input v-model="query.commoditySubordinateCategoryNameA" disabledColor="#ffffff"
+							<u--input v-model="query.commoditySubordinateCategoryNameA" disabled disabledColor="#ffffff"
 								placeholder="请选择二级分类" border="none"></u--input>
 							<u-icon slot="right" name="arrow-right"></u-icon>
 						</u-form-item>
@@ -247,7 +255,8 @@
 						</u-form-item>
 					</view>
 					<view class="" style="display: flex;">
-						<u-button type="primary" text="查 询" style="width: 30%;margin-top: 30rpx;" @click="findquery"></u-button>
+						<u-button type="primary" text="查 询" style="width: 30%;margin-top: 30rpx;"
+							@click="findquery"></u-button>
 						<u-button type="primary" text="重 置" style="width: 30%;margin-top: 30rpx;"
 							@click="reset"></u-button>
 					</view>
@@ -362,7 +371,7 @@
 					tidyUpRemarkvalue: '',
 				},
 				calendarTitle: '日期范围',
-				calendarshow: false
+				calendarshow: false,
 			}
 		},
 		onLoad(op) {
@@ -462,7 +471,10 @@
 		},
 		methods: {
 			fncapShoppingChildOrderList() {
-				let apiquery= { ...this.query, ...this.orderquery };
+				let apiquery = {
+					...this.query,
+					...this.orderquery
+				};
 				apShoppingChildOrderList(apiquery).then(res => {
 					if (res.code == 200) {
 						this.list = res.rows
@@ -478,10 +490,15 @@
 				if (!this.list[index]['arrFlag']) {
 					this.orderqueryA.specsMerchantId = item.specsMerchantId
 					let api = this.type == 6 || this.type == 3 || this.type == 4 ? DetailOneList : DetailTwoList;
-					let apiquery= { ...this.query, ...this.orderqueryA };
+					let apiquery = {
+						...this.query,
+						...this.orderqueryA
+					};
 					api(apiquery).then(res => {
 						if (res.code == 200) {
 							this.$set(this.list[index], 'goodsList', res.rows)
+							this.$set(this.list[index], 'allTotal', res.total)
+
 						}
 					})
 				}
@@ -492,7 +509,10 @@
 				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
 					this.orderqueryB.specsMerchantId = item.specsMerchantId
 					this.orderqueryB.commodityId = item.commodityId
-					let apiquery= { ...this.query, ...this.orderqueryB };
+					let apiquery = {
+						...this.query,
+						...this.orderqueryB
+					};
 					commodityList(apiquery).then(res => {
 						if (res.code == 200) {
 							this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
@@ -518,7 +538,10 @@
 				this.spaceinfo.specsName = item.specsName
 				this.spaceinfo.unitName = item.unitName
 				this.spaceinfo.bargainVipPrice = item.bargainVipPrice
-				let apiquery= { ...this.query, ...this.orderqueryB };
+				let apiquery = {
+					...this.query,
+					...this.orderqueryB
+				};
 				commoditySpecsList(apiquery).then(res => {
 					console.log('res', res);
 					if (res.code == 200) {
@@ -596,6 +619,7 @@
 
 			},
 			changeHandler(e) {
+				uni.hideKeyboard();
 				const {
 					columnIndex,
 					index,
@@ -649,9 +673,9 @@
 				}
 			},
 			sjClick() {
+				uni.hideKeyboard();
 				this.show = true
 				this.changeFlag = true
-				uni.hideKeyboard();
 				allAreaList().then(res => {
 					if (res.code == 200) {
 						this.allList = res.data
@@ -711,11 +735,11 @@
 
 			},
 			sjClickA(ntype) {
+				uni.hideKeyboard();
 				this.columns = []
 				this.ntype = ntype
 				this.show = true
 				this.changeFlag = false
-				uni.hideKeyboard();
 				if (ntype == 1) {
 					let api = 'commodity_type'
 					getDicts(api).then(res => {
@@ -788,20 +812,20 @@
 			},
 			cargoClick(item) {
 				console.log(this.list);
-				const specsIdList=[]
+				const specsIdList = []
 				this.list.forEach(item => {
 					item.goodsList.forEach(itema => {
 						itema.detailList.forEach(itemb => {
 							console.log('itemb', typeof itemb.checkboxValue);
 							// console.log('itemb', itemb.checkboxValue.length);
 							console.log('itemb', itemb.checkboxValue);
-							if( itemb.checkboxValue?.length){
+							if (itemb.checkboxValue?.length) {
 								specsIdList.push(itemb.specsId)
 							}
 						})
 					})
 				})
-				console.log('specsIdList',specsIdList);
+				console.log('specsIdList', specsIdList);
 				// this.tidyUp.childOrderId = item.childOrderId
 				// this.tidyUp.specsId = item.specsId
 				// this.tidyshowB = true
@@ -814,7 +838,7 @@
 					console.log('res', res);
 				})
 			},
-			findquery(){
+			findquery() {
 				console.log(111111);
 				this.tidyshowA = false
 				this.fncapShoppingChildOrderList()
@@ -848,6 +872,24 @@
 			},
 			calendarclose() {
 				this.calendarshow = false
+			},
+			scrolltolowerRight(index) {
+				console.log(1111111, index);
+				if (this.list[index].goodsList.length < this.list[index].allTotal) {
+					this.orderqueryA.pageNum++
+					let api = this.type == 6 || this.type == 3 || this.type == 4 ? DetailOneList : DetailTwoList;
+					let apiquery = {
+						...this.query,
+						...this.orderqueryA
+					};
+					api(apiquery).then(res => {
+						if (res.code == 200) {
+							this.$set(this.list[index], 'goodsList', this.list[index].goodsList.concat(res.rows));
+						}
+					})
+				} else {
+					this.$set(this.list[index], 'mFlag', true)
+				}
 			}
 
 		}
@@ -863,17 +905,24 @@
 
 	}
 
+	.allbox {
+		background-color: #fff;
+		border-radius: 15rpx;
+		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+		overflow: hidden;
+	}
+
 	.list-item {
 		width: 100%;
 		min-height: 70rpx;
 		// height: auto;
-		background-color: #b76015;
-		border-radius: 20rpx;
-		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+		background-color: #ccc;
+		// border-radius: 20rpx;
+		// box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 		padding: 20rpx 25rpx;
 		display: flex;
 		justify-content: space-between;
-		color: white;
+		color: black;
 		font-weight: 500;
 		font-size: 28rpx;
 	}
@@ -882,20 +931,32 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		background-color: #aaa;
+		background-color: #ccc;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
-		color: white;
 		font-weight: 500;
 		font-size: 26rpx;
 		padding: 20rpx 34rpx;
 	}
 
+	.scrlist {
+		height: 75vh;
+	}
+
 	.listB {
-		background-color: #e4b835;
-		margin-top: 20rpx;
+		background-color: #fff;
+		margin-top: 10rpx;
 		border-radius: 20rpx;
+		color: #727272;
+	}
+
+	.moret {
+		text-align: center;
+		color: #ccc;
+		padding-bottom: 20rpx;
+		padding-top: 20rpx;
+		font-size: 24rpx;
 	}
 
 	.list-itemb {
@@ -962,6 +1023,16 @@
 		}
 	}
 
+	.nline {
+		margin: auto;
+		width: 100%;
+		height: 1rpx;
+		// box-shadow: 0 1rpx 0 #000;
+		background-image: repeating-linear-gradient(to right, #D2D2D2, #D2D2D2);
+		background-repeat: repeat-x;
+		// background-size: 8px 1px;
+	}
+
 	.tidybox {
 		height: 90vh;
 		width: 90vw;
@@ -1000,5 +1071,13 @@
 
 	::v-deep .u-form-item__body__left {
 		width: auto !important;
+	}
+
+	::v-deep .u-checkbox__icon-wrap--square {
+		border-radius: 50%;
+	}
+
+	::v-deep .u-checkbox__label--active {
+		background-color: green !important;
 	}
 </style>

@@ -50,3 +50,11 @@ export function commodityMerchantSpecsGetInfoBySpecsId(params) {
         method: 'get',
     })
 }
+//查询粉丝列表
+export function getFansList(params) {
+	return request({
+		url: `/app/customer/getFansList`,
+		method: 'get',
+		params
+	})
+}
