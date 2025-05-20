@@ -1,8 +1,8 @@
 <template>
 	<view class="">
 		<view class="top-bu">
-			<u-button type="primary" text="商家筛选" style="width: 30%;margin-top: 30rpx;"
-				@click="fulterClick(1)" color='#ff7f00'></u-button>
+			<u-button type="primary" text="商家筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
+				color='#ff7f00'></u-button>
 			<u-button type="primary" text="商品筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)"
 				v-if="type==6 || type==3|| type==4" color='#ff7f00'></u-button>
 			<u-button type="primary" text="半成品筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"
@@ -65,7 +65,8 @@
 									口袋号:{{itemb.childPocketNumber}}
 								</view>
 								<view class="titlew" style="width: 65%;">
-									备注:<text class="address_tips" v-for="ritem in itemb.specsRemarkList">{{ritem}}</text>
+									备注:<text class="address_tips"
+										v-for="ritem in itemb.specsRemarkList">{{ritem}}</text>
 								</view>
 								<view class="titlew">
 									数量:{{itemb.quantity}}
@@ -251,7 +252,7 @@
 							<u--input v-model="query.foodName" placeholder="请输入菜品名称" border="none"></u--input>
 						</u-form-item>
 						<u-form-item label="半成品名称:" borderBottom>
-							<u--input v-model="query.commodityName" placeholder="请输入半成品名称" border="none"></u--input>
+							<u--input v-model="query.commodityNameA" placeholder="请输入半成品名称" border="none"></u--input>
 						</u-form-item>
 					</view>
 					<view class="" style="display: flex;">
@@ -323,8 +324,11 @@
 					commoditySubordinateCategoryNameA: '',
 					commoditySubordinateCategoryIdA: '',
 					commodityName: '',
+					commodityNameA: '',
 					commodityType: '',
 					foodName: '',
+					startComputeTime: '',
+					endComputeTime: '',
 				},
 				show: false,
 				columns: [],
@@ -471,6 +475,7 @@
 		},
 		methods: {
 			fncapShoppingChildOrderList() {
+				console.log('this.query', this.query);
 				let apiquery = {
 					...this.query,
 					...this.orderquery
@@ -627,7 +632,7 @@
 					// 微信小程序无法将picker实例传出来，只能通过ref操作
 					picker = this.$refs.uPicker
 				} = e
-				if (this.changeFlag && columnIndex!=3) {
+				if (this.changeFlag && columnIndex != 3) {
 					// 模拟网络请求
 					uni.$u.sleep(500).then(() => {
 						let list1 = []
@@ -839,6 +844,16 @@
 				})
 			},
 			findquery() {
+				if (this.ddtype == 2) {
+					this.query.commodityType = 1
+				} else if (this.ddtype == 3) {
+					console.log(33123);
+					this.query.commodityType = 2
+					this.$set(this.query, 'commodityName', this.query.commodityNameA)
+					this.$set(this.query, 'commodityNameA', '')
+					// this.query.commodityName = this.query.commodityNameA
+					// this.query.commodityNameA = ''
+				}
 				console.log(111111);
 				this.tidyshowA = false
 				this.fncapShoppingChildOrderList()
@@ -859,16 +874,23 @@
 					commoditySubordinateCategoryNameA: '',
 					commoditySubordinateCategoryIdA: '',
 					commodityName: '',
+					commodityNameA: '',
 					commodityType: '',
 					foodName: '',
+					startComputeTime: '',
+					endComputeTime: '',
 				}
 				this.qnum = ''
 				this.tidyshowA = false
 				this.fncapShoppingChildOrderList()
 			},
 			calendarconfirm(e) {
+				console.log(e);
+				this.$set(this.query, 'startComputeTime', e[0])
+				this.$set(this.query, 'endComputeTime', e[1])
 				this.calendarTitle = e[0] + '~' + e[e.length - 1]
 				this.calendarshow = false
+				this.fncapShoppingChildOrderList()
 			},
 			calendarclose() {
 				this.calendarshow = false
