@@ -154,10 +154,10 @@
 		</view>
 		<view class="listButton">
 			<view class="bu-l">
-				理 货
+				批量理货
 			</view>
 			<view class="bu-l">
-				发 货
+				批量发货
 			</view>
 		</view>
 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">

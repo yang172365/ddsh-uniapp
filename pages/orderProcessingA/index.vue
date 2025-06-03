@@ -145,16 +145,18 @@
 							<view
 								style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
 								<view class="">
-									<u-checkbox-group placement="column" @change="checkboxChange">
+									<u-checkbox-group v-model="itema.checkboxValue" placement="column"
+										@change="checkboxChange">
 										<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
 										</u-checkbox>
 									</u-checkbox-group>
 								</view>
 								<view class="bu-list">
-									<view class="bu-l" v-if="!itema.realDeliveryTime && !itema.cancelOrderTime" @click.stop="cargoClick(itema,3)">
+									<view class="bu-l" v-if="!itema.realDeliveryTime && !itema.cancelOrderTime"
+										@click.stop="cargoClick(itema,3)">
 										发 货
 									</view>
-									<view class="bu-l">
+									<view class="bu-l" @click.stop="aaa">
 										打 印
 									</view>
 								</view>
@@ -167,6 +169,17 @@
 						暂无更多
 					</view>
 				</scroll-view>
+			</view>
+		</view>
+		<view class="listButton">
+			<view class="bu-l" @click="cargoClick(null,3,true)">
+				批量发货
+			</view>
+			<view class="bu-l" @click="cargoClick(null,1,true)">
+				批量理货
+			</view>
+			<view class="bu-l" @click="cargoClick(null,2,true)">
+				批量作废
 			</view>
 		</view>
 		<u-popup :show="tidyshow" @close="tidyclose" @open="tidyopen" mode="center" :round="20">
@@ -418,7 +431,9 @@
 				calendarshow: false,
 				itemQuery: {},
 				optPosition: '',
-				apitype: ''
+				apitype: '',
+				specsIdList: [],
+				apFlag: false
 			}
 		},
 		onLoad(op) {
@@ -858,38 +873,76 @@
 					})
 				}
 			},
-			cargoClick(item, apitype) {
+			cargoClick(item, apitype, flag = false) {
+				this.apFlag = flag
 				this.apitype = apitype
-				// console.log(this.list);
-				// const specsIdList = []
-				// this.list.forEach(item => {
-				// 	item.goodsList.forEach(itema => {
-				// 		itema.detailList.forEach(itemb => {
-				// 			console.log('itemb', typeof itemb.checkboxValue);
-				// 			// console.log('itemb', itemb.checkboxValue.length);
-				// 			console.log('itemb', itemb.checkboxValue);
-				// 			if (itemb.checkboxValue?.length) {
-				// 				specsIdList.push(itemb.specsId)
-				// 			}
-				// 		})
-				// 	})
-				// })
-				// console.log('specsIdList', specsIdList);
-				this.itemQuery = item
+				if (!flag) {
+					this.itemQuery = item
+				} else {
+					const specsIdList = []
+					let type = this.type
+					if (type == 7 || type == 5 || type == 1 || type == 2) {
+						this.list.forEach(item => {
+							item.goodsList.forEach(itema => {
+								if (itema.checkboxValue?.length) {
+									specsIdList.push({
+										childOrderId: itema.childOrderId,
+										childOrderGoodsId: itema.childOrderGoodsId,
+										specsId: itema.specsId,
+										childOrderId: itema.childOrderId,
+									})
+								}
+								// itema.detailList.forEach(itemb => {
+								// 	console.log('itemb', typeof itemb.checkboxValue);
+								// 	// console.log('itemb', itemb.checkboxValue.length);
+								// 	console.log('itemb', itemb.checkboxValue);
+								// })
+							})
+						})
+					} else {
+						this.list.forEach(item => {
+							item.goodsList.forEach(itema => {
+								itema.detailList.forEach(itemb => {
+									if (itemb.checkboxValue?.length) {
+										specsIdList.push({
+											childOrderId: itemb.childOrderId,
+											childOrderGoodsId: itemb.childOrderGoodsId,
+											specsId: itemb.specsId,
+											childOrderId: itemb.childOrderId,
+										})
+									}
+								})
+
+							})
+						})
+					}
+					this.specsIdList = specsIdList
+					console.log('specsIdList', specsIdList);
+				}
 				this.tidyshowB = true
+			},
+			aaa() {
+
 			},
 			cancelClick(item) {
 				console.log(item);
 			},
 			subClick() {
-				let query = {
-					childOrderId: this.itemQuery.childOrderId,
-					childOrderGoodsId: this.itemQuery.childOrderGoodsId,
-					specsId: this.itemQuery.specsId,
-					optPosition: this.optPosition,
-				}
 				let queryList = []
-				queryList.push(query)
+				if (!this.apFlag) {
+					let query = {
+						childOrderId: this.itemQuery.childOrderId,
+						childOrderGoodsId: this.itemQuery.childOrderGoodsId,
+						specsId: this.itemQuery.specsId,
+						optPosition: this.optPosition,
+					}
+					queryList.push(query)
+				} else {
+					this.specsIdList.forEach(item => {
+						item.optPosition = this.optPosition
+					})
+					queryList = this.specsIdList
+				}
 				let api = this.apitype == 1 ? compute : this.apitype == 2 ? cance : delivery
 				api(queryList).then(res => {
 					if (res.code == 200) {
@@ -1038,6 +1091,32 @@
 		padding-bottom: 20rpx;
 		padding-top: 20rpx;
 		font-size: 24rpx;
+	}
+
+	.listButton {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: 100vw;
+		height: 120rpx;
+		background-color: #fff;
+		padding: 0 60rpx;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+
+		.bu-l {
+			color: white;
+			font-size: 26rpx;
+			font-size: 500;
+			background-color: #e52309;
+			border-radius: 30rpx;
+			margin-right: 20rpx;
+			text-align: center;
+			height: 80rpx;
+			width: 150rpx;
+			line-height: 80rpx;
+		}
 	}
 
 	.list-itemb {
