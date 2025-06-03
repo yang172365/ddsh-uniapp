@@ -58,7 +58,7 @@
 				<view class="info-t" style="width: 100%;">
 					发货时间:{{info.deliveryTime}}
 				</view>
-	<!-- 			<view class="info-t" style="width: 100%;">
+				<!-- 			<view class="info-t" style="width: 100%;">
 					理单完成:{{info.childOrderCode}}
 				</view>
 				<view class="info-t" style="width: 100%;">
@@ -77,7 +77,7 @@
 			<h3>商品信息</h3>
 			<h3 style="margin-left: 20rpx;">商品名称:{{info.commodityName}}</h3>
 		</view>
-		<view style="padding: 20rpx 30rpx">
+		<view style="padding: 20rpx 30rpx;box-sizing: border-box;">
 			<view class="listB" v-for="(item,index) in info.commodityInfo" :key="index">
 				<view class="list-itemb">
 					<view class="itemb-img">
@@ -99,15 +99,13 @@
 				</view>
 				<view class="list-itemb-bu">
 					<view class="itemb-title">
-						<view class="titlew" style="width: 65%;">
+						<view class="titlew" style="width: 100%;">
 							订单编号:{{item.childOrderCode}}
 						</view>
 						<view class="titlew">
 							口袋号:{{item.childPocketNumber}}
 						</view>
-						<view class="titlew" style="width: 65%;">
-							备注:{{item.specsRemark}}
-						</view>
+
 						<view class="titlew">
 							数量:{{item.quantity}}
 						</view>
@@ -121,7 +119,16 @@
 							实际理货人:{{item.realComputeOpt}}
 						</view>
 						<view class="titlew" style="width: 100%;" v-if="item.cancelOrderTime">
+							作废人:{{item.cancelByName}}
+						</view>
+						<view class="titlew" style="width: 100%;" v-if="item.cancelOrderTime">
 							作废时间:{{item.cancelOrderTime}}
+						</view>
+						<view class="titlew" style="width: 100%;">
+							备注:
+						</view>
+						<view class="titlew" style="width: 100%;" v-for="remk in item.specsRemarkList">
+							{{remk}}
 						</view>
 					</view>
 					<view
@@ -133,10 +140,11 @@
 							</u-checkbox-group>
 						</view>
 						<view class="bu-list">
-							<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime">
+							<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime"
+								@click.stop="cargoClick(itemb,1)">
 								理 货
 							</view>
-							<view class="bu-l">
+							<view class="bu-l" @click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)">
 								{{item.cancelOrderTime?'已作废': '作 废'}}
 							</view>
 						</view>
@@ -144,20 +152,49 @@
 				</view>
 			</view>
 		</view>
+		<view class="listButton">
+			<view class="bu-l">
+				理 货
+			</view>
+			<view class="bu-l">
+				发 货
+			</view>
+		</view>
+		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
+			<view class="tidyboxB">
+				<h4 style="margin-bottom: 10rpx;">
+					{{ apitype==1? '理货：商品规格位置输入(可以为空)':apitype==2?'作废:作废原因(可以为空)':'发货:发货位置输入(可以为空)'}}
+				</h4>
+				<u--textarea style="margin-bottom: 30rpx;" v-model="optPosition"
+					:placeholder="apitype==1?'请输入放置位置':apitype==2?'请输入作废理由':'请输入放置位置'"></u--textarea>
+				<view class="subtitle" @click="subClick">
+					提交
+				</view>
+			</view>
+		</u-popup>
 	</view>
 </template>
 
 <script>
 	import {
-		apShoppingorderDetail
+		apShoppingorderDetail,
+		compute,
+		delivery,
+		cance,
 	} from "@/api/system/userOrder"
 	export default {
 		data() {
 			return {
-				info: {}
+				info: {},
+				itemQuery: {},
+				optPosition: '',
+				apitype: '',
+				tidyshowB: false,
+				op: {}
 			}
 		},
 		onLoad(op) {
+			this.op = op
 			this.fncapShoppingorderDetail(op)
 		},
 		methods: {
@@ -167,14 +204,41 @@
 					orderType: op.orderType,
 				}).then(res => {
 					if (res.code == 200) {
-						res.data.commodityName=res.data.commodityInfo?.length?res.data.commodityInfo[0].commodityName:''
+						res.data.commodityName = res.data.commodityInfo?.length ? res.data.commodityInfo[0]
+							.commodityName : ''
 						this.info = res.data
 					}
 				})
 			},
 			checkboxChange() {
 				console.log(this.info.commodityInfo);
-			}
+			},
+			cargoClick(item, apitype) {
+				this.apitype = apitype
+				this.itemQuery = item
+				this.tidyshowB = true
+			},
+			subClick() {
+				let query = {
+					childOrderId: this.itemQuery.childOrderId,
+					childOrderGoodsId: this.itemQuery.childOrderGoodsId,
+					specsId: this.itemQuery.specsId,
+					optPosition: this.optPosition,
+				}
+				let queryList = []
+				queryList.push(query)
+				let api = this.apitype == 1 ? compute : this.apitype == 2 ? cance : delivery
+				api(queryList).then(res => {
+					if (res.code == 200) {
+						uni.showToast({
+							title: '提交成功',
+							icon: "none"
+						})
+						this.tidyshowB = false
+						this.fncapShoppingorderDetail(this.op)
+					}
+				})
+			},
 		}
 	}
 </script>
@@ -215,6 +279,50 @@
 		background-color: #e4b835;
 		margin-top: 20rpx;
 		border-radius: 20rpx;
+	}
+
+	.listButton {
+
+		width: 100vw;
+		height: 120rpx;
+		background-color: #fff;
+		padding: 0 60rpx;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		.bu-l {
+			color: white;
+			font-size: 26rpx;
+			font-size: 500;
+			background-color: #e52309;
+			border-radius: 30rpx;
+			margin-right: 20rpx;
+			text-align: center;
+			height: 80rpx;
+			width: 150rpx;
+			line-height: 80rpx;
+		}
+	}
+
+	.tidyboxB {
+		padding: 20rpx 30rpx;
+		box-sizing: border-box;
+		width: 80vw;
+		height: 400rpx;
+
+		.subtitle {
+			text-align: center;
+			width: 70%;
+			height: 70rpx;
+			background-color: #ff5918;
+			border-radius: 30rpx;
+			margin-top: 20rpx;
+			color: white;
+			font-size: 34rpx;
+			line-height: 68rpx;
+			font-weight: 600;
+			margin: auto;
+		}
 	}
 
 	.list-itemb {

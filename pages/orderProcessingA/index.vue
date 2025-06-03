@@ -58,16 +58,13 @@
 						</view>
 						<view class="list-itemb-bu">
 							<view class="itemb-title">
-								<view class="titlew" style="width: 65%;">
+								<view class="titlew" style="width: 100%;">
 									订单编号:{{itemb.childOrderCode}}
 								</view>
 								<view class="titlew">
 									口袋号:{{itemb.childPocketNumber}}
 								</view>
-								<view class="titlew" style="width: 65%;">
-									备注:<text class="address_tips"
-										v-for="ritem in itemb.specsRemarkList">{{ritem}}</text>
-								</view>
+
 								<view class="titlew">
 									数量:{{itemb.quantity}}
 								</view>
@@ -85,6 +82,12 @@
 								</view>
 								<view class="titlew" style="width: 100%;" v-if="itemb.cancelOrderTime">
 									作废时间:{{itemb.cancelOrderTime}}
+								</view>
+								<view class="titlew" style="width: 100%;">
+									备注:
+								</view>
+								<view class="titlew" style="width: 100%;" v-for="remk in itemb.specsRemarkList">
+									{{remk}}
 								</view>
 							</view>
 							<view
@@ -120,7 +123,7 @@
 								<view class="titlew" style="width: 100%;">
 									订单状态:{{itema.merchantOrderState|fliterOrderState}}
 								</view>
-								<view class="titlew" style="width: 65%;">
+								<view class="titlew" style="width: 100%;">
 									订单编号:{{itema.childOrderCode}}
 								</view>
 								<view class="titlew">
@@ -148,7 +151,7 @@
 									</u-checkbox-group>
 								</view>
 								<view class="bu-list">
-									<view class="bu-l" v-if="!itema.realDeliveryTime" @click.stop="cargoClick(itema,3)">
+									<view class="bu-l" v-if="!itema.realDeliveryTime && !itema.cancelOrderTime" @click.stop="cargoClick(itema,3)">
 										发 货
 									</view>
 									<view class="bu-l">
@@ -189,15 +192,13 @@
 				</view>
 				<view class="list-itemb-bu" v-for="(item,index) in this.spaceinfo.list" :key="index">
 					<view class="itemb-title">
-						<view class="titlew" style="width: 65%;">
+						<view class="titlew" style="width: 100%;">
 							订单编号:{{item.childOrderCode}}
 						</view>
 						<view class="titlew">
 							口袋号:{{item.childPocketNumber}}
 						</view>
-						<view class="titlew" style="width: 65%;">
-							备注:<text class="address_tips" v-for="ritem in item.specsRemarkList">{{ritem}}</text>
-						</view>
+
 						<view class="titlew">
 							数量:{{item.quantity}}
 						</view>
@@ -215,6 +216,12 @@
 						</view>
 						<view class="titlew" style="width: 100%;" v-if="item.cancelOrderTime">
 							作废时间:{{item.cancelOrderTime}}
+						</view>
+						<view class="titlew" style="width: 100%;">
+							备注:
+						</view>
+						<view class="titlew" style="width: 100%;" v-for="remk in item.specsRemarkList">
+							{{remk}}
 						</view>
 					</view>
 					<view
@@ -885,12 +892,12 @@
 				queryList.push(query)
 				let api = this.apitype == 1 ? compute : this.apitype == 2 ? cance : delivery
 				api(queryList).then(res => {
-					if(res.code==200){
+					if (res.code == 200) {
 						uni.showToast({
 							title: '提交成功',
 							icon: "none"
 						})
-						this.tidyshowB=false
+						this.tidyshowB = false
 						this.fncapShoppingChildOrderList()
 					}
 				})
