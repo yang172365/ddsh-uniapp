@@ -34,4 +34,7 @@
   ::v-deep .uni-system-preview-image {
   	z-index: 10076;
   }
+  ::v-deep uni-modal{
+	z-index: 10076 !important;
+  }
 </style>

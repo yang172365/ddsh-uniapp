@@ -74,6 +74,18 @@
 								<view class="titlew" style="width: 100%;">
 									理货时间:{{itemb.computeTime}}
 								</view>
+								<view class="titlew" style="width: 100%;" v-if="itemb.tidyUpStatus==2">
+									实际理货时间:{{itemb.realComputeTime}}
+								</view>
+								<view class="titlew" style="width: 100%;" v-if="itemb.tidyUpStatus==2">
+									实际理货人:{{itemb.realComputeOpt}}
+								</view>
+								<view class="titlew" style="width: 100%;" v-if="itemb.cancelOrderTime">
+									作废人:{{itemb.cancelByName}}
+								</view>
+								<view class="titlew" style="width: 100%;" v-if="itemb.cancelOrderTime">
+									作废时间:{{itemb.cancelOrderTime}}
+								</view>
 							</view>
 							<view
 								style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
@@ -85,11 +97,12 @@
 									</u-checkbox-group>
 								</view>
 								<view class="bu-list">
-									<view class="bu-l" @click.stop="cargoClick(itemb)">
+									<view class="bu-l" @click.stop="cargoClick(itemb,1)"
+										v-if="itemb.tidyUpStatus==1 && !itemb.cancelOrderTime">
 										理 货
 									</view>
-									<view class="bu-l" @click.stop="cancelClick(itemb)">
-										作 废
+									<view class="bu-l" @click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)">
+										{{itemb.cancelOrderTime?'已作废': '作 废'}}
 									</view>
 								</view>
 							</view>
@@ -99,7 +112,8 @@
 					</view>
 				</view>
 				<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
-					@scrolltolower="scrolltolowerRight(index)" v-if="item.arrFlag && (type==7 || type==5 ||type==1)">
+					@scrolltolower="scrolltolowerRight(index)"
+					v-if="item.arrFlag && (type==7 || type==5 ||type==1 || type==2)">
 					<view class="listB" v-for="(itema,indexa) in item.goodsList" :key="indexa" @click="todetail(itema)">
 						<view class="list-itemb-bu">
 							<view class="itemb-title">
@@ -115,6 +129,15 @@
 								<view class="titlew" style="width: 100%;">
 									发货时间:{{itema.deliveryTime}}
 								</view>
+								<view class="titlew" style="width: 100%;" v-if="itema.realDeliveryTime">
+									实际发货时间:{{itema.realDeliveryTime}}
+								</view>
+								<view class="titlew" style="width: 100%;" v-if="itema.realDeliveryTime">
+									实际发货人:{{itema.deliveryOpt}}
+								</view>
+								<view class="titlew" style="width: 100%;" v-if="itema.cancelOrderTime">
+									作废时间:{{itema.cancelOrderTime}}
+								</view>
 							</view>
 							<view
 								style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
@@ -125,7 +148,7 @@
 									</u-checkbox-group>
 								</view>
 								<view class="bu-list">
-									<view class="bu-l">
+									<view class="bu-l" v-if="!itema.realDeliveryTime" @click.stop="cargoClick(itema,3)">
 										发 货
 									</view>
 									<view class="bu-l">
@@ -181,6 +204,18 @@
 						<view class="titlew" style="width: 100%;">
 							理货时间:{{item.computeTime}}
 						</view>
+						<view class="titlew" style="width: 100%;" v-if="item.tidyUpStatus==2">
+							实际理货时间:{{item.realComputeTime}}
+						</view>
+						<view class="titlew" style="width: 100%;" v-if="item.tidyUpStatus==2">
+							实际理货人:{{item.realComputeOpt}}
+						</view>
+						<view class="titlew" style="width: 100%;" v-if="itemb.cancelOrderTime">
+							作废人:{{item.cancelByName}}
+						</view>
+						<view class="titlew" style="width: 100%;" v-if="item.cancelOrderTime">
+							作废时间:{{item.cancelOrderTime}}
+						</view>
 					</view>
 					<view
 						style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
@@ -191,11 +226,12 @@
 							</u-checkbox-group>
 						</view>
 						<view class="bu-list">
-							<view class="bu-l">
+							<view class="bu-l" @click.stop="cargoClick(item,1)"
+								v-if="item.tidyUpStatus==1 && !item.cancelOrderTime">
 								理 货
 							</view>
-							<view class="bu-l">
-								作 废
+							<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)">
+								{{item.cancelOrderTime?'已作废': '作 废'}}
 							</view>
 						</view>
 					</view>
@@ -266,9 +302,11 @@
 		</u-popup>
 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
 			<view class="tidyboxB">
-				<h4 style="margin-bottom: 10rpx;">理货：商品规格位置输入(可以为空)</h4>
-				<u--textarea style="margin-bottom: 30rpx;" v-model="tidyUp.tidyUpRemarkvalue"
-					placeholder="请输入放置位置"></u--textarea>
+				<h4 style="margin-bottom: 10rpx;">
+					{{ apitype==1? '理货：商品规格位置输入(可以为空)':apitype==2?'作废:作废原因(可以为空)':'发货:发货位置输入(可以为空)'}}
+				</h4>
+				<u--textarea style="margin-bottom: 30rpx;" v-model="optPosition"
+					:placeholder="apitype==1?'请输入放置位置':apitype==2?'请输入作废理由':'请输入放置位置'"></u--textarea>
 				<view class="subtitle" @click="subClick">
 					提交
 				</view>
@@ -369,13 +407,11 @@
 					list: []
 				},
 				ntype: '',
-				tidyUp: {
-					childOrderId: '',
-					specsId: '',
-					tidyUpRemarkvalue: '',
-				},
 				calendarTitle: '日期范围',
 				calendarshow: false,
+				itemQuery: {},
+				optPosition: '',
+				apitype: ''
 			}
 		},
 		onLoad(op) {
@@ -815,7 +851,8 @@
 					})
 				}
 			},
-			cargoClick(item) {
+			cargoClick(item, apitype) {
+				this.apitype = apitype
 				// console.log(this.list);
 				// const specsIdList = []
 				// this.list.forEach(item => {
@@ -831,15 +868,23 @@
 				// 	})
 				// })
 				// console.log('specsIdList', specsIdList);
-				// this.tidyUp.childOrderId = item.childOrderId
-				// this.tidyUp.specsId = item.specsId
+				this.itemQuery = item
 				this.tidyshowB = true
 			},
 			cancelClick(item) {
 				console.log(item);
 			},
 			subClick() {
-				compute(this.tidyUp).then(res => {
+				let query = {
+					childOrderId: this.itemQuery.childOrderId,
+					childOrderGoodsId: this.itemQuery.childOrderGoodsId,
+					specsId: this.itemQuery.specsId,
+					optPosition: this.optPosition,
+				}
+				let queryList = []
+				queryList.push(query)
+				let api = this.apitype == 1 ? compute : this.apitype == 2 ? cance : delivery
+				api(queryList).then(res => {
 					console.log('res', res);
 				})
 			},

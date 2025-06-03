@@ -43,7 +43,7 @@
 				console.log(id);
 				if (id == 3) {
 					this.$tab.navigateTo(
-						'/pages/foundation/merchantproducts/index'
+						'/pages/foundation/merchantproductsA/index'
 					);
 				} else {
 					this.$modal.showToast('模块建设中~')

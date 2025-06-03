@@ -29,7 +29,8 @@
 
 			</view>
 		</view>
-		<view style="background-color: #e2a42b;margin-top: 20rpx;" v-for="(item,index) in 2" :key="index" :style="{display:index==0 && !info.deliveryMerchantName?'none':''}">
+		<view style="background-color: #e2a42b;margin-top: 20rpx;" v-for="(item,index) in 2" :key="index"
+			:style="{display:index==0 && !info.deliveryMerchantName?'none':''}">
 			<view class="backye">
 				<view class="vtitle">
 					{{ index == 0 ? '取货商户名称:'+info.deliveryMerchantName:'商户名称:'+info.specsMerchantName}}
@@ -77,7 +78,7 @@
 			<h3 style="margin-left: 20rpx;">商品名称:{{'哈哈哈哈'}}</h3>
 		</view>
 		<view style="padding: 20rpx 30rpx">
-			<view class="listB" v-for="(item,index) in info.commodityInfo" :key="index" >
+			<view class="listB" v-for="(item,index) in info.commodityInfo" :key="index">
 				<view class="list-itemb">
 					<view class="itemb-img">
 						<image
@@ -113,6 +114,15 @@
 						<view class="titlew" style="width: 100%;">
 							理货时间:{{item.computeTime}}
 						</view>
+						<view class="titlew" style="width: 100%;" v-if="item.tidyUpStatus==2">
+							实际理货时间:{{item.realComputeTime}}
+						</view>
+						<view class="titlew" style="width: 100%;" v-if="item.tidyUpStatus==2">
+							实际理货人:{{item.realComputeOpt}}
+						</view>
+						<view class="titlew" style="width: 100%;" v-if="item.cancelOrderTime">
+							作废时间:{{item.cancelOrderTime}}
+						</view>
 					</view>
 					<view
 						style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
@@ -123,7 +133,7 @@
 							</u-checkbox-group>
 						</view>
 						<view class="bu-list">
-							<view class="bu-l">
+							<view class="bu-l" v-if="item.tidyUpStatus==1">
 								理 货
 							</view>
 							<view class="bu-l">

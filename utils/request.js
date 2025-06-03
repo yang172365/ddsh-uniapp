@@ -32,8 +32,8 @@ const request = config => {
 				method: config.method || 'get',
 				timeout: config.timeout || timeout,
 				// url: baseUrl + config.url,
-				// url:  'https://www.zhuididao.com/prod-api' + config.url,
-				url:  '/api' + config.url,
+				url:  'https://www.zhuididao.com/prod-api' + config.url,
+				// url:  '/api' + config.url,
 				data: config.data,
 				header: config.header,
 				dataType: 'json'

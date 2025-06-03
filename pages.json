@@ -121,15 +121,30 @@
 		"style": {
 			"navigationBarTitleText": "平台商家商品"
 		}
-	},{
+	}, {
 		"path": "pages/foundation/merchantproducts/specificationList",
 		"style": {
 			"navigationBarTitleText": "规格列表"
 		}
-	},{
+	}, {
 		"path": "pages/foundation/merchantproducts/productspecifications",
 		"style": {
 			"navigationBarTitleText": "商品规格"
+		}
+	}, {
+		"path": "pages/foundation/merchantproductsA/index",
+		"style": {
+			"navigationBarTitleText": "平台商家商品"
+		}
+	}, {
+		"path": "pages/foundation/merchantproductsA/specificationList",
+		"style": {
+			"navigationBarTitleText": "平台商家商品"
+		}
+	}, {
+		"path": "pages/foundation/merchantproductsA/productspecifications",
+		"style": {
+			"navigationBarTitleText": "新增规格"
 		}
 	}, {
 		"path": "pages/orderProcessingA/choose",
