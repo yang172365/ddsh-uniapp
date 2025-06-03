@@ -20,7 +20,7 @@
 				<view class="info-t" style="width: 100%;">
 					下单时间:{{info.createTime}}
 				</view>
-				<view class="info-t">
+				<view class="info-t" style="width: 100%;">
 					订单编号:{{info.billCode}}
 				</view>
 				<view class="info-t">
@@ -53,12 +53,12 @@
 					口袋号:{{info.childPocketNumber}}
 				</view>
 				<view class="info-t">
-					位置:{{info.childOrderCode}}
+					位置:{{info.optPosition}}
 				</view>
 				<view class="info-t" style="width: 100%;">
 					发货时间:{{info.deliveryTime}}
 				</view>
-				<view class="info-t" style="width: 100%;">
+	<!-- 			<view class="info-t" style="width: 100%;">
 					理单完成:{{info.childOrderCode}}
 				</view>
 				<view class="info-t" style="width: 100%;">
@@ -69,13 +69,13 @@
 				</view>
 				<view class="info-t" style="width: 100%;">
 					发货人:{{info.deliveryOpt}}
-				</view>
+				</view> -->
 
 			</view>
 		</view>
 		<view class="" style="padding: 20rpx 30rpx;display: flex;">
 			<h3>商品信息</h3>
-			<h3 style="margin-left: 20rpx;">商品名称:{{'哈哈哈哈'}}</h3>
+			<h3 style="margin-left: 20rpx;">商品名称:{{info.commodityName}}</h3>
 		</view>
 		<view style="padding: 20rpx 30rpx">
 			<view class="listB" v-for="(item,index) in info.commodityInfo" :key="index">
@@ -127,17 +127,17 @@
 					<view
 						style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
 						<view class="">
-							<u-checkbox-group placement="column" @change="checkboxChange">
+							<u-checkbox-group v-model="item.checkboxValue" placement="column" @change="checkboxChange">
 								<u-checkbox :customStyle="{marginBottom: '8px'}">
 								</u-checkbox>
 							</u-checkbox-group>
 						</view>
 						<view class="bu-list">
-							<view class="bu-l" v-if="item.tidyUpStatus==1">
+							<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime">
 								理 货
 							</view>
 							<view class="bu-l">
-								作 废
+								{{item.cancelOrderTime?'已作废': '作 废'}}
 							</view>
 						</view>
 					</view>
@@ -167,11 +167,14 @@
 					orderType: op.orderType,
 				}).then(res => {
 					if (res.code == 200) {
+						res.data.commodityName=res.data.commodityInfo?.length?res.data.commodityInfo[0].commodityName:''
 						this.info = res.data
 					}
 				})
 			},
-			checkboxChange() {}
+			checkboxChange() {
+				console.log(this.info.commodityInfo);
+			}
 		}
 	}
 </script>
@@ -202,7 +205,7 @@
 		flex-flow: row wrap;
 
 		.info-t {
-			width: 40%;
+			width: 50%;
 			height: auto;
 			min-height: 60rpx;
 		}

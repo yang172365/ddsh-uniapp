@@ -421,13 +421,13 @@
 			let title = '';
 			switch (type) {
 				case '1':
-					title = '订单信息';
+					title = '订单信息(待处理)';
 					break;
 				case '2':
 					title = '历史订单信息';
 					break;
 				case '3':
-					title = '理货信息';
+					title = '理货信息(待理货)';
 					break;
 				case '4':
 					title = '历史理货信息';
@@ -436,10 +436,10 @@
 					title = '待取货订单信息';
 					break;
 				case '6':
-					title = '订单处理(理货)';
+					title = '订单处理(理货当日)';
 					break;
 				case '7':
-					title = '订单处理(发货)';
+					title = '订单处理(发货当日)';
 					break;
 				default:
 					title = '默认标题';
@@ -885,7 +885,14 @@
 				queryList.push(query)
 				let api = this.apitype == 1 ? compute : this.apitype == 2 ? cance : delivery
 				api(queryList).then(res => {
-					console.log('res', res);
+					if(res.code==200){
+						uni.showToast({
+							title: '提交成功',
+							icon: "none"
+						})
+						this.tidyshowB=false
+						this.fncapShoppingChildOrderList()
+					}
 				})
 			},
 			findquery() {

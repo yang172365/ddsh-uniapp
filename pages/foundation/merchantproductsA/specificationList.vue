@@ -31,7 +31,7 @@
 						<h3><span style="color:#ff7f00">价格:</span>{{item.price}}元</h3>
 					</view>
 					<view class="">
-						<h3><span style="color:#ff7f00">理货时长:</span>理货时长:{{item.tallyTime}}分</h3>
+						<h3><span style="color:#ff7f00">理货时长:</span>{{item.tallyTime}}分</h3>
 					</view>
 				</view>
 				<h4 style="margin: 30rpx 0;">销售方式</h4>
@@ -121,7 +121,7 @@
 						<h3><span style="color:#ff7f00">价格:</span>{{item.price}}元</h3>
 					</view>
 					<view class="">
-						<h3><span style="color:#ff7f00">理货时长:</span>理货时长:{{item.tallyTime}}分</h3>
+						<h3><span style="color:#ff7f00">理货时长:</span>{{item.tallyTime}}分</h3>
 					</view>
 				</view>
 				<h4 style="margin: 30rpx 0;">销售方式</h4>
