@@ -1,84 +1,137 @@
 <template>
 	<view class="">
 		<view class="" style="padding: 20rpx 30rpx;">
-			<h3>订单状态</h3>
+			<h2>订单状态</h2>
 		</view>
-		<view class="backye">
-			<view class="vtitle">
-				客户信息
+		<view class="" style="padding: 20rpx 30rpx;">
+			<view class="cardbox">
+				<view class="cardtop"></view>
+				<view class="" style="padding:5rpx 25rpx">
+					<view style="margin-top: 20rpx;">
+						<view class="cardcontent" style="margin-bottom: 20rpx;">
+							<view class="vtitle" style="width: 490rpx;">
+								客户信息
+							</view>
+							<view class="contact">
+								问题单子
+							</view>
+						</view>
+						<view class="dottedline"></view>
+					</view>
+					<view class="infoboxa">
+						<view class="info-t">
+							<view class="">
+								客户姓名
+							</view>
+							<view class="">
+								{{info.customerName}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								联系客户
+							</view>
+							<view class="">
+								{{info.customerPhone}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								下单时间
+							</view>
+							<view class="">
+								{{info.createTime}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								订单编号
+							</view>
+							<view class="">
+								{{info.billCode}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								口袋号
+							</view>
+							<view class="">
+								{{info.pocketNumber}}
+							</view>
+						</view>
+					</view>
+				</view>
 			</view>
-			<u-button type="primary" text="问题单" style="width: 140rpx;margin: 0;"></u-button>
 		</view>
-		<view class="" style="padding: 20rpx;">
-			<view class="infobox">
-				<view class="info-t">
-					客户姓名:{{info.customerName}}
+		<view class="" style="padding: 20rpx 30rpx;">
+			<view class="cardbox">
+				<view class="cardtop"></view>
+				<view class="" style="padding:5rpx 25rpx">
+					<view style="margin-top: 20rpx;" v-for="(item,index) in 2" :key="index"
+						:style="{display:index==0 && !info.deliveryMerchantName?'none':''}">
+						<view class="cardcontent">
+							<view class="vtitle">
+								<!--index == 0 取货 -->
+								{{ index == 0 ? ''+info.deliveryMerchantName:''+info.specsMerchantName}}
+							</view>
+							<view class="contact">
+								联系商家
+							</view>
+							<view class="navig">
+								导航
+							</view>
+							<!-- 		<u-button type="primary" text="联系商家" style="width: 140rpx;margin: 0;"></u-button>
+						<u-button type="primary" text="导航" style="width: 140rpx;margin: 0;"></u-button> -->
+						</view>
+						<view class="vtitleaddress">
+							{{index == 0 ? '商家地址:'+info.deliveryMerchantAddress:'商家地址:'+info.specsMerchantAddress}}
+						</view>
+						<view class="dottedline"></view>
+					</view>
+					<view class="infoboxa">
+						<view class="info-t">
+							<view class="">
+								订单编号
+							</view>
+							<view class="">
+								{{info.childOrderCode}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								口袋号
+							</view>
+							<view class="">
+								{{info.childPocketNumber}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								位置
+							</view>
+							<view class="">
+								{{info.optPosition}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								发货时间
+							</view>
+							<view class="">
+								{{info.deliveryTime}}
+							</view>
+						</view>
+					</view>
 				</view>
-				<view class="info-t">
-					联系客户:{{info.customerPhone}}
-				</view>
-				<view class="info-t" style="width: 100%;">
-					下单时间:{{info.createTime}}
-				</view>
-				<view class="info-t" style="width: 100%;">
-					订单编号:{{info.billCode}}
-				</view>
-				<view class="info-t">
-					口袋号:{{info.pocketNumber}}
-				</view>
-
-			</view>
-		</view>
-		<view style="background-color: #e2a42b;margin-top: 20rpx;" v-for="(item,index) in 2" :key="index"
-			:style="{display:index==0 && !info.deliveryMerchantName?'none':''}">
-			<view class="backye">
-				<view class="vtitle">
-					{{ index == 0 ? '取货商户名称:'+info.deliveryMerchantName:'商户名称:'+info.specsMerchantName}}
-				</view>
-				<u-button type="primary" text="联系商家" style="width: 140rpx;margin: 0;"></u-button>
-			</view>
-			<view class="backye">
-				<view class="vtitle">
-					{{index == 0 ? '商家地址:'+info.deliveryMerchantAddress:'商家地址:'+info.specsMerchantAddress}}
-				</view>
-				<u-button type="primary" text="导航" style="width: 140rpx;margin: 0;"></u-button>
-			</view>
-		</view>
-		<view class="" style="padding: 20rpx;">
-			<view class="infobox">
-				<view class="info-t" style="width: 100%;">
-					订单编号:{{info.childOrderCode}}
-				</view>
-				<view class="info-t">
-					口袋号:{{info.childPocketNumber}}
-				</view>
-				<view class="info-t">
-					位置:{{info.optPosition}}
-				</view>
-				<view class="info-t" style="width: 100%;">
-					发货时间:{{info.deliveryTime}}
-				</view>
-				<!-- 			<view class="info-t" style="width: 100%;">
-					理单完成:{{info.childOrderCode}}
-				</view>
-				<view class="info-t" style="width: 100%;">
-					理单人:{{info.childOrderCode}}
-				</view>
-				<view class="info-t" style="width: 100%;">
-					发货完成:{{info.realDeliveryTime}}
-				</view>
-				<view class="info-t" style="width: 100%;">
-					发货人:{{info.deliveryOpt}}
-				</view> -->
-
 			</view>
 		</view>
 		<view class="" style="padding: 20rpx 30rpx;display: flex;">
 			<h3>商品信息</h3>
 			<h3 style="margin-left: 20rpx;">商品名称:{{info.commodityName}}</h3>
 		</view>
-		<view style="padding: 20rpx 30rpx;box-sizing: border-box;">
-			<view class="listB" v-for="(item,index) in info.commodityInfo" :key="index">
+		<view class="" style="padding: 20rpx 30rpx;">
+			<view class="cardbox" style="margin: 20rpx 0;" v-for="(item,index) in info.commodityInfo" :key="index">
+				<view class="cardtop"></view>
 				<view class="list-itemb">
 					<view class="itemb-img">
 						<image
@@ -89,66 +142,112 @@
 						<view class="titlew" style="width: 100%;">
 							规格名称:{{item.specsName}}
 						</view>
-						<view class="titlew">
+						<view class="titlew" style="width: 100%;">
 							规格数量单位:{{item.unitName}}
 						</view>
-						<view class="titlew">
+						<view class="titlew" style="width: 100%;">
 							价格(VIP)特:{{item.bargainVipPrice}}
 						</view>
 					</view>
 				</view>
-				<view class="list-itemb-bu">
-					<view class="itemb-title">
-						<view class="titlew" style="width: 100%;">
-							订单编号:{{item.childOrderCode}}
+				<view style="padding:5rpx 25rpx">
+					<view class="dottedline"></view>
+					<view class="infoboxa">
+						<view class="info-t">
+							<view class="">
+								订单编号
+							</view>
+							<view class="">
+								{{item.childOrderCode}}
+							</view>
 						</view>
-						<view class="titlew">
-							口袋号:{{item.childPocketNumber}}
+						<view class="info-t">
+							<view class="">
+								口袋号
+							</view>
+							<view class="">
+								{{item.childPocketNumber}}
+							</view>
 						</view>
+						<view class="info-t">
+							<view class="">
+								数量
+							</view>
+							<view class="">
+								{{item.quantity}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								理货时间
+							</view>
+							<view class="">
+								{{item.computeTime}}
+							</view>
+						</view>
+						<view class="info-t" v-if="item.tidyUpStatus==2">
+							<view class="">
+								实际理货时间
+							</view>
+							<view class="">
+								{{item.realComputeTime}}
+							</view>
+						</view>
+						<view class="info-t" v-if="item.tidyUpStatus==2">
+							<view class="">
+								实际理货人
+							</view>
+							<view class="">
+								{{item.realComputeOpt}}
+							</view>
+						</view>
+						<view class="info-t" v-if="item.cancelOrderTime">
+							<view class="">
+								作废人
+							</view>
+							<view class="">
+								{{item.quantity}}
+							</view>
+						</view>
+						<view class="info-t" v-if="item.cancelOrderTime">
+							<view class="">
+								作废时间
+							</view>
+							<view class="">
+								{{item.quantity}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								备注
+							</view>
 
-						<view class="titlew">
-							数量:{{item.quantity}}
 						</view>
-						<view class="titlew" style="width: 100%;">
-							理货时间:{{item.computeTime}}
-						</view>
-						<view class="titlew" style="width: 100%;" v-if="item.tidyUpStatus==2">
-							实际理货时间:{{item.realComputeTime}}
-						</view>
-						<view class="titlew" style="width: 100%;" v-if="item.tidyUpStatus==2">
-							实际理货人:{{item.realComputeOpt}}
-						</view>
-						<view class="titlew" style="width: 100%;" v-if="item.cancelOrderTime">
-							作废人:{{item.cancelByName}}
-						</view>
-						<view class="titlew" style="width: 100%;" v-if="item.cancelOrderTime">
-							作废时间:{{item.cancelOrderTime}}
-						</view>
-						<view class="titlew" style="width: 100%;">
-							备注:
-						</view>
-						<view class="titlew" style="width: 100%;" v-for="remk in item.specsRemarkList">
-							{{remk}}
+						<view class="info-t" v-for="remk in item.specsRemarkList">
+							<view class="">
+								{{remk}}
+							</view>
+
 						</view>
 					</view>
-					<view
-						style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-						<view class="">
-							<u-checkbox-group v-model="item.checkboxValue" placement="column" @change="checkboxChange">
-								<u-checkbox :customStyle="{marginBottom: '8px'}">
-								</u-checkbox>
-							</u-checkbox-group>
+				<view
+					style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
+					<view class="">
+						<u-checkbox-group v-model="item.checkboxValue" placement="column" @change="checkboxChange">
+							<u-checkbox :customStyle="{marginBottom: '8px'}">
+							</u-checkbox>
+						</u-checkbox-group>
+					</view>
+					<view class="bu-list">
+						<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime"
+							@click.stop="cargoClick(itemb,1)">
+							理 货
 						</view>
-						<view class="bu-list">
-							<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime"
-								@click.stop="cargoClick(itemb,1)">
-								理 货
-							</view>
-							<view class="bu-l" @click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)">
-								{{item.cancelOrderTime?'已作废': '作 废'}}
-							</view>
+						<view class="bu-l" @click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)">
+							{{item.cancelOrderTime?'已作废': '作 废'}}
 						</view>
 					</view>
+				</view>
 				</view>
 			</view>
 		</view>
@@ -272,6 +371,9 @@
 			width: 50%;
 			height: auto;
 			min-height: 60rpx;
+			border: aliceblue 1px solid;
+			line-height: 60rpx;
+			padding-left: 20rpx;
 		}
 	}
 
@@ -290,6 +392,7 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+
 		.bu-l {
 			color: white;
 			font-size: 26rpx;
@@ -341,7 +444,7 @@
 				height: 170rpx;
 				border-radius: 20rpx;
 				margin: 0 15rpx;
-				margin-right: 80rpx;
+				margin-right: 20rpx;
 			}
 		}
 
@@ -352,8 +455,102 @@
 			justify-content: space-between;
 
 			.titlew {
-				margin-top: 10rpx;
+				// margin-top: 10rpx;
 				width: 210rpx;
+				min-height: 50rpx;
+				// border: aliceblue 1px solid;
+				line-height: 50rpx;
+				padding-left: 20rpx;
+				font-size: 30rpx;
+				font-weight: bold;
+			}
+		}
+	}
+
+	.cardbox {
+		width: 100%;
+		height: auto;
+		background-color: #fff;
+		padding-bottom: 30rpx;
+
+		.cardtop {
+			width: 100%;
+			height: 10rpx;
+			background-color: #e2a42b;
+		}
+
+		.cardcontent {
+			display: flex;
+			align-items: center;
+
+			.vtitle {
+				font-size: 32rpx;
+				font-weight: bold;
+				width: 330rpx;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+
+			.contact {
+				color: white;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: linear-gradient(45deg, #ff9500, #ffd700);
+				border-radius: 30rpx;
+			}
+
+			.navig {
+				margin-left: 20rpx;
+				color: #383838;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: #F5F5F5;
+				border-radius: 30rpx;
+			}
+		}
+
+		.infoboxa {
+			color: #999;
+			font-size: 26rpx;
+			font-weight: 500;
+
+			.info-t {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				height: 80rpx;
+			}
+		}
+
+		.vtitleaddress {
+			margin: 10rpx 0;
+			font-size: 28rpx;
+			font-weight: 500;
+		}
+
+		.dottedline {
+			border-top: 1px solid #ccc;
+			width: 100%;
+			height: 0;
+		}
+		
+		.bu-list {
+			display: flex;
+		
+			.bu-l {
+				// text-align: center;
+				color: white;
+				font-size: 26rpx;
+				font-size: 500;
+				padding: 15rpx 30rpx;
+				background-color: #e52309;
+				border-radius: 20rpx;
+				margin-right: 20rpx;
 			}
 		}
 	}
@@ -367,8 +564,12 @@
 			justify-content: space-between;
 
 			.titlew {
-				margin-top: 10rpx;
-				width: 210rpx;
+				// margin-top: 10rpx;
+				width: 50%;
+				min-height: 50rpx;
+				border: aliceblue 1px solid;
+				line-height: 50rpx;
+				padding-left: 20rpx;
 			}
 		}
 

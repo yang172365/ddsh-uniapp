@@ -1,5 +1,6 @@
 <template>
 	<view class="">
+
 		<view class="top-bu">
 			<u-button type="primary" text="商家筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
 				color='#ff7f00'></u-button>
@@ -10,165 +11,168 @@
 			<u-button type="primary" :text="calendarTitle" style="min-width: 30%;width: auto;margin-top: 30rpx;"
 				@click="fulterClick(4)" v-if="type<=5" color='#ff7f00'></u-button>
 		</view>
-		<view style="padding: 20rpx 40rpx;">
-			<view class="allbox" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
-				<view class="list-item">
-					<view class="">
-						商户名称:{{item.specsMerchantName}}
-					</view>
-					<view @click="arrClick(index,item)">
-						<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
-					</view>
-				</view>
-				<view class="" v-for="(itema,indexa) in item.goodsList"
-					v-if="item.arrFlag && (type==6 || type==3 || type==4) " :key="indexa">
-					<view class="list-itema">
-						<view class="" v-if="itema.commodityType==1">
-							商品名称:{{itema.commodityName}}
+		<view class="listscroll">
+			<view style="padding: 20rpx 40rpx;">
+				<view class="allbox" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
+					<view class="list-item">
+						<view class="">
+							商户名称:{{item.specsMerchantName}}
 						</view>
-						<view class="" v-else>
-							<view class="">
-								菜品名称:{{itema.foodName}}
-							</view>
-							<view class="" style="margin-top: 15rpx;">
-								半成品名称:{{itema.commodityName}}
-							</view>
-						</view>
-						<view @click="arrClickA(index,indexa,itema)">
-							<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
+						<view @click="arrClick(index,item)">
+							<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
 						</view>
 					</view>
-					<view class="listB" v-for="(itemb,indexb) in itema.detailList" v-if="itema.arrFlag" :key="indexb"
-						@click="listbClick(itemb)">
-						<view class="list-itemb">
-							<view class="itemb-img">
-								<image :src="itemb.img" mode=""></image>
+					<view class="" v-for="(itema,indexa) in item.goodsList"
+						v-if="item.arrFlag && (type==6 || type==3 || type==4) " :key="indexa">
+						<view class="list-itema">
+							<view class="" v-if="itema.commodityType==1">
+								商品名称:{{itema.commodityName}}
 							</view>
-							<view class="itemb-title">
-								<view class="titlew" style="width: 100%;">
-									规格名称:{{itemb.specsName}}
+							<view class="" v-else>
+								<view class="">
+									菜品名称:{{itema.foodName}}
 								</view>
-								<view class="titlew">
-									规格数量单位:{{itemb.unitName}}
+								<view class="" style="margin-top: 15rpx;">
+									半成品名称:{{itema.commodityName}}
 								</view>
-								<view class="titlew">
-									价格(VIP)特:{{itemb.bargainVipPrice}}
-								</view>
+							</view>
+							<view @click="arrClickA(index,indexa,itema)">
+								<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
 							</view>
 						</view>
-						<view class="list-itemb-bu">
-							<view class="itemb-title">
-								<view class="titlew" style="width: 100%;">
-									订单编号:{{itemb.childOrderCode}}
+						<view class="listB" v-for="(itemb,indexb) in itema.detailList" v-if="itema.arrFlag"
+							:key="indexb" @click="listbClick(itemb)">
+							<view class="list-itemb">
+								<view class="itemb-img">
+									<image :src="itemb.img" mode=""></image>
 								</view>
-								<view class="titlew">
-									口袋号:{{itemb.childPocketNumber}}
+								<view class="itemb-title">
+									<view class="titlew" style="width: 100%;">
+										规格名称:{{itemb.specsName}}
+									</view>
+									<view class="titlew">
+										规格数量单位:{{itemb.unitName}}
+									</view>
+									<view class="titlew">
+										价格(VIP)特:{{itemb.bargainVipPrice}}
+									</view>
 								</view>
+							</view>
+							<view class="list-itemb-bu">
+								<view class="itemb-title">
+									<view class="titlew" style="width: 100%;">
+										订单编号:{{itemb.childOrderCode}}
+									</view>
+									<view class="titlew">
+										口袋号:{{itemb.childPocketNumber}}
+									</view>
 
-								<view class="titlew">
-									数量:{{itemb.quantity}}
-								</view>
-								<view class="titlew" style="width: 100%;">
-									理货时间:{{itemb.computeTime}}
-								</view>
-								<view class="titlew" style="width: 100%;" v-if="itemb.tidyUpStatus==2">
-									实际理货时间:{{itemb.realComputeTime}}
-								</view>
-								<view class="titlew" style="width: 100%;" v-if="itemb.tidyUpStatus==2">
-									实际理货人:{{itemb.realComputeOpt}}
-								</view>
-								<view class="titlew" style="width: 100%;" v-if="itemb.cancelOrderTime">
-									作废人:{{itemb.cancelByName}}
-								</view>
-								<view class="titlew" style="width: 100%;" v-if="itemb.cancelOrderTime">
-									作废时间:{{itemb.cancelOrderTime}}
-								</view>
-								<view class="titlew" style="width: 100%;">
-									备注:
-								</view>
-								<view class="titlew" style="width: 100%;" v-for="remk in itemb.specsRemarkList">
-									{{remk}}
-								</view>
-							</view>
-							<view
-								style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-								<view class="">
-									<u-checkbox-group v-model="itemb.checkboxValue" placement="column"
-										@change="checkboxChange">
-										<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
-										</u-checkbox>
-									</u-checkbox-group>
-								</view>
-								<view class="bu-list">
-									<view class="bu-l" @click.stop="cargoClick(itemb,1)"
-										v-if="itemb.tidyUpStatus==1 && !itemb.cancelOrderTime">
-										理 货
+									<view class="titlew">
+										数量:{{itemb.quantity}}
 									</view>
-									<view class="bu-l" @click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)">
-										{{itemb.cancelOrderTime?'已作废': '作 废'}}
+									<view class="titlew" style="width: 100%;">
+										理货时间:{{itemb.computeTime}}
+									</view>
+									<view class="titlew" style="width: 100%;" v-if="itemb.tidyUpStatus==2">
+										实际理货时间:{{itemb.realComputeTime}}
+									</view>
+									<view class="titlew" style="width: 100%;" v-if="itemb.tidyUpStatus==2">
+										实际理货人:{{itemb.realComputeOpt}}
+									</view>
+									<view class="titlew" style="width: 100%;" v-if="itemb.cancelOrderTime">
+										作废人:{{itemb.cancelByName}}
+									</view>
+									<view class="titlew" style="width: 100%;" v-if="itemb.cancelOrderTime">
+										作废时间:{{itemb.cancelOrderTime}}
+									</view>
+									<view class="titlew" style="width: 100%;">
+										备注:
+									</view>
+									<view class="titlew" style="width: 100%;" v-for="remk in itemb.specsRemarkList">
+										{{remk}}
 									</view>
 								</view>
+								<view
+									style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
+									<view class="">
+										<u-checkbox-group v-model="itemb.checkboxValue" placement="column"
+											@change="checkboxChange">
+											<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
+											</u-checkbox>
+										</u-checkbox-group>
+									</view>
+									<view class="bu-list">
+										<view class="bu-l" @click.stop="cargoClick(itemb,1)"
+											v-if="itemb.tidyUpStatus==1 && !itemb.cancelOrderTime">
+											理 货
+										</view>
+										<view class="bu-l" @click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)">
+											{{itemb.cancelOrderTime?'已作废': '作 废'}}
+										</view>
+									</view>
+								</view>
 							</view>
-						</view>
-						<view class="nline" v-if="indexb!=itema.detailList.length-1">
+							<view class="nline" v-if="indexb!=itema.detailList.length-1">
+							</view>
 						</view>
 					</view>
+					<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
+						@scrolltolower="scrolltolowerRight(index)"
+						v-if="item.arrFlag && (type==7 || type==5 ||type==1 || type==2)">
+						<view class="listB" v-for="(itema,indexa) in item.goodsList" :key="indexa"
+							@click="todetail(itema)">
+							<view class="list-itemb-bu">
+								<view class="itemb-title">
+									<view class="titlew" style="width: 100%;">
+										订单状态:{{itema.merchantOrderState|fliterOrderState}}
+									</view>
+									<view class="titlew" style="width: 100%;">
+										订单编号:{{itema.childOrderCode}}
+									</view>
+									<view class="titlew">
+										口袋号:{{itema.childPocketNumber}}
+									</view>
+									<view class="titlew" style="width: 100%;">
+										发货时间:{{itema.deliveryTime}}
+									</view>
+									<view class="titlew" style="width: 100%;" v-if="itema.realDeliveryTime">
+										实际发货时间:{{itema.realDeliveryTime}}
+									</view>
+									<view class="titlew" style="width: 100%;" v-if="itema.realDeliveryTime">
+										实际发货人:{{itema.deliveryOpt}}
+									</view>
+									<view class="titlew" style="width: 100%;" v-if="itema.cancelOrderTime">
+										作废时间:{{itema.cancelOrderTime}}
+									</view>
+								</view>
+								<view
+									style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
+									<view class="">
+										<u-checkbox-group v-model="itema.checkboxValue" placement="column"
+											@change="checkboxChange">
+											<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
+											</u-checkbox>
+										</u-checkbox-group>
+									</view>
+									<view class="bu-list">
+										<view class="bu-l" v-if="!itema.realDeliveryTime && !itema.cancelOrderTime"
+											@click.stop="cargoClick(itema,3)">
+											发 货
+										</view>
+										<view class="bu-l" @click.stop="aaa">
+											打 印
+										</view>
+									</view>
+								</view>
+							</view>
+							<view class="nline" v-if="indexa!=item.goodsList.length-1">
+							</view>
+						</view>
+						<view class="moret" v-if="item.mFlag">
+							暂无更多
+						</view>
+					</scroll-view>
 				</view>
-				<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
-					@scrolltolower="scrolltolowerRight(index)"
-					v-if="item.arrFlag && (type==7 || type==5 ||type==1 || type==2)">
-					<view class="listB" v-for="(itema,indexa) in item.goodsList" :key="indexa" @click="todetail(itema)">
-						<view class="list-itemb-bu">
-							<view class="itemb-title">
-								<view class="titlew" style="width: 100%;">
-									订单状态:{{itema.merchantOrderState|fliterOrderState}}
-								</view>
-								<view class="titlew" style="width: 100%;">
-									订单编号:{{itema.childOrderCode}}
-								</view>
-								<view class="titlew">
-									口袋号:{{itema.childPocketNumber}}
-								</view>
-								<view class="titlew" style="width: 100%;">
-									发货时间:{{itema.deliveryTime}}
-								</view>
-								<view class="titlew" style="width: 100%;" v-if="itema.realDeliveryTime">
-									实际发货时间:{{itema.realDeliveryTime}}
-								</view>
-								<view class="titlew" style="width: 100%;" v-if="itema.realDeliveryTime">
-									实际发货人:{{itema.deliveryOpt}}
-								</view>
-								<view class="titlew" style="width: 100%;" v-if="itema.cancelOrderTime">
-									作废时间:{{itema.cancelOrderTime}}
-								</view>
-							</view>
-							<view
-								style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-								<view class="">
-									<u-checkbox-group v-model="itema.checkboxValue" placement="column"
-										@change="checkboxChange">
-										<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
-										</u-checkbox>
-									</u-checkbox-group>
-								</view>
-								<view class="bu-list">
-									<view class="bu-l" v-if="!itema.realDeliveryTime && !itema.cancelOrderTime"
-										@click.stop="cargoClick(itema,3)">
-										发 货
-									</view>
-									<view class="bu-l" @click.stop="aaa">
-										打 印
-									</view>
-								</view>
-							</view>
-						</view>
-						<view class="nline" v-if="indexa!=item.goodsList.length-1">
-						</view>
-					</view>
-					<view class="moret" v-if="item.mFlag">
-						暂无更多
-					</view>
-				</scroll-view>
 			</view>
 		</view>
 		<view class="listButton">
@@ -224,7 +228,7 @@
 						<view class="titlew" style="width: 100%;" v-if="item.tidyUpStatus==2">
 							实际理货人:{{item.realComputeOpt}}
 						</view>
-						<view class="titlew" style="width: 100%;" v-if="itemb.cancelOrderTime">
+						<view class="titlew" style="width: 100%;" v-if="item.cancelOrderTime">
 							作废人:{{item.cancelByName}}
 						</view>
 						<view class="titlew" style="width: 100%;" v-if="item.cancelOrderTime">
@@ -1031,12 +1035,16 @@
 </script>
 
 <style lang="scss" scoped>
+	.listscroll{
+		height: calc(100vh - 350rpx);
+		overflow: auto;
+	}
 	.top-bu {
 		padding: 0 30rpx;
 		display: flex;
 		flex-flow: row wrap;
 		justify-content: space-between;
-
+		margin-bottom: 20rpx;
 	}
 
 	.allbox {
@@ -1094,7 +1102,7 @@
 	}
 
 	.listButton {
-		position: absolute;
+		position: fixed;
 		bottom: 0;
 		left: 0;
 		width: 100vw;
