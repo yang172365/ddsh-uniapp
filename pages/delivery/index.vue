@@ -9,44 +9,49 @@
 			<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 				<view class="list-item">
 					<view class="">
-						<view class="">
-							开始节点名称:{{item.specsMerchantName}}
+						<view class="itedis">
+							<view class="specsMerchantName">开始节点名称:{{item.specsMerchantName}}</view>
+							<view class="" style="color: #9B9B9B;">
+								共5单
+							</view>
+							<view @click="arrClick(index,item)">
+								<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#000"></u-icon>
+							</view>
 						</view>
-						<view class="">
+						<view class="itedis">
 							地址:{{item.specsMerchantName}}
-						</view>
-					</view>
-					<view class="itedis">
-						<view class="">
-							共5单
-						</view>
-						<u-button type="primary" text="导航" style="width: 140rpx;margin: 0;"></u-button>
-						<view @click="arrClick(index,item)">
-							<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
+							<view class="contact">
+								导航
+							</view>
 						</view>
 					</view>
 				</view>
 				<view class="" v-for="(itema,indexa) in item.goodsList"
 					v-if="item.arrFlag && (type==6 || type==3 || type==4) " :key="indexa">
 					<view class="list-itema">
-						<view>
-							商家商户名称:{{itema.foodName}}
-						</view>
 						<view class="itedis">
-							<u-button type="primary" text="联系商家" style="width: 140rpx;margin: 0;"></u-button>
-							<view class="">
+							<view class="specsMerchantName">
+								商家商户名称:{{itema.foodName}}
+							</view>
+							<view class="contact">
+								联系商家
+							</view>
+							<view class="" style="color: #9B9B9B;">
 								共5单
 							</view>
 						</view>
-						<view>
-							商家地址:{{itema.foodName}}
-						</view>
 						<view class="itedis">
-							<u-button type="primary" text="导航" style="width: 140rpx;margin: 0;"></u-button>
+							<view class="specsMerchantName">
+								商家地址:{{itema.foodName}}
+							</view>
+							<view class="contact">
+								导航
+							</view>
 							<view @click="arrClickA(index,indexa,itema)">
-								<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
+								<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20" color="#000"></u-icon>
 							</view>
 						</view>
+						<view class="dottedline" v-if="!itema.arrFlag"></view>
 					</view>
 					<!-- 	<view class="listB" v-for="(itemb,indexb) in itema.detailList" v-if="itema.arrFlag" :key="indexb"
 						@click="listbClick(itemb)">
@@ -106,47 +111,60 @@
 					</view> -->
 					<view class="" v-for="(itemb,indexb) in itema.reachList" v-if="itema.arrFlag" :key="indexb">
 						<view class="reachbox">
-							<view class="">
-								到达节点名称:
-							</view>
-							<view style="display: flex;justify-content: space-between;">
+							<view class="reachboxinside">
+								<view class="itedis">
+									<view class="" style="color: #000;font-size: 27rpx;margin-bottom: 10rpx;">
+										到达节点名称:
+									</view>
+									<view @click="arrClickB(index,indexa,indexb,item)">
+										<u-icon :name="!itemb.arrFlag?'arrow-down':'arrow-up'" size="20"
+											color="#000"></u-icon>
+									</view>
+								</view>
 								<view class="">
 									地址:在水水水水水水水水水水水水水水
 								</view>
-								<view class="" style="width: 150rpx;">
-									时长:5分钟
-								</view>
-							</view>
-							<view class="itedis">
-								<view class="">
-									共5单
-								</view>
-								<view @click="arrClickB(index,indexa,indexb,item)">
-									<u-icon :name="!itemb.arrFlag?'arrow-down':'arrow-up'" size="20"
-										color="#fff"></u-icon>
+								<view style="display: flex;justify-content: space-between;margin: 10rpx 0;">
+									<view class="">
+										时长:5分钟
+									</view>
+									<view class="">
+										共5单
+									</view>
 								</view>
 							</view>
 						</view>
 						<view class="list-arrived" v-for="(itemc,indexc) in 3" v-if="itemb.arrFlag" :key="indexc"
 							@click="listbClick">
-							<view>
-								到货商户名称:22222222222
-							</view>
-							<view class="itedis">
-								<u-button type="primary" text="联系商家" style="width: 140rpx;margin: 0;"></u-button>
-								<view class="">
-									共2单
+							<view class="reachboxinside">
+								<view class="itedis">
+									<view class="specsMerchantName">
+										到货商户名称:22222222222
+									</view>
+									<view class="contact">
+										联系商家
+									</view>
+									<view class="" style="color: #9B9B9B;">
+										共2单
+									</view>
 								</view>
-							</view>
-							<view>
-								到货商户地址:111111111111
-							</view>
-							<view class="itedis">
-								<u-button type="primary" text="导航" style="width: 140rpx;margin: 0;"></u-button>
-								<u-button type="primary" text="取货" style="width: 140rpx;margin: 0;"></u-button>
-								<!-- 	<view @click="arrClickC(index,indexa,itema)">
+								<view class="itedis">
+									<view class="specsMerchantName">
+										到货商户地址:111111111111
+									</view>
+									<view class="contact">
+										导航
+									</view>
+								</view>
+							
+								<view class="itedis">
+									<view class="contact">
+										取货
+									</view>
+									<!-- 	<view @click="arrClickC(index,indexa,itema)">
 									<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
 								</view> -->
+								</view>
 							</view>
 						</view>
 					</view>
@@ -916,8 +934,8 @@
 			},
 			filterRoute() {
 				console.log(1111111);
-				this.tidyshowC=false
-				this.tidyshowA=true
+				this.tidyshowC = false
+				this.tidyshowA = true
 			}
 
 		}
@@ -937,30 +955,46 @@
 		width: 100%;
 		min-height: 70rpx;
 		// height: auto;
-		background-color: #b76015;
-		border-radius: 20rpx;
+		background-color: #F5F5F5;
+		// border-radius: 20rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 		padding: 20rpx 25rpx;
-		color: white;
-		font-weight: 500;
-		font-size: 28rpx;
+		color: black;
+		font-weight: 600;
+		font-size: 30rpx;
 
 		.itedis {
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
 			padding-top: 25rpx;
+
+			.specsMerchantName {
+				width: 80%;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+
+			.contact {
+				color: white;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: linear-gradient(45deg, #ff9500, #ffd700);
+				border-radius: 30rpx;
+			}
 		}
 	}
 
 	.list-itema {
-		background-color: #aaa;
+		background-color: #fff;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
-		color: white;
-		font-weight: 500;
-		font-size: 26rpx;
+		font-weight: 600;
+		font-size: 28rpx;
 		padding: 20rpx 34rpx;
 
 		.itedis {
@@ -968,6 +1002,30 @@
 			justify-content: space-between;
 			align-items: center;
 			padding: 20rpx 0;
+
+			.specsMerchantName {
+				width: 60%;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+
+			.contact {
+				color: white;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: linear-gradient(45deg, #ff9500, #ffd700);
+				border-radius: 30rpx;
+			}
+
+		}
+
+		.dottedline {
+			border-top: 1px solid #ccc;
+			width: 100%;
+			height: 0;
 		}
 	}
 
@@ -975,37 +1033,69 @@
 		width: 100%;
 		min-height: 40rpx;
 		height: auto;
-		background-color: #6ebb9f;
-		color: white;
-		font-weight: 500;
+		background-color: #fff;
+		color: #696969;
+		font-weight: 6 00;
 		font-size: 26rpx;
-		padding: 20rpx 34rpx;
+		padding: 10rpx 34rpx;
 
-		.itedis {
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-			padding: 20rpx 0;
+		.reachboxinside {
+			background-color: #F5F5F5;
+			padding: 20rpx 25rpx;
+			border-top: 1px dashed #cbcbcb;
+
+			.itedis {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 20rpx 0;
+
+			}
 		}
+
 
 	}
 
 	.list-arrived {
-		background-color: #872e15;
+		background-color: #fff;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
-		color: white;
+		color: #000;
 		font-weight: 500;
 		font-size: 26rpx;
-		padding: 20rpx 34rpx;
+		padding: 20rpx 50rpx;
 
-		.itedis {
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-			padding: 20rpx 0;
+		.reachboxinside {
+			background-color: #F5F5F5;
+			padding: 20rpx 25rpx;
+			border-top: 1px dashed #cbcbcb;
+
+			.itedis {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 20rpx 0;
+
+				.specsMerchantName {
+					width: 60%;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
+				}
+
+				.contact {
+					color: white;
+					text-align: center;
+					height: 60rpx;
+					line-height: 60rpx;
+					width: 150rpx;
+					background: linear-gradient(45deg, #ff9500, #ffd700);
+					border-radius: 30rpx;
+				}
+			}
 		}
+
 	}
 
 	.listB {
