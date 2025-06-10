@@ -263,3 +263,152 @@ export function commodityMerchantSpecsAddSpecsFive(data) {
     data,
   });
 }
+//平台商家半成品
+export function foodSemiFinishedList(params) {
+  return request({
+    url: "/bus/foodSemiFinished/list",
+    method: "get",
+    params,
+  });
+}
+//删除平台商家半成品
+export function deleteFoodSemiFinished(params) {
+  return request({
+    url: "/bus/foodSemiFinished/delete/" + params,
+    method: "delete",
+  });
+}
+//平台商家半成品修改
+export function foodSemiFinishedEdit(data) {
+  return request({
+    url: "/bus/foodSemiFinished/edit",
+    method: "put",
+    data,
+  });
+}
+//平台商家半成品上下架
+export function foodSemiFinishedEditShelves(data) {
+  return request({
+    url: "/bus/foodSemiFinished/editShelves",
+    method: "put",
+    data,
+  });
+}
+//平台半成品是否流转
+export function foodSemiFinishedEditCirculationStatus(data) {
+  return request({
+    url: "/bus/foodSemiFinished/editCirculationStatus",
+    method: "put",
+    data,
+  });
+}
+//平台商家菜品查询
+export function semiFinishedList(params) {
+  return request({
+    url: "/bus/foodMerchant/list",
+    method: "get",
+    params,
+  });
+}
+//删除平台商家菜品
+export function removeSemiFinished(params) {
+  return request({
+    url: "/bus/foodMerchant/remove/" + params,
+    method: "delete",
+  });
+}
+//新增平台商家半成品
+export function addFoodSemiFinished(data) {
+  return request({
+    url: "/bus/foodSemiFinished/add",
+    method: "post",
+    data,
+  });
+}
+//平台商家菜品半成品入库状态
+export function semiFinishedEditInStorage(data) {
+  return request({
+    url: "/bus/foodMerchant/editInStorage",
+    method: "put",
+    data,
+  });
+}
+//商家商家半成品
+export function foodSemiFinishedUserList(params) {
+  return request({
+    url: "/bus/foodSemiFinishedUser/list",
+    method: "get",
+    params,
+  });
+}
+//删除商家商家半成品
+export function deleteFoodSemiFinishedUser(params) {
+  return request({
+    url: "/bus/foodSemiFinishedUser/delete/" + params,
+    method: "delete",
+  });
+}
+//商家商家半成品修改
+export function foodSemiFinishedUserEdit(data) {
+  return request({
+    url: "/bus/foodSemiFinishedUser/edit",
+    method: "put",
+    data,
+  });
+}
+//商家商家半成品上下架
+export function foodSemiFinishedUserEditShelves(data) {
+  return request({
+    url: "/bus/foodSemiFinishedUser/editShelves",
+    method: "put",
+    data,
+  });
+}
+//商家半成品是否外售
+export function foodSemiFinishedUserEditSaleElsewhere(data) {
+  return request({
+    url: "/bus/foodSemiFinishedUser/editSaleElsewhere",
+    method: "put",
+    data,
+  });
+}
+
+//商家半成品是否流转
+export function foodSemiFinishedUserEditCirculationStatus(data) {
+  return request({
+    url: "/bus/foodSemiFinishedUser/editCirculationStatus",
+    method: "put",
+    data,
+  });
+}
+//商家商家菜品查询
+export function foodMerchantUserList(params) {
+  return request({
+    url: "/bus/foodMerchantUser/list",
+    method: "get",
+    params,
+  });
+}
+//删除商家商家菜品
+export function removeFoodMerchantUser(params) {
+  return request({
+    url: "/bus/foodMerchantUser/remove/" + params,
+    method: "delete",
+  });
+}
+//新增商家商家半成品
+export function addFoodSemiFinishedUser(data) {
+  return request({
+    url: "/bus/foodSemiFinishedUser/add",
+    method: "post",
+    data,
+  });
+}
+//商家商家菜品半成品入库状态
+export function foodMerchantUserEditInStorage(data) {
+  return request({
+    url: "/bus/foodMerchantUser/editInStorage",
+    method: "put",
+    data,
+  });
+}

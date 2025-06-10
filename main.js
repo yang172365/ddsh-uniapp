@@ -4,10 +4,14 @@ import store from './store' // store
 import plugins from './plugins' // plugins
 import './permission' // permission
 import uView from '@/uni_modules/uview-ui'
+import directive from './directive';
+// console.log('directive',directive)
+// install(Vue);
 // const VConsole = require('vconsole');
 //   new VConsole();
 Vue.use(uView)
 Vue.use(plugins)
+Vue.use(directive)
 
 Vue.config.productionTip = false
 Vue.prototype.$store = store

@@ -190,6 +190,7 @@
 		methods: {
 			init() {
 				this.currentValue = this.format(this.value)
+				this.emitChange(this.currentValue);
 			},
 			// 格式化整理数据，限制范围
 			format(value) {
@@ -247,8 +248,11 @@
 			},
 			// 输入框失去焦点
 			onBlur(event) {
+				console.log('event',event);
 				// 对输入值进行格式化
 				const value = this.format(event.detail.value)
+				console.log('value',value);
+				this.emitChange(value);
 				// 发出blur事件
 				this.$emit(
 					'blur',{
@@ -266,11 +270,12 @@
 				if (value === '') return
 				let formatted = this.filter(value)
 				// 最大允许的小数长度
-				if (this.decimalLength !== null && formatted.indexOf('.') !== -1) {
-					const pair = formatted.split('.');
-					formatted = `${pair[0]}.${pair[1].slice(0, this.decimalLength)}`
-				}
-				formatted = this.format(formatted)
+				// if (this.decimalLength !== null && formatted.indexOf('.') !== -1) {
+				// 	const pair = formatted.split('.');
+				// 	formatted = `${pair[0]}.${pair[1].slice(0, this.decimalLength)}`
+				// }
+				// formatted = this.format(formatted)
+				console.log('formatted',formatted);
 				this.emitChange(formatted);
 			},
 			// 发出change事件

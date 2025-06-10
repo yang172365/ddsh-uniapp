@@ -23,7 +23,9 @@ const upload = config => {
   return new Promise((resolve, reject) => {
       uni.uploadFile({
         timeout: config.timeout || timeout,
-        url: '/api'  + config.url,
+        // url: '/api'  + config.url,
+		// url:  baseUrl + config.url,
+		url: (process.env.NODE_ENV == 'development' ? '/api' : baseUrl) + config.url,
         filePath: config.filePath,
         name: config.name || 'file',
         header: config.header,

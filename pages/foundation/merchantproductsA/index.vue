@@ -668,9 +668,7 @@
 						this.query.commoditySubordinateCategoryIdA = value.value[0].value
 					}
 				}
-				console.log(this.query);
 				this.show = false
-
 			},
 			changeHandler(e) {
 				// uni.hideKeyboard();
@@ -784,9 +782,7 @@
 						this.$refs.uPicker.setColumnValues(2, list2)
 						this.$refs.uPicker.setColumnValues(3, list3)
 					}
-
 				})
-
 			},
 			sjClickA(ntype) {
 				uni.hideKeyboard();
@@ -959,7 +955,6 @@
 				}
 			},
 			scrolltolowerRightA() {
-				console.log(444444557);
 				if (this.list.length < this.allTotal) {
 					this.orderquery.pageNum++
 					this.fncapShoppingChildOrderList()
@@ -998,18 +993,18 @@
 			},
 			editupdate(item) {
 				this.queryupdate = item
-				this.listImg = item.listImg.map((val, index) => {
+				this.listImg = item.listImg ? item.listImg.map((val, index) => {
 					return {
 						url: val,
 						fileName: JSON.parse(item.thumbnail)[index]
 					}
-				})
-				this.groupImg = item.groupImg.map((val, index) => {
+				}) : []
+				this.groupImg = item.groupImg ? item.groupImg.map((val, index) => {
 					return {
 						url: val,
 						fileName: JSON.parse(item.commodityComboImg)[index]
 					}
-				})
+				}) : []
 				this.tidyshowC = true
 			},
 			deletePiclistImg(event) {
@@ -1131,7 +1126,7 @@
 						that.orderquery.pageNum = 1
 						that.fncapShoppingChildOrderList()
 						uni.showToast({
-							title: '同步成功',
+							title: '编辑成功',
 							icon: "none"
 						})
 					}

@@ -12,7 +12,8 @@ import {
 
 let timeout = 10000
 let baseUrl = config.baseUrl
-
+console.log('process.env',process.env);
+// const baseUrl = process.env.VUE_APP_API_BASE_URL;
 const request = config => {
 	// 是否需要设置 token
 	const isToken = (config.headers || {}).isToken === false
@@ -31,14 +32,15 @@ const request = config => {
 		uni.request({
 				method: config.method || 'get',
 				timeout: config.timeout || timeout,
-				// url: baseUrl + config.url,
-				url:  'https://www.zhuididao.com/prod-api' + config.url,
+				// url:  'https://www.zhuididao.com/prod-api' + config.url,
+				url: (process.env.NODE_ENV == 'development' ? '/api' : baseUrl) + config.url,
 				// url:  '/api' + config.url,
+				// url:  baseUrl + config.url,
 				data: config.data,
 				header: config.header,
 				dataType: 'json'
 			}).then(response => {
-				console.log('response',response);
+				console.log('response', response);
 				// console.log(response, 'request-success', baseUrl + config.url)
 				let [error, res] = response
 				// console.log(error, 'ss', res, Boolean(error), Boolean(res && (res.statusCode === 500 || res.data.code === 500)))
@@ -52,7 +54,7 @@ const request = config => {
 				}
 				const code = res.data.code || 200
 				const msg = errorCode[code] || res.data.msg || errorCode['default']
-				
+
 				if (code === 401) {
 					showConfirm('登录状态已过期，您可以继续留在该页面，或者重新登录?').then(res => {
 						if (res.confirm) {
