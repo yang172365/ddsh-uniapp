@@ -240,10 +240,10 @@
 					</view>
 					<view class="bu-list">
 						<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime"
-							@click.stop="cargoClick(itemb,1)">
+							@click.stop="cargoClick(item,1)">
 							理 货
 						</view>
-						<view class="bu-l" @click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)">
+						<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)">
 							{{item.cancelOrderTime?'已作废': '作 废'}}
 						</view>
 					</view>
@@ -313,9 +313,10 @@
 				console.log(this.info.commodityInfo);
 			},
 			cargoClick(item, apitype) {
+				console.log('item',item);
+				this.tidyshowB = true
 				this.apitype = apitype
 				this.itemQuery = item
-				this.tidyshowB = true
 			},
 			subClick() {
 				let query = {
@@ -338,6 +339,10 @@
 					}
 				})
 			},
+			tidycloseB(){
+				this.tidyshowB=false
+			},
+			tidyopenB(){}
 		}
 	}
 </script>
