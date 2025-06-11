@@ -62,9 +62,9 @@
 					id
 				} = item
 				console.log(id);
-				if (id == 3) {
+				if (id == 3 || id==6) {
 					this.$tab.navigateTo(
-						'/pages/foundation/merchantproductsA/index'
+						'/pages/foundation/merchantproductsA/index?id='+id
 					);
 				} else if (id == 1 || id == 4) {
 					this.$tab.navigateTo(
@@ -74,9 +74,7 @@
 					this.$tab.navigateTo(
 						'/pages/dish/index?id='+id
 					);
-				} else {
-					this.$modal.showToast('模块建设中~')
-				}
+				} 
 			}
 		}
 	}

@@ -420,7 +420,7 @@
 				);
 			},
 			stateClick(item) {
-				this.$refs.state.init(item)
+				this.$refs.state.init(item,false)
 			}
 		}
 	}

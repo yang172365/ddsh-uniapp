@@ -1,98 +1,140 @@
 {
-	"name": "地道生活",
-	"appid": "__UNI__0235562",
-	"description": "",
-	"versionName": "1.1.0",
-	"versionCode": "100",
-	"transformPx": false,
-	"app-plus": {
-		"usingComponents": true,
-		"nvueCompiler": "uni-app",
-		// "splashscreen" : {
-		//     "alwaysShowBeforeRender" : true,
-		//     "waiting" : true,
-		//     "autoclose" : true,
-		//     "delay" : 0
-		// },
-		"splashscreen": false,
-		"modules": {},
-		"compatible": {  
-			"ignoreVersion": true //true表示忽略版本检查提示框，HBuilderX1.9.0及以上版本支持  
-		},
-		"distribute": {
-			"android": {
-				"permissions": [
-					"<uses-permission android:name=\"android.permission.CHANGE_NETWORK_STATE\"/>",
-					"<uses-permission android:name=\"android.permission.MOUNT_UNMOUNT_FILESYSTEMS\"/>",
-					"<uses-permission android:name=\"android.permission.VIBRATE\"/>",
-					"<uses-permission android:name=\"android.permission.READ_LOGS\"/>",
-					"<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>",
-					"<uses-feature android:name=\"android.hardware.camera.autofocus\"/>",
-					"<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>",
-					"<uses-permission android:name=\"android.permission.CAMERA\"/>",
-					"<uses-permission android:name=\"android.permission.GET_ACCOUNTS\"/>",
-					"<uses-permission android:name=\"android.permission.READ_PHONE_STATE\"/>",
-					"<uses-permission android:name=\"android.permission.CHANGE_WIFI_STATE\"/>",
-					"<uses-permission android:name=\"android.permission.WAKE_LOCK\"/>",
-					"<uses-permission android:name=\"android.permission.FLASHLIGHT\"/>",
-					"<uses-feature android:name=\"android.hardware.camera\"/>",
-					"<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>"
-				]
-			},
-			"ios": {
-				"dSYMs": false
-			},
-			"sdkConfigs": {
-				"ad": {}
-			},
-			"splashscreen": {
-				"useOriginalMsgbox": true,
-				"androidStyle": "common"
-			}
-		}
-	},
-	"quickapp": {},
-	"mp-weixin": {
-		"appid": "wxccd7e2a0911b3397",
-		"setting": {
-			"urlCheck": false,
-			"es6": false,
-			"minified": true,
-			"postcss": true
-		},
-		"optimization": {
-			"subPackages": true
-		},
-		"usingComponents": true
-	},
-	"vueVersion": "2",
-	"h5": {
-		"template": "static/index.html",
-		"devServer": {
-			// "port" : 8081,
-			// "https" : false\
-			"disableHostCheck": true,
-			"proxy": {
-				"/api": {
-					"target": "https://www.zhuididao.com",
-					"changeOrigin": true,
-					"pathRewrite": {
-						"^/api": "/prod-api"
-					}
-				}
-			}
-		},
-		// "/api" : {
-		//     "target" : "http://192.168.0.104:8080",
-		//     "changeOrigin" : true,
-		//     "pathRewrite" : {
-		//         "^/api" : "/"
-		//     }
-		// }
-		"title": "RuoYi-App",
-		"router": {
-			"mode": "hash",
-			"base": "./"
-		}
-	}
+    "name" : "地道生活",
+    "appid" : "__UNI__0235562",
+    "description" : "",
+    "versionName" : "1.1.0",
+    "versionCode" : "100",
+    "transformPx" : false,
+    "android" : {
+        "package" : "com.example.myapp"
+    },
+    "app-plus" : {
+        "usingComponents" : true,
+        "nvueCompiler" : "uni-app",
+        // "splashscreen" : {
+        //     "alwaysShowBeforeRender" : true,
+        //     "waiting" : true,
+        //     "autoclose" : true,
+        //     "delay" : 0
+        // },
+        "splashscreen" : false,
+        "modules" : {
+            "Geolocation" : {}
+        },
+        "compatible" : {
+            "ignoreVersion" : true //true表示忽略版本检查提示框，HBuilderX1.9.0及以上版本支持  
+        },
+        "distribute" : {
+            "android" : {
+                "permissions" : [
+                    "<uses-permission android:name=\"android.permission.CHANGE_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.MOUNT_UNMOUNT_FILESYSTEMS\"/>",
+                    "<uses-permission android:name=\"android.permission.VIBRATE\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_LOGS\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>",
+                    "<uses-feature android:name=\"android.hardware.camera.autofocus\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CAMERA\"/>",
+                    "<uses-permission android:name=\"android.permission.GET_ACCOUNTS\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_PHONE_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CHANGE_WIFI_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.WAKE_LOCK\"/>",
+                    "<uses-permission android:name=\"android.permission.FLASHLIGHT\"/>",
+                    "<uses-feature android:name=\"android.hardware.camera\"/>",
+                    "<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/>"
+                ]
+            },
+            "ios" : {
+                "dSYMs" : false
+            },
+            "sdkConfigs" : {
+                "ad" : {},
+                "geolocation" : {
+                    "system" : {
+                        "__platform__" : [ "android" ]
+                    },
+                    "tencent" : {
+                        "__platform__" : [ "android" ],
+                        "apikey_ios" : "",
+                        "apikey_android" : "QWUBZ-HKOCJ-ZIUFP-XGUFA-PSGUE-43FLJ"
+                    }
+                },
+                "maps" : {}
+            },
+            "splashscreen" : {
+                "useOriginalMsgbox" : true,
+                "androidStyle" : "common"
+            }
+        },
+        "permissions" : {
+            "android.permission.ACCESS_FINE_LOCATION" : {
+                "desc" : "需要定位权限"
+            },
+            "android.permission.ACCESS_COARSE_LOCATION" : {
+                "desc" : "需要定位权限"
+            }
+        },
+        "requiredPrivateInfos" : [ "getLocation" ]
+    },
+    "quickapp" : {},
+    "mp-weixin" : {
+        "appid" : "wxccd7e2a0911b3397",
+        "setting" : {
+            "urlCheck" : false,
+            "es6" : false,
+            "minified" : true,
+            "postcss" : true
+        },
+        "optimization" : {
+            "subPackages" : true
+        },
+        "usingComponents" : true
+    },
+    "vueVersion" : "2",
+    "h5" : {
+        "template" : "static/index.html",
+        "devServer" : {
+            // "port" : 8081,
+            // "https" : false\
+            "disableHostCheck" : true,
+            "proxy" : {
+                "/api" : {
+                    "target" : "https://www.zhuididao.com",
+                    "changeOrigin" : true,
+                    "pathRewrite" : {
+                        "^/api" : "/prod-api"
+                    }
+                }
+            }
+        },
+        // "/api" : {
+        //     "target" : "http://192.168.0.104:8080",
+        //     "changeOrigin" : true,
+        //     "pathRewrite" : {
+        //         "^/api" : "/"
+        //     }
+        // }
+        "title" : "RuoYi-App",
+        "router" : {
+            "mode" : "hash",
+            "base" : "./"
+        },
+        "requiredPrivateInfos" : [ "getLocation" ],
+        "permissions" : {
+            "android.permission.ACCESS_FINE_LOCATION" : {
+                "desc" : "需要定位权限"
+            },
+            "android.permission.ACCESS_COARSE_LOCATION" : {
+                "desc" : "需要定位权限"
+            }
+        },
+        "sdkConfigs" : {
+            "maps" : {
+                "tencent" : {
+                    "key" : "QWUBZ-HKOCJ-ZIUFP-XGUFA-PSGUE-43FLJ"
+                }
+            }
+        }
+    }
 }

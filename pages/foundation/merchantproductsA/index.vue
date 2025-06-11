@@ -290,10 +290,12 @@
 	} from "@/api/system/userOrder"
 	import {
 		commodityMerchantList,
+		commodityMerchantUserList,
 		syncCommodityPlatformCommodityMerchant,
 		removeCommodityMerchant,
 		getDicts,
 		editLockCommodityMerchant,
+		editLockCommodityMerchantUser,
 		editCommodityMerchant
 	} from "@/api/system/bus"
 	import config from '@/config'
@@ -433,9 +435,18 @@
 					name: 2,
 					label: '否'
 				}],
+				halfFlag: true
 			}
 		},
 		onLoad(op) {
+			if (op.id == 1) {
+				this.halfFlag = true
+			} else if (op.id == 6) {
+				this.halfFlag = false
+			}
+			uni.setNavigationBarTitle({
+				title: op.id == 1 ? '平台商家商品' : '商家商品'
+			});
 			this.fncapShoppingChildOrderList()
 		},
 		components: {
@@ -479,7 +490,8 @@
 					...this.query,
 					...this.orderquery
 				};
-				commodityMerchantList(apiquery).then(res => {
+				let api = this.halfFlag ? commodityMerchantList : commodityMerchantUserList
+				api(apiquery).then(res => {
 					if (res.code == 200) {
 						res.rows.forEach(item => {
 							// JSON.parse(item.thumbnail).forEach(itema => {
@@ -1082,7 +1094,8 @@
 					icon: 'none',
 					success(res) {
 						if (res.confirm) {
-							editLockCommodityMerchant({
+							let eapi = this.halfFlag ? editLockCommodityMerchant : editLockCommodityMerchantUser
+							eapi({
 								id: item.id,
 								isLocked: item.locked ? 0 : 1,
 							}).then(res => {
@@ -1105,7 +1118,7 @@
 				this.$tab.navigateTo(
 					'/pages/foundation/merchantproductsA/specificationList?commodityMerchantId=' + item
 					.id + '&commodityType=1' + '&commodityName=' + item.commodityName +
-					'&isPlant=true' + '&merchantName=' + item.merchantName
+					'&isPlant=' + this.halfFlag + '&merchantName=' + item.merchantName
 				);
 			},
 			tidyconC() {

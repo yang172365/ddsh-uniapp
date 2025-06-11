@@ -35,23 +35,29 @@
 		commodityMerchantSpecsUpdateCirculation,
 		commodityMerchantSpecsUpdateSaleElsewhere,
 		editInStorageCommodityMerchant,
+		editInStorageCommodityMerchantUser,
 		editShelvesCommodityMerchant,
+		editShelvesCommodityMerchantUser,
 		editCirculationStatusCommodityMerchant,
-		editSaleElsewhereCommodityMerchant
+		editCirculationStatusCommodityMerchantUser,
+		editSaleElsewhereCommodityMerchant,
+		editSaleElsewhereCommodityMerchantUser
 	} from "@/api/system/bus"
 	export default {
 		data() {
 			return {
 				tidyshow: false,
 				queryupdate: {},
-				newflag: false
+				newflag: false,
+				halfFlag: true
 			}
 		},
 		methods: {
-			init(row, newflag = false) {
+			init(row, newflag = false, halfFlag) {
 				this.newflag = newflag
+				this.halfFlag = halfFlag
 				this.queryupdate = JSON.parse(JSON.stringify(row))
-				console.log('this.queryupdate',this.queryupdate);
+				console.log('this.queryupdate', this.queryupdate);
 				this.tidyshow = true
 			},
 			tidyclose() {
@@ -67,8 +73,8 @@
 					icon: 'none',
 					success(res) {
 						if (res.confirm) {
-							let api = !that.newflag ? commodityMerchantSpecsUpdateShelves :
-								editShelvesCommodityMerchant
+							let api = !that.newflag ? commodityMerchantSpecsUpdateShelves : this.halfFlag ?
+								editShelvesCommodityMerchant : editShelvesCommodityMerchantUser
 							api({
 								id: that.queryupdate.id,
 								shelves: that.queryupdate.isShelves ? 0 : 1,
@@ -99,8 +105,8 @@
 					icon: 'none',
 					success(res) {
 						if (res.confirm) {
-							let api = !that.newflag ? commodityMerchantSpecsUpdateCirculation :
-								editCirculationStatusCommodityMerchant
+							let api = !that.newflag ? commodityMerchantSpecsUpdateCirculation : this.halfFlag ?
+								editCirculationStatusCommodityMerchant : editCirculationStatusCommodityMerchantUser
 							api({
 								id: that.queryupdate.id,
 								circulation: that.queryupdate.isCirculation ? 1 : 2,
@@ -131,8 +137,8 @@
 					icon: 'none',
 					success(res) {
 						if (res.confirm) {
-							let api = !that.newflag ? commodityMerchantSpecsUpdateSaleElsewhere :
-								editSaleElsewhereCommodityMerchant
+							let api = !that.newflag ? commodityMerchantSpecsUpdateSaleElsewhere : this.halfFlag ?
+								editSaleElsewhereCommodityMerchant : editSaleElsewhereCommodityMerchantUser
 							api({
 								id: that.queryupdate.id,
 								saleElsewhere: that.queryupdate.isSaleElsewhere ? 0 : 1,
@@ -164,7 +170,9 @@
 					icon: 'none',
 					success(res) {
 						if (res.confirm) {
-							editInStorageCommodityMerchant({
+							let eapi = this.halfFlag ? editInStorageCommodityMerchant :
+								editInStorageCommodityMerchantUser
+							eapi({
 								id: that.queryupdate.id,
 								saleElsewhere: that.queryupdate.isInStorage ? 0 : 1,
 							}).then(res => {

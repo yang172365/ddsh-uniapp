@@ -66,6 +66,14 @@ export function editLockCommodityMerchant(data) {
     data,
   });
 }
+//修改商家商家商品锁定状态
+export function editLockCommodityMerchantUser(data) {
+  return request({
+    url: "/bus/commodityMerchantUser/editLock",
+    method: "put",
+    data,
+  });
+}
 //规格是否外售
 export function commodityMerchantSpecsUpdateSaleElsewhere(data) {
   return request({
@@ -408,6 +416,46 @@ export function addFoodSemiFinishedUser(data) {
 export function foodMerchantUserEditInStorage(data) {
   return request({
     url: "/bus/foodMerchantUser/editInStorage",
+    method: "put",
+    data,
+  });
+}
+//查询商家商家商品
+export function commodityMerchantUserList(params) {
+  return request({
+    url: "/bus/commodityMerchantUser/list",
+    method: "get",
+    params,
+  });
+}
+//商家商家商品流转状态
+export function editCirculationStatusCommodityMerchantUser(data) {
+  return request({
+    url: "/bus/commodityMerchantUser/editCirculationStatus",
+    method: "put",
+    data,
+  });
+}
+//商家商家商品外售状态
+export function editSaleElsewhereCommodityMerchantUser(data) {
+  return request({
+    url: "/bus/commodityMerchantUser/editSaleElsewhere",
+    method: "put",
+    data,
+  });
+}
+//商家商家商品入库状态
+export function editInStorageCommodityMerchantUser(data) {
+  return request({
+    url: "/bus/commodityMerchantUser/editInStorage",
+    method: "put",
+    data,
+  });
+}
+//商家商家商品上下架状态
+export function editShelvesCommodityMerchantUser(data) {
+  return request({
+    url: "/bus/commodityMerchantUser/editShelves",
     method: "put",
     data,
   });

@@ -10,39 +10,39 @@
 				<view class="list-item">
 					<view class="">
 						<view class="itedis">
-							<view class="specsMerchantName">开始节点名称:{{item.specsMerchantName}}</view>
+							<view class="specsMerchantName">开始节点名称:{{item.startNodeName}}</view>
 							<view class="" style="color: #9B9B9B;">
-								共5单
+								共{{item.orderCount}}单
 							</view>
 							<view @click="arrClick(index,item)">
 								<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#000"></u-icon>
 							</view>
 						</view>
 						<view class="itedis">
-							地址:{{item.specsMerchantName}}
+							地址:{{item.nodeAddress}}
 							<view class="contact">
 								导航
 							</view>
 						</view>
 					</view>
 				</view>
-				<view class="" v-for="(itema,indexa) in item.goodsList"
-					v-if="item.arrFlag && (type==6 || type==3 || type==4) " :key="indexa">
+				<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag && ( type==3 || type==4) "
+					:key="indexa">
 					<view class="list-itema">
 						<view class="itedis">
 							<view class="specsMerchantName">
-								商家商户名称:{{itema.foodName}}
+								商家商户名称:{{itema.merchantName}}
 							</view>
 							<view class="contact">
 								联系商家
 							</view>
 							<view class="" style="color: #9B9B9B;">
-								共5单
+								共{{itema.orderCount}}单
 							</view>
 						</view>
 						<view class="itedis">
 							<view class="specsMerchantName">
-								商家地址:{{itema.foodName}}
+								商家地址:{{itema.merchantAddress}}
 							</view>
 							<view class="contact">
 								导航
@@ -114,49 +114,49 @@
 							<view class="reachboxinside">
 								<view class="itedis">
 									<view class="" style="color: #000;font-size: 27rpx;margin-bottom: 10rpx;">
-										到达节点名称:
+										到达节点名称:{{itemb.endNodeName}}
 									</view>
-									<view @click="arrClickB(index,indexa,indexb,item)">
+									<view @click="arrClickB(index,indexa,indexb,itemb)">
 										<u-icon :name="!itemb.arrFlag?'arrow-down':'arrow-up'" size="20"
 											color="#000"></u-icon>
 									</view>
 								</view>
 								<view class="">
-									地址:在水水水水水水水水水水水水水水
+									地址:{{itemb.endNodeAddress}}
 								</view>
 								<view style="display: flex;justify-content: space-between;margin: 10rpx 0;">
 									<view class="">
-										时长:5分钟
+										时长:{{itemb.useTimeMinutes}}分钟
 									</view>
 									<view class="">
-										共5单
+										共{{itemb.orderCount}}单
 									</view>
 								</view>
 							</view>
 						</view>
-						<view class="list-arrived" v-for="(itemc,indexc) in 3" v-if="itemb.arrFlag" :key="indexc"
-							@click="listbClick">
+						<view class="list-arrived" v-for="(itemc,indexc) in itemb.reachLista" v-if="itemb.arrFlag"
+							:key="indexc" @click="listbClick(itemc)">
 							<view class="reachboxinside">
 								<view class="itedis">
 									<view class="specsMerchantName">
-										到货商户名称:22222222222
+										到货商户名称:{{itemc.endMerchantName}}
 									</view>
 									<view class="contact">
 										联系商家
 									</view>
 									<view class="" style="color: #9B9B9B;">
-										共2单
+										共{{itemc.orderCount}}单
 									</view>
 								</view>
 								<view class="itedis">
 									<view class="specsMerchantName">
-										到货商户地址:111111111111
+										到货商户地址:{{itemc.endMerchantAddress}}
 									</view>
 									<view class="contact">
 										导航
 									</view>
 								</view>
-							
+
 								<view class="itedis">
 									<view class="contact">
 										取货
@@ -210,25 +210,25 @@
 		</view>
 		<u-popup :show="tidyshow" @close="tidyclose" @open="tidyopen" mode="center" :round="20">
 			<view class="tidybox">
-				<view class="list-itemb-bu" v-for="(item,index) in 3" :key="index" @click="todetail(item)">
+				<view class="list-itemb-bu" v-for="(item,index) in tidyList" :key="index" @click="todetail(item)">
 					<view class="itemb-title">
 						<view class="titlew" style="width: 100%;">
 							订单编号:{{item.childOrderCode}}
 						</view>
 						<view class="titlew" style="width: 100%;">
-							口袋号:{{item.childOrderCode}}
+							口袋号:{{item.childPocketNumber}}
 						</view>
 						<view class="titlew" style="width: 100%;">
-							位置:{{item.childPocketNumber}}
+							位置:{{item.optPosition}}
 						</view>
 						<view class="titlew">
-							待取货:{{item.quantity}}
+							待取货:{{item.pickupStatus==1?'待取货':item.pickupStatus==2?'待到货':'配送完成'}}
 						</view>
 						<view class="titlew" style="width: 100%;">
-							发货时间:{{item.computeTime}}
+							发货时间:{{item.realDeliveryTime}}
 						</view>
 						<view class="titlew" style="width: 100%;">
-							到货时间:{{item.computeTime}}
+							到货时间:{{item.realArriveTime}}
 						</view>
 					</view>
 					<view
@@ -360,6 +360,11 @@
 		compute,
 		delivery,
 		cance,
+		awaitingPickupList,
+		awaitingPickupTwoList,
+		awaitingPickupThreeList,
+		awaitingPickupFourList,
+		awaitingPickupFiveList
 	} from "@/api/system/userOrder"
 	import {
 		getDicts,
@@ -404,13 +409,12 @@
 				orderquery: {
 					pageNum: 1,
 					pageSize: 10,
-					orderType: '',
 				},
 				orderqueryA: {
 					pageNum: 1,
 					pageSize: 10,
 					orderType: '',
-					specsMerchantId: ''
+					startNodeId: ''
 				},
 				orderqueryB: {
 					pageNum: 1,
@@ -439,7 +443,8 @@
 					tidyUpRemarkvalue: '',
 				},
 				calendarTitle: '日期范围',
-				calendarshow: false
+				calendarshow: false,
+				tidyList: []
 			}
 		},
 		onLoad(op) {
@@ -449,58 +454,38 @@
 			let title = '';
 			switch (type) {
 				case '1':
-					title = '订单信息';
+					title = '配送订单信息查看';
 					break;
 				case '2':
-					title = '历史订单信息';
+					title = '历史配送订单信息查看';
 					break;
 				case '3':
-					title = '理货信息';
+					title = '取货(当日)';
 					break;
 				case '4':
-					title = '历史理货信息';
-					break;
-				case '5':
-					title = '待取货订单信息';
-					break;
-				case '6':
-					title = '订单处理(理货)';
-					break;
-				case '7':
-					title = '订单处理(发货)';
+					title = '到货(当日)';
 					break;
 				default:
 					title = '默认标题';
 					break;
 			}
-			if (type == 6) {
-				this.orderquery.orderType = 1
-				this.orderqueryA.orderType = 1
-				this.orderqueryB.orderType = 1
-				this.orderqueryC.orderType = 1
-			} else if (type == 7) {
-				this.orderquery.orderType = 2
-				this.orderqueryA.orderType = 2
-			} else if (type == 5) {
-				this.orderquery.orderType = 3
-				this.orderqueryA.orderType = 3
-			} else if (type == 3) {
-				this.orderquery.orderType = 4
-				this.orderqueryA.orderType = 4
-				this.orderqueryB.orderType = 4
-				this.orderqueryC.orderType = 4
-			} else if (type == 1) {
-				this.orderquery.orderType = 5
-				this.orderqueryA.orderType = 5
-			} else if (type == 4) {
-				this.orderquery.orderType = 6
-				this.orderqueryA.orderType = 6
-				this.orderqueryB.orderType = 6
-				this.orderqueryC.orderType = 6
-			} else if (type == 2) {
-				this.orderquery.orderType = 7
-				this.orderqueryA.orderType = 7
-			}
+			// if (type == 3) {
+			// 	this.orderquery.orderType = 4
+			// 	this.orderqueryA.orderType = 4
+			// 	this.orderqueryB.orderType = 4
+			// 	this.orderqueryC.orderType = 4
+			// } else if (type == 1) {
+			// 	this.orderquery.orderType = 5
+			// 	this.orderqueryA.orderType = 5
+			// } else if (type == 4) {
+			// 	this.orderquery.orderType = 6
+			// 	this.orderqueryA.orderType = 6
+			// 	this.orderqueryB.orderType = 6
+			// 	this.orderqueryC.orderType = 6
+			// } else if (type == 2) {
+			// 	this.orderquery.orderType = 7
+			// 	this.orderqueryA.orderType = 7
+			// }
 			uni.setNavigationBarTitle({
 				title
 			});
@@ -539,7 +524,7 @@
 		},
 		methods: {
 			fncapShoppingChildOrderList() {
-				apShoppingChildOrderList(this.orderquery).then(res => {
+				awaitingPickupList(this.orderquery).then(res => {
 					if (res.code == 200) {
 						this.list = res.rows
 					}
@@ -552,9 +537,8 @@
 			},
 			arrClick(index, item) {
 				if (!this.list[index]['arrFlag']) {
-					this.orderqueryA.specsMerchantId = item.specsMerchantId
-					let api = this.type == 6 || this.type == 3 || this.type == 4 ? DetailOneList : DetailTwoList;
-					api(this.orderqueryA).then(res => {
+					this.orderqueryA.startNodeId = item.startNodeId
+					awaitingPickupTwoList(this.orderqueryA).then(res => {
 						if (res.code == 200) {
 							this.$set(this.list[index], 'goodsList', res.rows)
 						}
@@ -565,22 +549,15 @@
 			},
 			arrClickA(index, indexA, item) {
 				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
-					this.orderqueryB.specsMerchantId = item.specsMerchantId
-					this.orderqueryB.commodityId = item.commodityId
-					commodityList(this.orderqueryB).then(res => {
+					this.orderqueryB.startNodeId = item.startNodeId
+					this.orderqueryB.startMerchantId = item.merchantId
+					awaitingPickupThreeList(this.orderqueryB).then(res => {
 						if (res.code == 200) {
 							// this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
-							this.$set(this.list[index]['goodsList'][indexA], 'reachList', [{
-								arrFlag: false
-							}, {
-								arrFlag: false
-							}, {
-								arrFlag: false
-							}])
+							this.$set(this.list[index]['goodsList'][indexA], 'reachList', res.rows)
 						}
 					})
 				}
-				console.log(this.list[index]['goodsList'][indexA]);
 				this.$set(this.list[index]['goodsList'][indexA], 'arrFlag', !this.list[index]['goodsList'][
 					indexA
 				][
@@ -589,6 +566,20 @@
 			},
 			arrClickB(index, indexA, indexB, item) {
 				console.log(index, indexA, indexB, item);
+				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
+					this.orderqueryC.startNodeId = item.startNodeId
+					this.orderqueryC.startMerchantId = item.merchantId
+					this.orderqueryC.endNodeId = item.endNodeId
+					awaitingPickupFourList(this.orderqueryC).then(res => {
+						if (res.code == 200) {
+							console.log('ressss', res);
+							// this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
+							// this.$set(this.list[index]['goodsList'][indexA], 'reachList', res.rows)
+							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'reachLista', res
+								.rows)
+						}
+					})
+				}
 				this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'arrFlag', !this.list[index][
 					'goodsList'
 				][
@@ -609,14 +600,22 @@
 				// this.spaceinfo.specsName = item.specsName
 				// this.spaceinfo.unitName = item.unitName
 				// this.spaceinfo.bargainVipPrice = item.bargainVipPrice
-				// commoditySpecsList(this.orderqueryB).then(res => {
-				// 	console.log('res', res);
-				// 	if (res.code == 200) {
-				// 		this.spaceinfo.list = res.rows
-				// 		this.tidyshow = true
-				// 	}
-				// })
-				this.tidyshow = true
+				let query = {
+					pageNum: 1,
+					pageSize: 10,
+					startNodeId: item.startNodeId,
+					startMerchantId: item.merchantId,
+					endNodeId: item.endNodeId,
+					endMerchantId: item.endMerchantId,
+				}
+				awaitingPickupFiveList(query).then(res => {
+					console.log('res', res);
+					if (res.code == 200) {
+						this.tidyList = res.rows
+						this.tidyshow = true
+					}
+				})
+				// this.tidyshow = true
 			},
 			tidyclose() {
 				this.tidyshow = false

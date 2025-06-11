@@ -209,3 +209,43 @@ export function cance(data) {
 		data
 	})
 }
+// **待取货 （当日）
+export function awaitingPickupList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/awaitingPickupList',
+		method: 'get',
+		params
+	})
+}
+// **待取货 （当日）展开1
+export function awaitingPickupTwoList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/awaitingPickupTwoList',
+		method: 'get',
+		params
+	})
+}
+// 待取货 （当日）展开2 
+export function awaitingPickupThreeList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/awaitingPickupThreeList',
+		method: 'get',
+		params
+	})
+}
+// 待取货 （当日）展开3 
+export function awaitingPickupFourList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/awaitingPickupFourList',
+		method: 'get',
+		params
+	})
+}
+// 待取货 （当日）展开4
+export function awaitingPickupFiveList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/awaitingPickupFiveList',
+		method: 'get',
+		params
+	})
+}
