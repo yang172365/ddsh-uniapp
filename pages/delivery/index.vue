@@ -1,9 +1,13 @@
 <template>
 	<view class="">
 		<view class="top-bu">
-			<u-button type="primary" text="路线筛选" style="width: 30%;margin-top: 30rpx;"
+			<u-button type="warning" text="路线筛选" style="width: 30%;margin-top: 30rpx;"
 				@click="fulterClick(1)"></u-button>
-
+			<view style="display: flex;">
+				<h3 style="margin-right: 20rpx;">点内配送</h3>
+				<u-switch v-model="isPointDelivery" asyncChange activeColor="#e52309" size="22"
+					@change="isPointDeliveryChange"></u-switch>
+			</view>
 		</view>
 		<view style="padding: 20rpx 40rpx;">
 			<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
@@ -26,8 +30,7 @@
 						</view>
 					</view>
 				</view>
-				<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag && ( type==3 || type==4) "
-					:key="indexa">
+				<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
 					<view class="list-itema">
 						<view class="itedis">
 							<view class="specsMerchantName">
@@ -39,7 +42,7 @@
 							<view class="contact" @click="handlePhone(itema)">
 								联系商家
 							</view>
-						
+
 						</view>
 						<view class="itedis">
 							<view class="specsMerchantName">
@@ -54,62 +57,7 @@
 						</view>
 						<view class="dottedline" v-if="!itema.arrFlag"></view>
 					</view>
-					<!-- 	<view class="listB" v-for="(itemb,indexb) in itema.detailList" v-if="itema.arrFlag" :key="indexb"
-						@click="listbClick(itemb)">
-						<view class="list-itemb">
-							<view class="itemb-img">
-								<image :src="itemb.img" mode=""></image>
-							</view>
-							<view class="itemb-title">
-								<view class="titlew" style="width: 100%;">
-									规格名称:{{itemb.specsName}}
-								</view>
-								<view class="titlew">
-									规格数量单位:{{itemb.unitName}}
-								</view>
-								<view class="titlew">
-									价格(VIP)特:{{itemb.bargainVipPrice}}
-								</view>
-							</view>
-						</view>
-						<view class="list-itemb-bu">
-							<view class="itemb-title">
-								<view class="titlew" style="width: 65%;">
-									订单编号:{{itemb.childOrderCode}}
-								</view>
-								<view class="titlew">
-									口袋号:{{itemb.childPocketNumber}}
-								</view>
-								<view class="titlew" style="width: 65%;">
-									备注:{{itemb.specsRemark}}
-								</view>
-								<view class="titlew">
-									数量:{{itemb.quantity}}
-								</view>
-								<view class="titlew" style="width: 100%;">
-									理货时间:{{itemb.computeTime}}
-								</view>
-							</view>
-							<view
-								style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-								<view class="">
-									<u-checkbox-group v-model="itemb.checkboxValue" placement="column"
-										@change="checkboxChange">
-										<u-checkbox :customStyle="{marginBottom: '8px'}">
-										</u-checkbox>
-									</u-checkbox-group>
-								</view>
-								<view class="bu-list">
-									<view class="bu-l" @click.stop="cargoClick(itemb)">
-										理 货
-									</view>
-									<view class="bu-l" @click.stop="cancelClick(itemb)">
-										作 废
-									</view>
-								</view>
-							</view>
-						</view>
-					</view> -->
+
 					<view class="" v-for="(itemb,indexb) in itema.reachList" v-if="itema.arrFlag" :key="indexb">
 						<view class="reachbox">
 							<view class="reachboxinside">
@@ -148,7 +96,7 @@
 									<view class="contact">
 										联系商家
 									</view>
-								
+
 								</view>
 								<view class="itedis">
 									<view class="specsMerchantName" style="width: 70%;">
@@ -158,20 +106,16 @@
 										导航
 									</view>
 								</view>
-
 								<view class="itedis">
 									<view class="contact">
 										取货
 									</view>
-									<!-- 	<view @click="arrClickC(index,indexa,itema)">
-									<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
-								</view> -->
 								</view>
 							</view>
 						</view>
 					</view>
 				</view>
-				<view class="listB" v-for="(itema,indexa) in item.goodsList"
+				<!-- 		<view class="listB" v-for="(itema,indexa) in item.goodsList"
 					v-if="item.arrFlag && (type==7 || type==5 ||type==1)" :key="indexa" @click="todetail(itema)">
 					<view class="list-itemb-bu">
 						<view class="itemb-title">
@@ -206,7 +150,7 @@
 							</view>
 						</view>
 					</view>
-				</view>
+				</view> -->
 
 			</view>
 		</view>
@@ -311,22 +255,60 @@
 				<h3>路线筛选</h3>
 				<u--form labelPosition="left" :model="query" ref="uForm">
 					<view class="">
-						<u-form-item label="开始节点:" borderBottom @click="sjClick">
-							<u--input v-model="query.areaIdName" disabledColor="#ffffff" placeholder="请选择开始节点"
+						<u-form-item label="名称:" borderBottom>
+							<u--input v-model="orderqueryE.keyword" disabledColor="#ffffff" placeholder="请输入路线名称或节点名称"
 								border="none"></u--input>
-							<u-icon slot="right" name="arrow-right"></u-icon>
-						</u-form-item>
-						<u-form-item label="到达节点:" borderBottom>
-							<u--input v-model="query.areaIdNameA" disabledColor="#ffffff" placeholder="请选择到达节点"
-								border="none"></u--input>
-							<u-icon slot="right" name="arrow-right"></u-icon>
 						</u-form-item>
 					</view>
 				</u--form>
-				<view class="" style="display: flex;">
-					<u-button type="primary" text="确 定" style="width: 30%;margin-top: 30rpx;"
+				<view class="" style="display: flex;margin-bottom: 20rpx;">
+					<u-button type="primary" text="搜 索" style="width: 30%;margin-top: 30rpx;"
 						@click="filterRoute"></u-button>
 					<u-button type="primary" text="重 置" style="width: 30%;margin-top: 30rpx;" @click="reset"></u-button>
+				</view>
+				<view class="">
+					<scroll-view class="scrlistselectList" scroll-y="true" :show-scrollbar="false" scroll-with-animation
+						@scrolltolower="scrolltolowerselectList">
+						<view class="" style="padding: 20rpx 15rpx;">
+							<view class="" v-for="(item, index) in selectList" :key="index">
+								<view class="selectbox">
+									<view class="vtitle">
+										路线名称:{{ item.lineName }}
+									</view>
+									<view class="vtitle">
+										开始节点:{{ item.startNodeName }}
+									</view>
+									<view class="vtitle">
+										到达节点:{{ item.endNodeName }}
+									</view>
+									<view class="vtitle">
+										节点地址:{{ item.nodeAddress }}
+									</view>
+									<view style="display: flex;justify-content: space-between;align-items: center;">
+										<view class="">
+											订单数量:{{ item.orderCount }}
+										</view>
+										<view class="">
+											<u-checkbox-group v-model="item.checkboxValue" placement="column"
+												@change="selectListChange">
+												<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '0rpx'}">
+												</u-checkbox>
+											</u-checkbox-group>
+										</view>
+									</view>
+								</view>
+							</view>
+							<view class="moret" v-if="selectListmFlag">
+								暂无更多
+							</view>
+						</view>
+					</scroll-view>
+				</view>
+				<view class="" style="display: flex;" v-if="selectList.length">
+					<u-button type="primary" text="确 定" style="width: 30%;margin-top: 30rpx;"
+						@click="subClickA"></u-button>
+					<u-button type="primary" text="取 消" style="width: 30%;margin-top: 30rpx;"
+						@click="resetA"></u-button>
 				</view>
 			</view>
 		</u-popup>
@@ -366,7 +348,13 @@
 		awaitingPickupTwoList,
 		awaitingPickupThreeList,
 		awaitingPickupFourList,
-		awaitingPickupFiveList
+		awaitingPickupFiveList,
+		lineSelectList,
+		arriveList,
+		arriveTwoList,
+		arriveThreeList,
+		arriveFourList,
+		arriveFiveList,
 	} from "@/api/system/userOrder"
 	import {
 		getDicts,
@@ -453,6 +441,14 @@
 					lat: '',
 					lng: '',
 				},
+				orderqueryE: {
+					pageNum: 1,
+					pageSize: 10,
+					keyword: '',
+					lat: '',
+					lng: '',
+					type: 1
+				},
 				spaceinfo: {
 					specsName: '',
 					unitName: '',
@@ -470,6 +466,10 @@
 				tidyList: [],
 				latitude: '',
 				longitude: '',
+				isPointDelivery: false,
+				selectList: [],
+				selectListmFlag: false,
+				selectIdlist: []
 			}
 		},
 		onLoad(op) {
@@ -505,6 +505,8 @@
 				this.orderqueryC.lng = op.longitude
 				this.orderqueryD.lat = op.latitude
 				this.orderqueryD.lng = op.longitude
+				this.orderqueryE.lat = op.latitude
+				this.orderqueryE.lng = op.longitude
 			}
 			if (type == 3) {
 				this.orderquery.orderType = 1
@@ -512,19 +514,24 @@
 				this.orderqueryB.orderType = 1
 				this.orderqueryC.orderType = 1
 				this.orderqueryD.orderType = 1
+			} else if (type == 1) {
+				this.orderquery.orderType = 2
+				this.orderqueryA.orderType = 2
+				this.orderqueryB.orderType = 2
+				this.orderqueryC.orderType = 2
+				this.orderqueryD.orderType = 2
+			} else if (type == 4) {
+				this.orderquery.orderType = 1
+				this.orderqueryA.orderType = 1
+				this.orderqueryB.orderType = 1
+				this.orderqueryC.orderType = 1
+			} else if (type == 2) {
+				this.orderquery.orderType = 3
+				this.orderqueryA.orderType = 3
+				this.orderqueryB.orderType = 3
+				this.orderqueryC.orderType = 3
+				this.orderqueryD.orderType = 3
 			}
-			//  else if (type == 1) {
-			// 	this.orderquery.orderType = 5
-			// 	this.orderqueryA.orderType = 5
-			// } else if (type == 4) {
-			// 	this.orderquery.orderType = 6
-			// 	this.orderqueryA.orderType = 6
-			// 	this.orderqueryB.orderType = 6
-			// 	this.orderqueryC.orderType = 6
-			// } else if (type == 2) {
-			// 	this.orderquery.orderType = 7
-			// 	this.orderqueryA.orderType = 7
-			// }
 			uni.setNavigationBarTitle({
 				title
 			});
@@ -563,7 +570,8 @@
 		},
 		methods: {
 			fncapShoppingChildOrderList() {
-				awaitingPickupList(this.orderquery).then(res => {
+				let api = this.type == 4 ? arriveList : awaitingPickupList
+				api(this.orderquery).then(res => {
 					if (res.code == 200) {
 						this.list = res.rows
 					}
@@ -577,7 +585,8 @@
 			arrClick(index, item) {
 				if (!this.list[index]['arrFlag']) {
 					this.orderqueryA.startNodeId = item.startNodeId
-					awaitingPickupTwoList(this.orderqueryA).then(res => {
+					let api = this.type == 4 ? arriveTwoList : awaitingPickupTwoList
+					api(this.orderqueryA).then(res => {
 						if (res.code == 200) {
 							this.$set(this.list[index], 'goodsList', res.rows)
 						}
@@ -590,7 +599,8 @@
 				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
 					this.orderqueryB.startNodeId = item.startNodeId
 					this.orderqueryB.startMerchantId = item.merchantId
-					awaitingPickupThreeList(this.orderqueryB).then(res => {
+					let api = this.type == 4 ? arriveThreeList : awaitingPickupThreeList
+					api(this.orderqueryB).then(res => {
 						if (res.code == 200) {
 							// this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
 							this.$set(this.list[index]['goodsList'][indexA], 'reachList', res.rows)
@@ -609,7 +619,8 @@
 					this.orderqueryC.startNodeId = item.startNodeId
 					this.orderqueryC.startMerchantId = item.merchantId
 					this.orderqueryC.endNodeId = item.endNodeId
-					awaitingPickupFourList(this.orderqueryC).then(res => {
+					let api = this.type == 4 ? arriveFourList : awaitingPickupFourList
+					api(this.orderqueryC).then(res => {
 						if (res.code == 200) {
 							console.log('ressss', res);
 							// this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
@@ -646,7 +657,8 @@
 					endNodeId: item.endNodeId,
 					endMerchantId: item.endMerchantId,
 				}
-				awaitingPickupFiveList(this.orderqueryD).then(res => {
+				let api = this.type == 4 ? arriveFiveList : awaitingPickupFiveList
+				api(this.orderqueryD).then(res => {
 					console.log('res', res);
 					if (res.code == 200) {
 						this.tidyList = res.rows
@@ -946,21 +958,12 @@
 				})
 			},
 			reset() {
-				this.query = {
-					merchantName: '',
-					areaIdList: [],
-					areaIdName: '',
-					commodityCategoryName: '',
-					commodityCategoryType: '',
-					commoditySuperiorCategoryName: '',
-					commoditySuperiorCategoryId: '',
-					commoditySubordinateCategoryName: '',
-					commoditySubordinateCategoryId: '',
-					commodityName: '',
-					commodityType: '',
-					foodName: '',
-				}
-				this.qnum = ''
+				this.selectList = []
+				this.orderqueryE.keyword = ''
+			},
+			resetA() {
+				this.tidyshowC = false
+				this.reset()
 			},
 			calendarconfirm(e) {
 				this.calendarTitle = e[0] + '~' + e[e.length - 1]
@@ -970,12 +973,24 @@
 				this.calendarshow = false
 			},
 			filterRoute() {
-				console.log(1111111);
-				this.tidyshowC = false
-				this.tidyshowA = true
+				console.log(789654123);
+				lineSelectList(this.orderqueryE).then(res => {
+					console.log('res', res);
+					if (res.code == 200) {
+						this.selectList = res.rows
+					}
+				})
+				// this.tidyshowC = false
+				// this.tidyshowA = true
 			},
 			handlePhone(val) {
-				console.log('valval', val);
+				if (!val.merchantPhone) {
+					uni.showToast({
+						title: '该商户暂无联系方式',
+						icon: 'none'
+					})
+					return
+				}
 				uni.makePhoneCall({
 					phoneNumber: val.merchantPhone,
 					success(res) {
@@ -1005,8 +1020,80 @@
 						console.error('打开地图导航失败', error);
 					}
 				});
-			}
+			},
+			isPointDeliveryChange(e) {
+				let that = this
+				uni.showModal({
+					content: e ? '确认开启搜索点内配送' : '确认关闭搜索点内配送',
+					icon: 'none',
+					success(res) {
+						if (res.confirm) {
+							that.isPointDelivery = e
+							that.orderquery.isPointDelivery = that.isPointDelivery ? 1 : ''
+							that.orderqueryA.isPointDelivery = that.isPointDelivery ? 1 : ''
+							that.orderqueryB.isPointDelivery = that.isPointDelivery ? 1 : ''
+							that.orderqueryC.isPointDelivery = that.isPointDelivery ? 1 : ''
+							that.orderqueryD.isPointDelivery = that.isPointDelivery ? 1 : ''
+							that.list = []
+							that.orderquery.pageNum = 1
+							that.orderqueryA.pageNum = 1
+							that.orderqueryB.pageNum = 1
+							that.orderqueryC.pageNum = 1
+							that.orderqueryD.pageNum = 1
+							that.fncapShoppingChildOrderList()
+						}
+					},
+				})
+			},
+			scrolltolowerselectList() {
+				console.log(54545);
+			},
+			selectListChange(e) {
+				console.log(e);
+				// this.list.forEach(item => {
+				// 	item.goodsList.forEach(itema => {
+				// 		itema.detailList.forEach(itemb => {
+				// 			if (itemb.checkboxValue?.length) {
+				// 				specsIdList.push({
+				// 					childOrderId: itemb.childOrderId,
+				// 					childOrderGoodsId: itemb.childOrderGoodsId,
+				// 					specsId: itemb.specsId,
+				// 					childOrderId: itemb.childOrderId,
+				// 				})
+				// 			}
+				// 		})
 
+				// 	})
+				// })
+			},
+			subClickA() {
+				this.selectList.forEach(item => {
+					console.log('itemitem', item);
+					if (item.checkboxValue?.length) {
+						this.selectIdlist.push(item.lineId)
+					}
+				})
+				if (!this.selectIdlist.length) {
+					uni.showToast({
+						title: '请选择节点',
+						icon: 'none'
+					})
+					return
+				}
+				this.tidyshowC = false
+				this.list = []
+				this.orderquery.lineIdList = this.selectIdlist
+				this.orderqueryA.lineIdList = this.selectIdlist
+				this.orderqueryB.lineIdList = this.selectIdlist
+				this.orderqueryC.lineIdList = this.selectIdlist
+				this.orderqueryD.lineIdList = this.selectIdlist
+				this.orderquery.pageNum = 1
+				this.orderqueryA.pageNum = 1
+				this.orderqueryB.pageNum = 1
+				this.orderqueryC.pageNum = 1
+				this.orderqueryD.pageNum = 1
+				this.fncapShoppingChildOrderList()
+			}
 		}
 	}
 </script>
@@ -1017,7 +1104,7 @@
 		display: flex;
 		flex-flow: row wrap;
 		justify-content: space-between;
-
+		align-items: baseline;
 	}
 
 	.list-item {
@@ -1246,9 +1333,11 @@
 
 	.tidyboxA {
 		height: auto;
+		max-height: 80vh;
 		width: 85vw;
 		overflow-y: auto;
 		padding: 40rpx 50rpx;
+		box-sizing: border-box;
 
 		.routeList {
 			margin-top: 20rpx;
@@ -1257,6 +1346,29 @@
 			box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 			padding: 20rpx 25rpx;
 			box-sizing: border-box;
+		}
+
+		.scrlistselectList {
+			max-height: 50vh;
+			height: auto;
+			overflow-y: auto;
+			padding: 0 10rpx;
+			box-sizing: border-box;
+
+			.selectbox {
+				padding: 15rpx 20rpx;
+				margin-bottom: 20rpx;
+				min-height: 240rpx;
+				height: auto;
+				width: 100%;
+				background-color: #f9f9f9;
+				box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+				border-radius: 8rpx;
+
+				.vtitle {
+					margin: 15rpx 0;
+				}
+			}
 		}
 	}
 

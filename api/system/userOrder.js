@@ -249,3 +249,51 @@ export function awaitingPickupFiveList(params) {
 		params
 	})
 }
+// **线路筛选
+export function lineSelectList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/lineSelectList',
+		method: 'get',
+		params
+	})
+}
+// **待到货  （1 - 待到货状态）
+export function arriveList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/arriveList',
+		method: 'get',
+		params
+	})
+}
+// **待到货 （1- 待到货状态）展开1
+export function arriveTwoList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/arriveTwoList',
+		method: 'get',
+		params
+	})
+}
+// **待到货 1- （待到货状态）  展开2 
+export function arriveThreeList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/arriveThreeList',
+		method: 'get',
+		params
+	})
+}
+// **待取货 1-（待到货状态） 展开3
+export function arriveFourList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/arriveFourList',
+		method: 'get',
+		params
+	})
+}
+// **待取货 1-（带到货状态） 展开4 
+export function arriveFiveList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/arriveFiveList',
+		method: 'get',
+		params
+	})
+}
