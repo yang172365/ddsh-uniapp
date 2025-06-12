@@ -10,7 +10,7 @@
 				<view class="list-item">
 					<view class="">
 						<view class="itedis">
-							<view class="specsMerchantName">开始节点名称:{{item.startNodeName}}</view>
+							<view class="specsMerchantName">{{item.startNodeName}}</view>
 							<view class="" style="color: #9B9B9B;">
 								共{{item.orderCount}}单
 							</view>
@@ -19,8 +19,8 @@
 							</view>
 						</view>
 						<view class="itedis">
-							地址:{{item.nodeAddress}}
-							<view class="contact">
+							{{item.nodeAddress}}
+							<view class="contact" @click="handlenavigation(item)">
 								导航
 							</view>
 						</view>
@@ -31,18 +31,19 @@
 					<view class="list-itema">
 						<view class="itedis">
 							<view class="specsMerchantName">
-								商家商户名称:{{itema.merchantName}}
-							</view>
-							<view class="contact">
-								联系商家
+								{{itema.merchantName}}
 							</view>
 							<view class="" style="color: #9B9B9B;">
 								共{{itema.orderCount}}单
 							</view>
+							<view class="contact" @click="handlePhone(itema)">
+								联系商家
+							</view>
+						
 						</view>
 						<view class="itedis">
 							<view class="specsMerchantName">
-								商家地址:{{itema.merchantAddress}}
+								{{itema.merchantAddress}}
 							</view>
 							<view class="contact">
 								导航
@@ -114,7 +115,7 @@
 							<view class="reachboxinside">
 								<view class="itedis">
 									<view class="" style="color: #000;font-size: 27rpx;margin-bottom: 10rpx;">
-										到达节点名称:{{itemb.endNodeName}}
+										{{itemb.endNodeName}}
 									</view>
 									<view @click="arrClickB(index,indexa,indexb,itemb)">
 										<u-icon :name="!itemb.arrFlag?'arrow-down':'arrow-up'" size="20"
@@ -122,7 +123,7 @@
 									</view>
 								</view>
 								<view class="">
-									地址:{{itemb.endNodeAddress}}
+									{{itemb.endNodeAddress}}
 								</view>
 								<view style="display: flex;justify-content: space-between;margin: 10rpx 0;">
 									<view class="">
@@ -139,18 +140,19 @@
 							<view class="reachboxinside">
 								<view class="itedis">
 									<view class="specsMerchantName">
-										到货商户名称:{{itemc.endMerchantName}}
-									</view>
-									<view class="contact">
-										联系商家
+										{{itemc.endMerchantName}}
 									</view>
 									<view class="" style="color: #9B9B9B;">
 										共{{itemc.orderCount}}单
 									</view>
+									<view class="contact">
+										联系商家
+									</view>
+								
 								</view>
 								<view class="itedis">
-									<view class="specsMerchantName">
-										到货商户地址:{{itemc.endMerchantAddress}}
+									<view class="specsMerchantName" style="width: 70%;">
+										{{itemc.endMerchantAddress}}
 									</view>
 									<view class="contact">
 										导航
@@ -409,26 +411,47 @@
 				orderquery: {
 					pageNum: 1,
 					pageSize: 10,
+					orderType: '',
+					lat: '',
+					lng: '',
 				},
 				orderqueryA: {
 					pageNum: 1,
 					pageSize: 10,
 					orderType: '',
-					startNodeId: ''
+					startNodeId: '',
+					lat: '',
+					lng: '',
 				},
 				orderqueryB: {
 					pageNum: 1,
 					pageSize: 10,
 					orderType: '',
-					specsMerchantId: '',
-					commodityId: ''
+					startNodeId: '',
+					startMerchantId: '',
+					lat: '',
+					lng: '',
 				},
 				orderqueryC: {
 					pageNum: 1,
 					pageSize: 10,
 					orderType: '',
-					specsMerchantId: '',
-					commodityId: ''
+					startNodeId: '',
+					startMerchantId: '',
+					endNodeId: '',
+					lat: '',
+					lng: '',
+				},
+				orderqueryD: {
+					pageNum: 1,
+					pageSize: 10,
+					orderType: '',
+					startNodeId: '',
+					startMerchantId: '',
+					endNodeId: '',
+					endMerchantId: '',
+					lat: '',
+					lng: '',
 				},
 				spaceinfo: {
 					specsName: '',
@@ -444,11 +467,13 @@
 				},
 				calendarTitle: '日期范围',
 				calendarshow: false,
-				tidyList: []
+				tidyList: [],
+				latitude: '',
+				longitude: '',
 			}
 		},
 		onLoad(op) {
-			console.log(op);
+			console.log('o45566p', op);
 			const type = op.type;
 			this.type = op.type;
 			let title = '';
@@ -469,12 +494,26 @@
 					title = '默认标题';
 					break;
 			}
-			// if (type == 3) {
-			// 	this.orderquery.orderType = 4
-			// 	this.orderqueryA.orderType = 4
-			// 	this.orderqueryB.orderType = 4
-			// 	this.orderqueryC.orderType = 4
-			// } else if (type == 1) {
+			if (op.latitude && op.longitude) {
+				this.orderquery.lat = op.latitude
+				this.orderquery.lng = op.longitude
+				this.orderqueryA.lat = op.latitude
+				this.orderqueryA.lng = op.longitude
+				this.orderqueryB.lat = op.latitude
+				this.orderqueryB.lng = op.longitude
+				this.orderqueryC.lat = op.latitude
+				this.orderqueryC.lng = op.longitude
+				this.orderqueryD.lat = op.latitude
+				this.orderqueryD.lng = op.longitude
+			}
+			if (type == 3) {
+				this.orderquery.orderType = 1
+				this.orderqueryA.orderType = 1
+				this.orderqueryB.orderType = 1
+				this.orderqueryC.orderType = 1
+				this.orderqueryD.orderType = 1
+			}
+			//  else if (type == 1) {
 			// 	this.orderquery.orderType = 5
 			// 	this.orderqueryA.orderType = 5
 			// } else if (type == 4) {
@@ -600,15 +639,14 @@
 				// this.spaceinfo.specsName = item.specsName
 				// this.spaceinfo.unitName = item.unitName
 				// this.spaceinfo.bargainVipPrice = item.bargainVipPrice
-				let query = {
-					pageNum: 1,
-					pageSize: 10,
+				this.orderqueryD = {
+					...this.orderqueryD,
 					startNodeId: item.startNodeId,
 					startMerchantId: item.merchantId,
 					endNodeId: item.endNodeId,
 					endMerchantId: item.endMerchantId,
 				}
-				awaitingPickupFiveList(query).then(res => {
+				awaitingPickupFiveList(this.orderqueryD).then(res => {
 					console.log('res', res);
 					if (res.code == 200) {
 						this.tidyList = res.rows
@@ -935,6 +973,38 @@
 				console.log(1111111);
 				this.tidyshowC = false
 				this.tidyshowA = true
+			},
+			handlePhone(val) {
+				console.log('valval', val);
+				uni.makePhoneCall({
+					phoneNumber: val.merchantPhone,
+					success(res) {
+						console.log(res, 's')
+					},
+				})
+			},
+			handlenavigation(val) {
+				console.log(val);
+				if (!val.lat || !val.lng) {
+					uni.showToast({
+						title: '该商户暂无地址导航',
+						icon: 'none'
+					})
+					return
+				}
+				uni.openLocation({
+					latitude: val.lat * 1,
+					longitude: val.lng * 1,
+					scale: 18,
+					name: val.merchantName,
+					address: val.merchantAddress,
+					success: () => {
+						console.log('地图导航已打开');
+					},
+					fail: (error) => {
+						console.error('打开地图导航失败', error);
+					}
+				});
 			}
 
 		}
@@ -969,10 +1039,10 @@
 			padding-top: 25rpx;
 
 			.specsMerchantName {
-				width: 80%;
-				white-space: nowrap;
-				overflow: hidden;
-				text-overflow: ellipsis;
+				width: 70%;
+				// white-space: nowrap;
+				// overflow: hidden;
+				// text-overflow: ellipsis;
 			}
 
 			.contact {
@@ -1004,9 +1074,9 @@
 
 			.specsMerchantName {
 				width: 60%;
-				white-space: nowrap;
-				overflow: hidden;
-				text-overflow: ellipsis;
+				// white-space: nowrap;
+				// overflow: hidden;
+				// text-overflow: ellipsis;
 			}
 
 			.contact {
@@ -1077,10 +1147,10 @@
 				padding: 20rpx 0;
 
 				.specsMerchantName {
-					width: 60%;
-					white-space: nowrap;
-					overflow: hidden;
-					text-overflow: ellipsis;
+					width: 53%;
+					// white-space: nowrap;
+					// overflow: hidden;
+					// text-overflow: ellipsis;
 				}
 
 				.contact {
