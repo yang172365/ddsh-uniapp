@@ -584,7 +584,11 @@
 			},
 			arrClick(index, item) {
 				if (!this.list[index]['arrFlag']) {
-					this.orderqueryA.startNodeId = item.startNodeId
+					if (this.type == 4) {
+						this.orderqueryA.endNodeId = item.endNodeId
+					} else {
+						this.orderqueryA.startNodeId = item.startNodeId
+					}
 					let api = this.type == 4 ? arriveTwoList : awaitingPickupTwoList
 					api(this.orderqueryA).then(res => {
 						if (res.code == 200) {
@@ -597,8 +601,14 @@
 			},
 			arrClickA(index, indexA, item) {
 				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
-					this.orderqueryB.startNodeId = item.startNodeId
-					this.orderqueryB.startMerchantId = item.merchantId
+					if (this.type == 4) {
+						this.orderqueryB.endNodeId = item.endNodeId
+						this.orderqueryB.endMerchantId = item.endMerchantId
+					} else {
+						this.orderqueryB.startNodeId = item.startNodeId
+						this.orderqueryB.startMerchantId = item.merchantId
+					}
+
 					let api = this.type == 4 ? arriveThreeList : awaitingPickupThreeList
 					api(this.orderqueryB).then(res => {
 						if (res.code == 200) {
@@ -616,9 +626,15 @@
 			arrClickB(index, indexA, indexB, item) {
 				console.log(index, indexA, indexB, item);
 				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
-					this.orderqueryC.startNodeId = item.startNodeId
-					this.orderqueryC.startMerchantId = item.merchantId
-					this.orderqueryC.endNodeId = item.endNodeId
+					if (this.type == 4) {
+						this.orderqueryC.startNodeId = item.startNodeId
+						this.orderqueryC.endMerchantId = item.endMerchantId
+						this.orderqueryC.endNodeId = item.endNodeId
+					} else {
+						this.orderqueryC.startNodeId = item.startNodeId
+						this.orderqueryC.startMerchantId = item.merchantId
+						this.orderqueryC.endNodeId = item.endNodeId
+					}
 					let api = this.type == 4 ? arriveFourList : awaitingPickupFourList
 					api(this.orderqueryC).then(res => {
 						if (res.code == 200) {
