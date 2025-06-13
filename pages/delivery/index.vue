@@ -236,18 +236,6 @@
 						</view>
 					</view>
 				</view>
-				<!-- 		<u--form labelPosition="left" :model="query" ref="uForm">
-					<view class="" v-if="ddtype==1">
-						<u-form-item label="商家归属:" borderBottom @click="sjClick">
-							<u--input v-model="query.areaIdName" disabledColor="#ffffff" placeholder="请选择商家归属"
-								border="none"></u--input>
-							<u-icon slot="right" name="arrow-right"></u-icon>
-						</u-form-item>
-						<u-form-item label="商家名称:" borderBottom>
-							<u--input v-model="query.merchantName" placeholder="请输入商家名称" border="none"></u--input>
-						</u-form-item>
-					</view>
-				</u--form> -->
 			</view>
 		</u-popup>
 		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
@@ -707,8 +695,7 @@
 			todetail(item) {
 				console.log(item);
 				this.$tab.navigateTo(
-					'/pages/delivery/detail?childOrderId=' + item.childOrderId + '&orderType=' + this
-					.orderqueryA.orderType
+					'/pages/delivery/detail?merchantLineId=' + item.merchantLineId 
 				);
 			},
 			fulterClick(ddtype) {

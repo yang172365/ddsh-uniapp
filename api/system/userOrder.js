@@ -297,3 +297,11 @@ export function arriveFiveList(params) {
 		params
 	})
 }
+// **待取货 1- 详情
+export function awaitingPickupDetailList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/awaitingPickupDetailList',
+		method: 'get',
+		params
+	})
+}

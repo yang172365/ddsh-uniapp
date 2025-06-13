@@ -45,6 +45,10 @@
 							</view>
 
 						</view>
+						<view class="" style="margin-top: 20rpx;">
+							{{item.realyStatus | fliterrealyStatus}}
+							<text style="color:red;margin-left: 20rpx;">{{item.statusMessage}}</text>
+						</view>
 						<view class="item-butts">
 							<view class="bu-l" @click="editupdate(item)" v-if="item.readStatus == 1">
 								编辑
@@ -241,6 +245,23 @@
 			if (op && op.foodMerchantId) this.orderquery.foodMerchantId = op.foodMerchantId
 			this.fncfoodSemiFinishedList()
 			this.fncgetDicts('source')
+		},
+		filters: {
+			fliterrealyStatus(val) {
+				let str = ''
+				if (val == 1) {
+					str = '出库'
+				} else if (val == 2) {
+					str = '下架'
+				} else if (val == 3) {
+					str = '上架'
+				} else if (val == 4) {
+					str = '流转'
+				} else if (val == 5) {
+					str = '外售'
+				}
+				return str
+			}
 		},
 		methods: {
 			fncgetDicts(type) {

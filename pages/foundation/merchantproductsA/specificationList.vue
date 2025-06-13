@@ -105,7 +105,13 @@
 					</view>
 				</view>
 				<view class="boxtwo">
-					<h3>{{item.saleElsewhere==1?'允许':item.circulation==2?'可流转':item.shelves==1?'上架':''}}</h3>
+					<!-- <h3>{{item.saleElsewhere==1?'允许':item.circulation==2?'可流转':item.shelves==1?'上架':''}}</h3> -->
+					<view class="">
+						<view class="" style="margin-top: 20rpx;">
+							{{item.realyStatus | fliterrealyStatus}}
+							<text style="color:red;margin-left: 20rpx;">{{item.statusMessage}}</text>
+						</view>
+					</view>
 					<view class="bu-l" @click="stateClick(item)">
 						状态切换
 					</view>
@@ -234,6 +240,23 @@
 			this.commodityMerchantId = options.commodityMerchantId
 			this.isPlant = options.isPlant
 			this.getList()
+		},
+		filters: {
+			fliterrealyStatus(val) {
+				let str = ''
+				if (val == 1) {
+					str = '出库'
+				} else if (val == 2) {
+					str = '下架'
+				} else if (val == 3) {
+					str = '上架'
+				} else if (val == 4) {
+					str = '流转'
+				} else if (val == 5) {
+					str = '外售'
+				}
+				return str
+			}
 		},
 		components: {
 			baseDialogVue,

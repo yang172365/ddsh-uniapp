@@ -1,7 +1,7 @@
 <template>
 	<view class="">
 		<view class="" style="padding: 20rpx 30rpx;">
-			<h2>订单状态</h2>
+			<h2>订单状态:{{info.merchantOrderState|fliterOrderState}}</h2>
 		</view>
 		<view class="" style="padding: 20rpx 30rpx;">
 			<view class="cardbox">
@@ -74,10 +74,10 @@
 								<!--index == 0 取货 -->
 								{{ index == 0 ? ''+info.deliveryMerchantName:''+info.specsMerchantName}}
 							</view>
-							<view class="contact">
+							<view class="contact" @click="handlePhone">
 								联系商家
 							</view>
-							<view class="navig">
+							<view class="navig" @click="handlenavigation">
 								导航
 							</view>
 							<!-- 		<u-button type="primary" text="联系商家" style="width: 140rpx;margin: 0;"></u-button>
@@ -125,132 +125,125 @@
 				</view>
 			</view>
 		</view>
-		<view class="" style="padding: 20rpx 30rpx;display: flex;">
+		<!-- 	<view class="" style="padding: 20rpx 30rpx;display: flex;">
 			<h3>商品信息</h3>
-			<h3 style="margin-left: 20rpx;">商品名称:{{info.commodityName}}</h3>
-		</view>
+			<h3 style="margin-left: 20rpx;">{{info.commodityName}}</h3>
+		</view> -->
 		<view class="" style="padding: 20rpx 30rpx;">
-			<view class="cardbox" style="margin: 20rpx 0;" v-for="(item,index) in info.commodityInfo" :key="index">
+			<view class="cardbox" style="margin: 20rpx 0;">
 				<view class="cardtop"></view>
-				<view class="list-itemb">
-					<view class="itemb-img">
-						<image
-							src="https://img2.baidu.com/it/u=1552106092,2626691830&fm=253&fmt=auto&app=138&f=JPEG?w=583&h=500"
-							mode=""></image>
-					</view>
-					<view class="itemb-title">
-						<view class="titlew" style="width: 100%;">
-							规格名称:{{item.specsName}}
-						</view>
-						<view class="titlew" style="width: 100%;">
-							规格数量单位:{{item.unitName}}
-						</view>
-						<view class="titlew" style="width: 100%;">
-							价格(VIP)特:{{item.bargainVipPrice}}
-						</view>
-					</view>
-				</view>
 				<view style="padding:5rpx 25rpx">
-					<view class="dottedline"></view>
-					<view class="infoboxa">
-						<view class="info-t">
-							<view class="">
-								订单编号
-							</view>
-							<view class="">
-								{{item.childOrderCode}}
-							</view>
+					<view style="margin-top: 20rpx;">
+						<view class="cardcontent" style="margin-bottom: 20rpx;">
+							<h3>{{info.commodityTypeName}}</h3>
+							<h3 style="margin-left: 20rpx;margin-right: 20rpx;" v-if="info.foodName">{{info.foodName}}
+							</h3>
+							<!-- <h3 style="margin-left: 20rpx;">{{info.commodityName}}</h3> -->
 						</view>
-						<view class="info-t">
-							<view class="">
-								口袋号
-							</view>
-							<view class="">
-								{{item.childPocketNumber}}
-							</view>
-						</view>
-						<view class="info-t">
-							<view class="">
-								数量
-							</view>
-							<view class="">
-								{{item.quantity}}
-							</view>
-						</view>
-						<view class="info-t">
-							<view class="">
-								理货时间
-							</view>
-							<view class="">
-								{{item.computeTime}}
-							</view>
-						</view>
-						<view class="info-t" v-if="item.tidyUpStatus==2">
-							<view class="">
-								实际理货时间
-							</view>
-							<view class="">
-								{{item.realComputeTime}}
-							</view>
-						</view>
-						<view class="info-t" v-if="item.tidyUpStatus==2">
-							<view class="">
-								实际理货人
-							</view>
-							<view class="">
-								{{item.realComputeOpt}}
-							</view>
-						</view>
-						<view class="info-t" v-if="item.cancelOrderTime">
-							<view class="">
-								作废人
-							</view>
-							<view class="">
-								{{item.quantity}}
-							</view>
-						</view>
-						<view class="info-t" v-if="item.cancelOrderTime">
-							<view class="">
-								作废时间
-							</view>
-							<view class="">
-								{{item.quantity}}
-							</view>
-						</view>
-						<view class="info-t">
-							<view class="">
-								备注
-							</view>
-
-						</view>
-						<view class="info-t" v-for="remk in item.specsRemarkList">
-							<view class="">
-								{{remk}}
-							</view>
-
-						</view>
+						<view class="dottedline"></view>
 					</view>
-				<view
-					style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-					<view class="">
-						<u-checkbox-group v-model="item.checkboxValue" placement="column" @change="checkboxChange">
-							<u-checkbox :customStyle="{marginBottom: '8px'}">
-							</u-checkbox>
-						</u-checkbox-group>
-					</view>
-					<view class="bu-list">
-						<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime"
-							@click.stop="cargoClick(item,1)">
-							理 货
+					<view class="" v-for="(item,index) in info.commodityInfo" :key="index">
+						<view class="commoditybox">
+							<view class="">
+								<u-checkbox-group v-model="item.checkboxValue" placement="column"
+									@change="checkboxChange">
+									<u-checkbox :customStyle="{marginBottom: '8px'}">
+									</u-checkbox>
+								</u-checkbox-group>
+							</view>
+							<view class="itemb-img">
+								<image :src="item.listImg[0]" mode=""></image>
+							</view>
+							<view class="itemb-info">
+								<view class="linetop">
+									<view class="info-top">
+										<view class="topfirst">
+											{{item.commodityName}}
+										</view>
+										<view class="topfirst">
+											￥{{item.bargainVipPrice}}
+										</view>
+									</view>
+									<view class="info-top">
+										<view class="topsecond">
+											规格:{{item.specsName +' ('+ item.specsNum+'/'+item.unitName+")"}}
+										</view>
+										<view class="topsecond">
+											x{{item.quantity}}
+										</view>
+									</view>
+									
+									<view class="info-top" v-if="item.specsRemarkList.length"
+										v-for="(remk,index) in item.specsRemarkList">
+										<view class="topsecond">
+											备注{{item.specsRemarkList.length>1?index+1:''}}:{{remk}}
+										</view>
+									</view>
+								</view>
+							</view>
 						</view>
-						<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)">
-							{{item.cancelOrderTime?'已作废': '作 废'}}
+						<view class="commodityboxA">
+							<view class="dottedline">
+							</view>
+							<view class="infoboxa">
+								<view class="info-t">
+									<view class="">
+										理货时间
+									</view>
+									<view class="">
+										{{item.computeTime}}
+									</view>
+								</view>
+								<view class="info-t" v-if="item.tidyUpStatus==2">
+									<view class="">
+										实际理货时间
+									</view>
+									<view class="">
+										{{item.realComputeTime}}
+									</view>
+								</view>
+								<view class="info-t" v-if="item.tidyUpStatus==2">
+									<view class="">
+										实际理货人
+									</view>
+									<view class="">
+										{{item.realComputeOpt}}
+									</view>
+								</view>
+								<view class="info-t" v-if="item.cancelOrderTime">
+									<view class="">
+										作废人
+									</view>
+									<view class="">
+										{{item.quantity}}
+									</view>
+								</view>
+								<view class="info-t" v-if="item.cancelOrderTime">
+									<view class="">
+										作废时间
+									</view>
+									<view class="">
+										{{item.quantity}}
+									</view>
+								</view>
+							</view>
+							<view class="bu-list">
+								<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime"
+									@click.stop="cargoClick(item,1)">
+									理 货
+								</view>
+								<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)">
+									{{item.cancelOrderTime?'已作废': '作 废'}}
+								</view>
+							</view>
 						</view>
 					</view>
 				</view>
-				</view>
+
 			</view>
 		</view>
+
+
 		<view class="listButton">
 			<view class="bu-l">
 				批量理货
@@ -281,6 +274,7 @@
 		delivery,
 		cance,
 	} from "@/api/system/userOrder"
+	import config from '@/config'
 	export default {
 		data() {
 			return {
@@ -290,6 +284,37 @@
 				apitype: '',
 				tidyshowB: false,
 				op: {}
+			}
+		},
+		filters: {
+			fliterOrderState(val) {
+				let str = ''
+				if (val == 1) {
+					str = '待支付'
+				} else if (val == 2) {
+					str = '待处理'
+				} else if (val == 3) {
+					str = '待发货'
+				} else if (val == 4) {
+					str = '待取货'
+				} else if (val == 5) {
+					str = '配送中'
+				} else if (val == 6) {
+					str = '已入库'
+				} else if (val == 7) {
+					str = '待自提'
+				} else if (val == 8) {
+					str = '待到家'
+				} else if (val == 9) {
+					str = '已完成'
+				} else if (val == 30) {
+					str = '已到货'
+				} else if (val == 98) {
+					str = '已关闭'
+				} else if (val == 99) {
+					str = '支付失败'
+				}
+				return str
 			}
 		},
 		onLoad(op) {
@@ -305,6 +330,20 @@
 					if (res.code == 200) {
 						res.data.commodityName = res.data.commodityInfo?.length ? res.data.commodityInfo[0]
 							.commodityName : ''
+						res.data.foodName = res.data.commodityInfo?.length ? res.data.commodityInfo[0]
+							.foodName : ''
+						res.data.commodityTypeName = res.data.commodityInfo?.length ? res.data.commodityInfo[0]
+							.commodityType == 1 ? '商品信息' : '半成品信息' : ''
+
+						if (res.data.commodityInfo?.length) {
+							res.data.commodityInfo.forEach(item => {
+								if (item.commodityComboImg) {
+									item.listImg = JSON.parse(item.commodityComboImg).map(itema => {
+										return config.baseUrl + itema
+									})
+								}
+							})
+						}
 						this.info = res.data
 					}
 				})
@@ -313,7 +352,7 @@
 				console.log(this.info.commodityInfo);
 			},
 			cargoClick(item, apitype) {
-				console.log('item',item);
+				console.log('item', item);
 				this.tidyshowB = true
 				this.apitype = apitype
 				this.itemQuery = item
@@ -339,10 +378,47 @@
 					}
 				})
 			},
-			tidycloseB(){
-				this.tidyshowB=false
+			tidycloseB() {
+				this.tidyshowB = false
 			},
-			tidyopenB(){}
+			tidyopenB() {},
+			handlePhone() {
+				if (!this.info.customerPhone) {
+					uni.showToast({
+						title: '该商户暂无联系方式',
+						icon: 'none'
+					})
+					return
+				}
+				uni.makePhoneCall({
+					phoneNumber: this.info.customerPhone,
+					success(res) {
+						console.log(res, 's')
+					},
+				})
+			},
+			handlenavigation() {
+				if (!this.info.specsMerchantLat || !this.info.specsMerchantLng) {
+					uni.showToast({
+						title: '该商户暂无地址导航',
+						icon: 'none'
+					})
+					return
+				}
+				uni.openLocation({
+					latitude: this.info.specsMerchantLat * 1,
+					longitude: this.info.specsMerchantLng * 1,
+					scale: 18,
+					name: this.info.specsMerchantName,
+					address: this.info.specsMerchantAddress,
+					success: () => {
+						console.log('地图导航已打开');
+					},
+					fail: (error) => {
+						console.error('打开地图导航失败', error);
+					}
+				});
+			},
 		}
 	}
 </script>
@@ -543,10 +619,107 @@
 			width: 100%;
 			height: 0;
 		}
-		
+
+		.commoditybox {
+			display: flex;
+			padding: 20rpx 0;
+			// padding-right: 0;
+			box-sizing: border-box;
+
+			.itemb-img {
+				width: 25%;
+				margin-left: 5rpx;
+
+				image {
+					border-radius: 20rpx;
+					width: 100%;
+					height: 170rpx;
+				}
+			}
+
+			.itemb-info {
+				// width: 65%;
+				padding: 10rpx 15rpx;
+				padding-right: 0;
+				box-sizing: border-box;
+				flex: 1;
+				.linetop {
+					display: flex;
+					flex-direction: column;
+					// justify-content: space-between;
+					height: 100%;
+
+					.info-top {
+						display: flex;
+						justify-content: space-between;
+						align-items: center;
+						min-height: 45rpx;
+						// margin-bottom: 15rpx;
+						.topfirst {
+							font-size: 30rpx;
+							font-weight: bold;
+						}
+
+						.topsecond {
+							font-size: 28rpx;
+							color: #A5A5A5;
+						}
+					}
+				}
+
+
+			}
+		}
+
+		.commodityboxA {
+			margin-top: 10rpx;
+			margin-left: auto;
+			margin-right: 0;
+			// display: flex;
+			// // flex-direction: column;
+			// justify-content: flex-end;
+			width: 87%;
+
+			.dottedline {
+				border-top: 1px solid #ccc;
+				width: 100%;
+				height: 0;
+			}
+
+			.infoboxa {
+				color: #999;
+				font-size: 26rpx;
+				font-weight: 500;
+
+				.info-t {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					height: 50rpx;
+				}
+			}
+
+			.bu-list {
+				margin: 20rpx 0;
+				display: flex;
+				justify-content: space-between;
+
+				.bu-l {
+					// text-align: center;
+					color: white;
+					font-size: 26rpx;
+					font-size: 500;
+					padding: 15rpx 30rpx;
+					background-color: #e52309;
+					border-radius: 20rpx;
+					margin-right: 20rpx;
+				}
+			}
+		}
+
 		.bu-list {
 			display: flex;
-		
+
 			.bu-l {
 				// text-align: center;
 				color: white;
