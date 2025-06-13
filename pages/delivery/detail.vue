@@ -189,7 +189,6 @@
 											x{{item.quantity}}
 										</view>
 									</view>
-
 									<view class="info-top" v-if="item.specsRemarkList.length"
 										v-for="(remk,index) in item.specsRemarkList">
 										<view class="topsecond">
@@ -242,18 +241,6 @@
 									<view class="">
 										{{item.cancelOrderTime}}
 									</view>
-								</view>
-								<view class="info-t">
-									<view class="">
-										备注
-									</view>
-
-								</view>
-								<view class="info-t" v-for="remk in item.specsRemarkList">
-									<view class="">
-										{{remk}}
-									</view>
-
 								</view>
 							</view>
 							<view class="bu-list">

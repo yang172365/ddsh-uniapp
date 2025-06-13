@@ -172,7 +172,6 @@
 											x{{item.quantity}}
 										</view>
 									</view>
-									
 									<view class="info-top" v-if="item.specsRemarkList.length"
 										v-for="(remk,index) in item.specsRemarkList">
 										<view class="topsecond">
