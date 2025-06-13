@@ -305,3 +305,27 @@ export function awaitingPickupDetailList(params) {
 		params
 	})
 }
+//**配送订单 - 取货操作
+export function pickUpGoods(data) {
+	return request({
+		url: '/bus/apShoppingChildOrder/pickUpGoods',
+		method: 'post',
+		data
+	})
+}
+//**配送订单 - 到货操作
+export function arriveGoods(data) {
+	return request({
+		url: '/bus/apShoppingChildOrder/arriveGoods',
+		method: 'post',
+		data
+	})
+}
+//**配送订单 - 作废操作 
+export function deliveryGoodsCance(data) {
+	return request({
+		url: '/bus/apShoppingChildOrder/deliveryGoodsCance',
+		method: 'post',
+		data
+	})
+}

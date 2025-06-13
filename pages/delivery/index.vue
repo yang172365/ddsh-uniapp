@@ -107,8 +107,8 @@
 									</view>
 								</view>
 								<view class="itedis">
-									<view class="contact">
-										取货
+									<view class="contact" @click.stop="pickupClick(itemc)">
+										{{type==4?'到货':'取货'}}
 									</view>
 								</view>
 							</view>
@@ -186,8 +186,8 @@
 							</u-checkbox-group>
 						</view> -->
 						<view class="bu-list">
-							<view class="bu-l">
-								取 货
+							<view class="bu-l" @click.stop="pickupClick(item)">
+								{{type==4?'到 货':'取 货'}}
 							</view>
 							<!-- 			<view class="bu-l">
 								作 废
@@ -343,6 +343,8 @@
 		arriveThreeList,
 		arriveFourList,
 		arriveFiveList,
+		pickUpGoods,
+		arriveGoods
 	} from "@/api/system/userOrder"
 	import {
 		getDicts,
@@ -695,7 +697,7 @@
 			todetail(item) {
 				console.log(item);
 				this.$tab.navigateTo(
-					'/pages/delivery/detail?merchantLineId=' + item.merchantLineId 
+					'/pages/delivery/detail?merchantLineId=' + item.merchantLineId
 				);
 			},
 			fulterClick(ddtype) {
@@ -1096,6 +1098,43 @@
 				this.orderqueryC.pageNum = 1
 				this.orderqueryD.pageNum = 1
 				this.fncapShoppingChildOrderList()
+			},
+			pickupClick(item) {
+				console.log('item', item);
+				let that = this
+				uni.showModal({
+					content: this.type == 4 ? '确认到货' : '确认取货',
+					icon: 'none',
+					success(res) {
+						if (res.confirm) {
+							let sapi = this.type == 4 ? pickUpGoods :
+								arriveGoods
+							sapi({
+								merchantLineId: item.merchantLineId,
+							}).then(res => {
+								if (res.code == 200) {
+									uni.showToast({
+										title: that.type == 4 ? '到货成功' : '取货成功',
+										icon: "none"
+									})
+									that.tidyshow = false
+									that.list = []
+									that.orderquery.pageNum = 1
+									that.orderqueryA.pageNum = 1
+									that.orderqueryB.pageNum = 1
+									that.orderqueryC.pageNum = 1
+									that.orderqueryD.pageNum = 1
+									that.fncapShoppingChildOrderList()
+								}
+							}).catch(rev => {
+								uni.showToast({
+									title: rev,
+									icon: "none"
+								})
+							})
+						}
+					},
+				})
 			}
 		}
 	}

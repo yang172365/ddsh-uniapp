@@ -232,7 +232,7 @@
 										作废人
 									</view>
 									<view class="">
-										{{item.quantity}}
+										{{item.cancelByName}}
 									</view>
 								</view>
 								<view class="info-t" v-if="item.cancelOrderTime">
@@ -240,7 +240,7 @@
 										作废时间
 									</view>
 									<view class="">
-										{{item.quantity}}
+										{{item.cancelOrderTime}}
 									</view>
 								</view>
 								<view class="info-t">
@@ -257,10 +257,6 @@
 								</view>
 							</view>
 							<view class="bu-list">
-								<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime"
-									@click.stop="cargoClick(item,1)">
-									理 货
-								</view>
 								<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)">
 									{{item.cancelOrderTime?'已作废': '作 废'}}
 								</view>
@@ -271,16 +267,11 @@
 
 			</view>
 		</view>
-
-
-		<view class="listButton">
+<!-- 		<view class="listButton">
 			<view class="bu-l">
-				批量理货
+				批量作废
 			</view>
-			<view class="bu-l">
-				批量发货
-			</view>
-		</view>
+		</view> -->
 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
 			<view class="tidyboxB">
 				<h4 style="margin-bottom: 10rpx;">
@@ -302,7 +293,8 @@
 		compute,
 		delivery,
 		cance,
-		awaitingPickupDetailList
+		awaitingPickupDetailList,
+		deliveryGoodsCance
 	} from "@/api/system/userOrder"
 	import config from '@/config'
 	export default {
@@ -372,15 +364,13 @@
 			},
 			subClick() {
 				let query = {
-					childOrderId: this.itemQuery.childOrderId,
 					childOrderGoodsId: this.itemQuery.childOrderGoodsId,
-					specsId: this.itemQuery.specsId,
 					optPosition: this.optPosition,
 				}
 				let queryList = []
 				queryList.push(query)
-				let api = this.apitype == 1 ? compute : this.apitype == 2 ? cance : delivery
-				api(queryList).then(res => {
+				console.log('queryList',queryList);
+				deliveryGoodsCance(query).then(res => {
 					if (res.code == 200) {
 						uni.showToast({
 							title: '提交成功',
