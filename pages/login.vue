@@ -162,7 +162,6 @@ export default {
         getCode() {
             getCodeImg().then((res) => {
 				if(res.code==200){
-					
                 this.captchaEnabled =
                     res.captchaEnabled === undefined
                         ? true
@@ -215,6 +214,8 @@ export default {
                 .catch((err) => {
                     console.log(err, "err", this.loginForm);
                     this.$modal.showToast(err);
+					this.loginForm.code=''
+					this.getCode();
                 });
         },
         // 登录成功后，处理函数

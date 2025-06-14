@@ -147,7 +147,7 @@
 							<view class="">
 								<u-checkbox-group v-model="item.checkboxValue" placement="column"
 									@change="checkboxChange">
-									<u-checkbox :customStyle="{marginBottom: '8px'}">
+									<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
 									</u-checkbox>
 								</u-checkbox-group>
 							</view>
@@ -231,9 +231,9 @@
 									@click.stop="cargoClick(item,1)">
 									理 货
 								</view>
-								<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)">
+								<!-- 		<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)">
 									{{item.cancelOrderTime?'已作废': '作 废'}}
-								</view>
+								</view> -->
 							</view>
 						</view>
 					</view>
@@ -241,14 +241,15 @@
 
 			</view>
 		</view>
-
-
-		<view class="listButton">
-			<view class="bu-l">
+		<view class="listButton" v-if="batchList.length">
+			<view class="bu-l" @click="cargoClick(null,3,true)">
+				批量发货
+			</view>
+			<view class="bu-l" @click="cargoClick(null,1,true)">
 				批量理货
 			</view>
-			<view class="bu-l">
-				批量发货
+			<view class="bu-l" @click="cargoClick(null,2,true)">
+				批量作废
 			</view>
 		</view>
 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
@@ -282,7 +283,8 @@
 				optPosition: '',
 				apitype: '',
 				tidyshowB: false,
-				op: {}
+				op: {},
+				batchList: []
 			}
 		},
 		filters: {
@@ -348,7 +350,21 @@
 				})
 			},
 			checkboxChange() {
-				console.log(this.info.commodityInfo);
+				this.$nextTick(() => {
+					this.batchList = []
+					this.info.commodityInfo.forEach(item => {
+						if (item.checkboxValue?.length) {
+							this.batchList.push({
+								childOrderId: item.childOrderId,
+								childOrderGoodsId: item
+									.childOrderGoodsId,
+								specsId: item.specsId,
+								childOrderId: item.childOrderId,
+							})
+						}
+					})
+					console.log('this.batchList', this.batchList);
+				})
 			},
 			cargoClick(item, apitype) {
 				console.log('item', item);
@@ -642,6 +658,7 @@
 				padding-right: 0;
 				box-sizing: border-box;
 				flex: 1;
+
 				.linetop {
 					display: flex;
 					flex-direction: column;
@@ -653,6 +670,7 @@
 						justify-content: space-between;
 						align-items: center;
 						min-height: 45rpx;
+
 						// margin-bottom: 15rpx;
 						.topfirst {
 							font-size: 30rpx;
@@ -701,7 +719,7 @@
 			.bu-list {
 				margin: 20rpx 0;
 				display: flex;
-				justify-content: space-between;
+				justify-content: flex-end;
 
 				.bu-l {
 					// text-align: center;

@@ -21,6 +21,7 @@
       },
       checkLogin() {
         if (!getToken()) {
+			console.log('触发触发触发');
           this.$tab.reLaunch('/pages/login') 
         }
       }

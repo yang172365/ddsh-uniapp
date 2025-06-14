@@ -32,9 +32,9 @@ export function getChildOrderDetailCount(data) {
 	})
 }
 // 打印子小票-测试
-export function printChildOrder(params) {
+export function printChildOrderr(params) {
 	return request({
-		url: '/bus/print/printChildOrder',
+		url: '/bus/print/printChildOrderr',
 		method: 'get',
 		params
 	})
@@ -327,5 +327,21 @@ export function deliveryGoodsCance(data) {
 		url: '/bus/apShoppingChildOrder/deliveryGoodsCance',
 		method: 'post',
 		data
+	})
+}
+// 打印子订单
+export function printChildOrder(params) {
+	return request({
+		url: '/bus/print/printChildOrder',
+		method: 'get',
+		params
+	})
+}
+// 获取 子订单配送信息
+export function getMerchantLineDetail(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/getMerchantLineDetail',
+		method: 'get',
+		params
 	})
 }

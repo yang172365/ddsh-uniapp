@@ -1,6 +1,10 @@
 <template>
 	<view class="">
 		<view class="top-bu">
+			<view class="topscan" @click="scanCode">
+				<image src="/static/images/scanImg.png" mode=""></image>
+				<text style="margin-left: 10rpx;">扫码取货</text>
+			</view>
 			<u-button type="warning" text="路线筛选" style="width: 30%;margin-top: 30rpx;"
 				@click="fulterClick(1)"></u-button>
 			<view style="display: flex;">
@@ -12,26 +16,26 @@
 		<view style="padding: 20rpx 40rpx;">
 			<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 				<view class="list-item">
-					<view class="">
+					<view class="" @click="arrClick(index,item)">
 						<view class="itedis">
 							<view class="specsMerchantName">{{item.startNodeName}}</view>
 							<view class="" style="color: #9B9B9B;">
 								共{{item.orderCount}}单
 							</view>
-							<view @click="arrClick(index,item)">
+							<view>
 								<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#000"></u-icon>
 							</view>
 						</view>
 						<view class="itedis">
 							{{item.nodeAddress}}
-							<view class="contact" @click="handlenavigation(item)">
+							<view class="contact" @click.stop="handlenavigation(item)">
 								导航
 							</view>
 						</view>
 					</view>
 				</view>
 				<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
-					<view class="list-itema">
+					<view class="list-itema" @click="arrClickA(index,indexa,itema)">
 						<view class="itedis">
 							<view class="specsMerchantName">
 								{{itema.merchantName}}
@@ -39,7 +43,7 @@
 							<view class="" style="color: #9B9B9B;">
 								共{{itema.orderCount}}单
 							</view>
-							<view class="contact" @click="handlePhone(itema)">
+							<view class="contact" @click.stop="handlePhone(itema)">
 								联系商家
 							</view>
 
@@ -48,10 +52,10 @@
 							<view class="specsMerchantName">
 								{{itema.merchantAddress}}
 							</view>
-							<view class="contact">
+							<view class="contact" @click.stop="handlenavigation(itema)">
 								导航
 							</view>
-							<view @click="arrClickA(index,indexa,itema)">
+							<view>
 								<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20" color="#000"></u-icon>
 							</view>
 						</view>
@@ -60,12 +64,12 @@
 
 					<view class="" v-for="(itemb,indexb) in itema.reachList" v-if="itema.arrFlag" :key="indexb">
 						<view class="reachbox">
-							<view class="reachboxinside">
+							<view class="reachboxinside" @click.stop="arrClickB(index,indexa,indexb,itemb)">
 								<view class="itedis">
 									<view class="" style="color: #000;font-size: 27rpx;margin-bottom: 10rpx;">
 										{{itemb.endNodeName}}
 									</view>
-									<view @click="arrClickB(index,indexa,indexb,itemb)">
+									<view>
 										<u-icon :name="!itemb.arrFlag?'arrow-down':'arrow-up'" size="20"
 											color="#000"></u-icon>
 									</view>
@@ -84,7 +88,7 @@
 							</view>
 						</view>
 						<view class="list-arrived" v-for="(itemc,indexc) in itemb.reachLista" v-if="itemb.arrFlag"
-							:key="indexc" @click="listbClick(itemc)">
+							:key="indexc" @click.stop="listbClick(itemc)">
 							<view class="reachboxinside">
 								<view class="itedis">
 									<view class="specsMerchantName">
@@ -93,7 +97,7 @@
 									<view class="" style="color: #9B9B9B;">
 										共{{itemc.orderCount}}单
 									</view>
-									<view class="contact">
+									<view class="contact" @click.stop="handlePhone(itemc)">
 										联系商家
 									</view>
 
@@ -102,7 +106,7 @@
 									<view class="specsMerchantName" style="width: 70%;">
 										{{itemc.endMerchantAddress}}
 									</view>
-									<view class="contact">
+									<view class="contact" @click.stop="handlenavigation(itemc)">
 										导航
 									</view>
 								</view>
@@ -110,48 +114,14 @@
 									<view class="contact" @click.stop="pickupClick(itemc)">
 										{{type==4?'到货':'取货'}}
 									</view>
+									<!-- 		<view class="contact" v-if="type!=4" @click.stop="scanCode(itemc)">
+										扫一扫取货
+									</view> -->
 								</view>
 							</view>
 						</view>
 					</view>
 				</view>
-				<!-- 		<view class="listB" v-for="(itema,indexa) in item.goodsList"
-					v-if="item.arrFlag && (type==7 || type==5 ||type==1)" :key="indexa" @click="todetail(itema)">
-					<view class="list-itemb-bu">
-						<view class="itemb-title">
-							<view class="titlew" style="width: 100%;">
-								订单状态:{{itema.merchantOrderState|fliterOrderState}}
-							</view>
-							<view class="titlew" style="width: 65%;">
-								订单编号:{{itema.childOrderCode}}
-							</view>
-							<view class="titlew">
-								口袋号:{{itema.childPocketNumber}}
-							</view>
-							<view class="titlew" style="width: 100%;">
-								发货时间:{{itema.deliveryTime}}
-							</view>
-						</view>
-						<view
-							style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-							<view class="">
-								<u-checkbox-group placement="column" @change="checkboxChange">
-									<u-checkbox :customStyle="{marginBottom: '8px'}">
-									</u-checkbox>
-								</u-checkbox-group>
-							</view>
-							<view class="bu-list">
-								<view class="bu-l">
-									发 货
-								</view>
-								<view class="bu-l">
-									打 印
-								</view>
-							</view>
-						</view>
-					</view>
-				</view> -->
-
 			</view>
 		</view>
 		<u-popup :show="tidyshow" @close="tidyclose" @open="tidyopen" mode="center" :round="20">
@@ -254,7 +224,10 @@
 						@click="filterRoute"></u-button>
 					<u-button type="primary" text="重 置" style="width: 30%;margin-top: 30rpx;" @click="reset"></u-button>
 				</view>
-				<view class="">
+				<view class="moret" v-if="!selectList.length && seleFlag">
+					暂无路线
+				</view>
+				<view class="" v-else>
 					<scroll-view class="scrlistselectList" scroll-y="true" :show-scrollbar="false" scroll-with-animation
 						@scrolltolower="scrolltolowerselectList">
 						<view class="" style="padding: 20rpx 15rpx;">
@@ -344,7 +317,7 @@
 		arriveFourList,
 		arriveFiveList,
 		pickUpGoods,
-		arriveGoods
+		arriveGoods,
 	} from "@/api/system/userOrder"
 	import {
 		getDicts,
@@ -459,7 +432,8 @@
 				isPointDelivery: false,
 				selectList: [],
 				selectListmFlag: false,
-				selectIdlist: []
+				selectIdlist: [],
+				seleFlag: false
 			}
 		},
 		onLoad(op) {
@@ -685,6 +659,7 @@
 			},
 			tidycloseC() {
 				this.tidyshowC = false
+				this.seleFlag = false
 			},
 			tidycloseD() {
 				this.tidyshowD = false
@@ -697,7 +672,7 @@
 			todetail(item) {
 				console.log(item);
 				this.$tab.navigateTo(
-					'/pages/delivery/detail?merchantLineId=' + item.merchantLineId
+					'/pages/delivery/detail?merchantLineId=' + item.merchantLineId + '&type=' + this.type
 				);
 			},
 			fulterClick(ddtype) {
@@ -965,6 +940,7 @@
 			reset() {
 				this.selectList = []
 				this.orderqueryE.keyword = ''
+				this.seleFlag = false
 			},
 			resetA() {
 				this.tidyshowC = false
@@ -978,10 +954,10 @@
 				this.calendarshow = false
 			},
 			filterRoute() {
-				console.log(789654123);
 				lineSelectList(this.orderqueryE).then(res => {
 					console.log('res', res);
 					if (res.code == 200) {
+						this.seleFlag = true
 						this.selectList = res.rows
 					}
 				})
@@ -1086,6 +1062,7 @@
 					return
 				}
 				this.tidyshowC = false
+				this.seleFlag=false
 				this.list = []
 				this.orderquery.lineIdList = this.selectIdlist
 				this.orderqueryA.lineIdList = this.selectIdlist
@@ -1107,15 +1084,16 @@
 					icon: 'none',
 					success(res) {
 						if (res.confirm) {
-							let sapi = this.type == 4 ? pickUpGoods :
-								arriveGoods
+							let sapi = this.type == 4 ? arriveGoods :
+								pickUpGoods
 							sapi({
 								merchantLineId: item.merchantLineId,
 							}).then(res => {
 								if (res.code == 200) {
 									uni.showToast({
 										title: that.type == 4 ? '到货成功' : '取货成功',
-										icon: "none"
+										icon: "none",
+										duration: 3000
 									})
 									that.tidyshow = false
 									that.list = []
@@ -1135,7 +1113,51 @@
 						}
 					},
 				})
-			}
+			},
+			scanCode() {
+				let that = this
+				uni.scanCode({
+					onlyFromCamera: true, // 只允许从相机扫码
+					success: (res) => {
+						console.log("条码类型：", res.scanType);
+						console.log("条码内容：", res.result);
+						let resultmerchantLineId = JSON.parse(res.result).childOrderId
+						pickUpGoods({
+							childOrderId: resultmerchantLineId,
+						}).then(res => {
+							if (res.code == 200) {
+								uni.showToast({
+									title: that.type == 4 ? '到货成功' : '取货成功',
+									icon: "none",
+									duration: 3000
+								})
+								that.tidyshow = false
+								that.list = []
+								that.orderquery.pageNum = 1
+								that.orderqueryA.pageNum = 1
+								that.orderqueryB.pageNum = 1
+								that.orderqueryC.pageNum = 1
+								that.orderqueryD.pageNum = 1
+								that.fncapShoppingChildOrderList()
+							}
+						}).catch(rev => {
+							uni.showToast({
+								title: rev,
+								icon: "none"
+							})
+						})
+
+
+						// 可以根据扫码结果进行后续操作，例如跳转页面
+					},
+					fail: (err) => {
+						uni.showToast({
+							title: "取消扫码",
+							icon: "none",
+						});
+					},
+				});
+			},
 		}
 	}
 </script>
@@ -1147,6 +1169,16 @@
 		flex-flow: row wrap;
 		justify-content: space-between;
 		align-items: baseline;
+
+		.topscan {
+			display: flex;
+			align-items: center;
+
+			image {
+				width: 50rpx;
+				height: 50rpx;
+			}
+		}
 	}
 
 	.list-item {
@@ -1183,6 +1215,17 @@
 				background: linear-gradient(45deg, #ff9500, #ffd700);
 				border-radius: 30rpx;
 			}
+
+			.navig {
+				margin-left: 20rpx;
+				color: #383838;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: #F5F5F5;
+				border-radius: 30rpx;
+			}
 		}
 	}
 
@@ -1215,6 +1258,17 @@
 				line-height: 60rpx;
 				width: 150rpx;
 				background: linear-gradient(45deg, #ff9500, #ffd700);
+				border-radius: 30rpx;
+			}
+
+			.navig {
+				margin-left: 20rpx;
+				color: #383838;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: #F5F5F5;
 				border-radius: 30rpx;
 			}
 
@@ -1289,6 +1343,17 @@
 					line-height: 60rpx;
 					width: 150rpx;
 					background: linear-gradient(45deg, #ff9500, #ffd700);
+					border-radius: 30rpx;
+				}
+
+				.navig {
+					margin-left: 20rpx;
+					color: #383838;
+					text-align: center;
+					height: 60rpx;
+					line-height: 60rpx;
+					width: 150rpx;
+					background: #F5F5F5;
 					border-radius: 30rpx;
 				}
 			}
@@ -1380,6 +1445,14 @@
 		overflow-y: auto;
 		padding: 40rpx 50rpx;
 		box-sizing: border-box;
+
+		.moret {
+			text-align: center;
+			color: #ccc;
+			padding-bottom: 20rpx;
+			padding-top: 20rpx;
+			font-size: 24rpx;
+		}
 
 		.routeList {
 			margin-top: 20rpx;

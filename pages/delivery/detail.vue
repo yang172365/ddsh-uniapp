@@ -254,7 +254,7 @@
 
 			</view>
 		</view>
-<!-- 		<view class="listButton">
+		<!-- 		<view class="listButton">
 			<view class="bu-l">
 				批量作废
 			</view>
@@ -281,7 +281,8 @@
 		delivery,
 		cance,
 		awaitingPickupDetailList,
-		deliveryGoodsCance
+		deliveryGoodsCance,
+		getMerchantLineDetail
 	} from "@/api/system/userOrder"
 	import config from '@/config'
 	export default {
@@ -315,7 +316,8 @@
 		},
 		methods: {
 			fncapShoppingorderDetail(op) {
-				awaitingPickupDetailList({
+				let opapi = op.type == 4 ? getMerchantLineDetail : awaitingPickupDetailList
+				opapi({
 					merchantLineId: op.merchantLineId,
 				}).then(res => {
 					if (res.code == 200) {
@@ -356,7 +358,7 @@
 				}
 				let queryList = []
 				queryList.push(query)
-				console.log('queryList',queryList);
+				console.log('queryList', queryList);
 				deliveryGoodsCance(query).then(res => {
 					if (res.code == 200) {
 						uni.showToast({
@@ -615,51 +617,54 @@
 			padding: 20rpx 0;
 			// padding-right: 0;
 			box-sizing: border-box;
-		
+
 			.itemb-img {
 				width: 25%;
 				margin-left: 5rpx;
-		
+
 				image {
 					border-radius: 20rpx;
 					width: 100%;
 					height: 170rpx;
 				}
 			}
-		
+
 			.itemb-info {
 				// width: 65%;
 				padding: 10rpx 15rpx;
 				padding-right: 0;
 				box-sizing: border-box;
 				flex: 1;
+
 				.linetop {
 					display: flex;
 					flex-direction: column;
 					// justify-content: space-between;
 					height: 100%;
-		
+
 					.info-top {
 						display: flex;
 						justify-content: space-between;
 						align-items: center;
 						min-height: 45rpx;
+
 						// margin-bottom: 15rpx;
 						.topfirst {
 							font-size: 30rpx;
 							font-weight: bold;
 						}
-		
+
 						.topsecond {
 							font-size: 28rpx;
 							color: #A5A5A5;
 						}
 					}
 				}
-		
-		
+
+
 			}
 		}
+
 		.commodityboxA {
 			margin-top: 10rpx;
 			margin-left: auto;

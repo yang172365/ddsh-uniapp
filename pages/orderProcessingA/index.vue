@@ -11,20 +11,21 @@
 			<u-button type="primary" :text="calendarTitle" style="min-width: 30%;width: auto;margin-top: 30rpx;"
 				@click="fulterClick(4)" v-if="type<=5" color='#ff7f00'></u-button>
 		</view>
-		<view class="listscroll">
+		<view class="listscroll"
+			:style="{ height: uButtonCount >3 ?batchList.length ? 'calc(100vh - 400rpx)' : 'calc(100vh - 350rpx)':batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }">
 			<view style="padding: 20rpx 40rpx;">
 				<view class="allbox" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
-					<view class="list-item">
+					<view class="list-item" @click="arrClick(index,item)">
 						<view class="">
 							商户名称:{{item.specsMerchantName}}
 						</view>
-						<view @click="arrClick(index,item)">
-							<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
+						<view>
+							<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#000"></u-icon>
 						</view>
 					</view>
 					<view class="" v-for="(itema,indexa) in item.goodsList"
 						v-if="item.arrFlag && (type==6 || type==3 || type==4) " :key="indexa">
-						<view class="list-itema">
+						<view class="list-itema" @click="arrClickA(index,indexa,itema)">
 							<view class="" v-if="itema.commodityType==1">
 								商品名称:{{itema.commodityName}}
 							</view>
@@ -36,84 +37,122 @@
 									半成品名称:{{itema.commodityName}}
 								</view>
 							</view>
-							<view @click="arrClickA(index,indexa,itema)">
+							<view>
 								<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
 							</view>
 						</view>
 						<view class="listB" v-for="(itemb,indexb) in itema.detailList" v-if="itema.arrFlag"
-							:key="indexb" @click="listbClick(itemb)">
-							<view class="list-itemb">
+							:key="indexb" @click.stop="listbClick(itemb)" style="padding: 10rpx 20rpx;">
+							<view class="commoditybox">
+								<view class="">
+									<u-checkbox-group v-model="itemb.checkboxValue" placement="column"
+										@change="checkboxChange">
+										<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
+										</u-checkbox>
+									</u-checkbox-group>
+								</view>
 								<view class="itemb-img">
-									<image :src="itemb.img" mode=""></image>
+									<image :src="itemb.listImg[0]" mode=""></image>
 								</view>
-								<view class="itemb-title">
-									<view class="titlew" style="width: 100%;">
-										规格名称:{{itemb.specsName}}
-									</view>
-									<view class="titlew">
-										规格数量单位:{{itemb.unitName}}
-									</view>
-									<view class="titlew">
-										价格(VIP)特:{{itemb.bargainVipPrice}}
+								<view class="itemb-info">
+									<view class="linetop">
+										<view class="info-top">
+											<view class="topfirst">
+												{{itemb.commodityName}}
+											</view>
+											<view class="topfirst">
+												￥{{itemb.bargainVipPrice}}
+											</view>
+										</view>
+										<view class="info-top">
+											<view class="topsecond">
+												规格:{{itemb.specsName +' ('+ itemb.specsNum+'/'+itemb.unitName+")"}}
+											</view>
+											<view class="topsecond">
+												x{{itemb.quantity}}
+											</view>
+										</view>
+										<view class="info-top" v-if="itemb.specsRemarkList.length"
+											v-for="(remk,index) in itemb.specsRemarkList">
+											<view class="topsecond">
+												备注{{itemb.specsRemarkList.length>1?index+1:''}}:{{remk}}
+											</view>
+										</view>
 									</view>
 								</view>
 							</view>
-							<view class="list-itemb-bu">
-								<view class="itemb-title">
-									<view class="titlew" style="width: 100%;">
-										订单编号:{{itemb.childOrderCode}}
+							<view class="commodityboxA">
+								<view class="dottedline">
+								</view>
+								<view class="infoboxa">
+									<view class="info-t">
+										<view class="">
+											订单编号
+										</view>
+										<view class="">
+											{{itemb.childOrderCode}}
+										</view>
 									</view>
-									<view class="titlew">
-										口袋号:{{itemb.childPocketNumber}}
+									<view class="info-t">
+										<view class="">
+											口袋号
+										</view>
+										<view class="">
+											{{itemb.childPocketNumber}}
+										</view>
 									</view>
+									<view class="info-t">
+										<view class="">
+											理货时间
+										</view>
+										<view class="">
+											{{itemb.computeTime}}
+										</view>
+									</view>
+									<view class="info-t" v-if="itemb.tidyUpStatus==2">
+										<view class="">
+											实际理货时间
+										</view>
+										<view class="">
+											{{itemb.realComputeTime}}
+										</view>
+									</view>
+									<view class="info-t" v-if="itemb.tidyUpStatus==2">
+										<view class="">
+											实际理货人
+										</view>
+										<view class="">
+											{{itemb.realComputeOpt}}
+										</view>
+									</view>
+									<view class="info-t" v-if="itemb.cancelOrderTime">
+										<view class="">
+											作废人
+										</view>
+										<view class="">
+											{{itemb.cancelByName}}
+										</view>
+									</view>
+									<view class="info-t" v-if="itemb.cancelOrderTime">
+										<view class="">
+											作废时间
+										</view>
+										<view class="">
+											{{itemb.cancelOrderTime}}
+										</view>
+									</view>
+								</view>
+								<view class="bu-list">
+									<view class="bu-l" @click.stop="cargoClick(itemb,1)"
+										v-if="itemb.tidyUpStatus==1 && !itemb.cancelOrderTime">
+										理 货
+									</view>
+									<view class="bu-l" @click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)">
+										{{itemb.cancelOrderTime?'已作废': '作 废'}}
+									</view>
+								</view>
+							</view>
 
-									<view class="titlew">
-										数量:{{itemb.quantity}}
-									</view>
-									<view class="titlew" style="width: 100%;">
-										理货时间:{{itemb.computeTime}}
-									</view>
-									<view class="titlew" style="width: 100%;" v-if="itemb.tidyUpStatus==2">
-										实际理货时间:{{itemb.realComputeTime}}
-									</view>
-									<view class="titlew" style="width: 100%;" v-if="itemb.tidyUpStatus==2">
-										实际理货人:{{itemb.realComputeOpt}}
-									</view>
-									<view class="titlew" style="width: 100%;" v-if="itemb.cancelOrderTime">
-										作废人:{{itemb.cancelByName}}
-									</view>
-									<view class="titlew" style="width: 100%;" v-if="itemb.cancelOrderTime">
-										作废时间:{{itemb.cancelOrderTime}}
-									</view>
-									<view class="titlew" style="width: 100%;">
-										备注:
-									</view>
-									<view class="titlew" style="width: 100%;" v-for="remk in itemb.specsRemarkList">
-										{{remk}}
-									</view>
-								</view>
-								<view
-									style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-									<view class="">
-										<u-checkbox-group v-model="itemb.checkboxValue" placement="column"
-											@change="checkboxChange">
-											<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
-											</u-checkbox>
-										</u-checkbox-group>
-									</view>
-									<view class="bu-list">
-										<view class="bu-l" @click.stop="cargoClick(itemb,1)"
-											v-if="itemb.tidyUpStatus==1 && !itemb.cancelOrderTime">
-											理 货
-										</view>
-										<view class="bu-l" @click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)">
-											{{itemb.cancelOrderTime?'已作废': '作 废'}}
-										</view>
-									</view>
-								</view>
-							</view>
-							<view class="nline" v-if="indexb!=itema.detailList.length-1">
-							</view>
 						</view>
 					</view>
 					<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
@@ -124,7 +163,7 @@
 							<view class="list-itemb-bu">
 								<view class="itemb-title">
 									<view class="titlew" style="width: 100%;">
-										订单状态:{{itema.merchantOrderState|fliterOrderState}}
+										{{itema.merchantOrderState|fliterOrderState}}
 									</view>
 									<view class="titlew" style="width: 100%;">
 										订单编号:{{itema.childOrderCode}}
@@ -159,7 +198,7 @@
 											@click.stop="cargoClick(itema,3)">
 											发 货
 										</view>
-										<view class="bu-l" @click.stop="aaa">
+										<view class="bu-l" @click.stop="printClick(itema)">
 											打 印
 										</view>
 									</view>
@@ -175,7 +214,7 @@
 				</view>
 			</view>
 		</view>
-		<view class="listButton">
+		<view class="listButton" v-if="batchList.length">
 			<view class="bu-l" @click="cargoClick(null,3,true)">
 				批量发货
 			</view>
@@ -188,66 +227,97 @@
 		</view>
 		<u-popup :show="tidyshow" @close="tidyclose" @open="tidyopen" mode="center" :round="20">
 			<view class="tidybox">
-				<view class="list-itemb">
-					<view class="itemb-img">
-						<image
-							src="https://img2.baidu.com/it/u=1552106092,2626691830&fm=253&fmt=auto&app=138&f=JPEG?w=583&h=500"
-							mode=""></image>
-					</view>
-					<view class="itemb-title">
-						<view class="titlew" style="width: 100%;">
-							规格名称:{{spaceinfo.specsName}}
+				<view class="cardbox">
+					<view class="cardtop"></view>
+					<view class="commoditybox">
+						<view class="itemb-img">
+							<image :src="spaceinfo.listImg" mode=""></image>
 						</view>
-						<view class="titlew">
-							规格数量单位:{{spaceinfo.unitName}}
-						</view>
-						<view class="titlew">
-							价格(VIP)特:{{spaceinfo.bargainVipPrice}}
-						</view>
-					</view>
+						<view class="itemb-info">
+							<view class="linetop">
+								<view class="info-top">
+									<view class="topfirst">
+										{{spaceinfo.commodityName}}
+									</view>
+									<view class="topfirst">
+										￥{{spaceinfo.bargainVipPrice}}
+									</view>
+								</view>
+								<view class="info-top">
+									<view class="topsecond">
+										规格:{{spaceinfo.specsName +' ('+ spaceinfo.specsNum+'/'+spaceinfo.unitName+")"}}
+									</view>
+									<view class="topsecond">
+										x{{spaceinfo.quantity}}
+									</view>
+								</view>
 
-				</view>
-				<view class="list-itemb-bu" v-for="(item,index) in this.spaceinfo.list" :key="index">
-					<view class="itemb-title">
-						<view class="titlew" style="width: 100%;">
-							订单编号:{{item.childOrderCode}}
-						</view>
-						<view class="titlew">
-							口袋号:{{item.childPocketNumber}}
-						</view>
-
-						<view class="titlew">
-							数量:{{item.quantity}}
-						</view>
-						<view class="titlew" style="width: 100%;">
-							理货时间:{{item.computeTime}}
-						</view>
-						<view class="titlew" style="width: 100%;" v-if="item.tidyUpStatus==2">
-							实际理货时间:{{item.realComputeTime}}
-						</view>
-						<view class="titlew" style="width: 100%;" v-if="item.tidyUpStatus==2">
-							实际理货人:{{item.realComputeOpt}}
-						</view>
-						<view class="titlew" style="width: 100%;" v-if="item.cancelOrderTime">
-							作废人:{{item.cancelByName}}
-						</view>
-						<view class="titlew" style="width: 100%;" v-if="item.cancelOrderTime">
-							作废时间:{{item.cancelOrderTime}}
-						</view>
-						<view class="titlew" style="width: 100%;">
-							备注:
-						</view>
-						<view class="titlew" style="width: 100%;" v-for="remk in item.specsRemarkList">
-							{{remk}}
+							</view>
 						</view>
 					</view>
-					<view
-						style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-						<view class="">
-							<u-checkbox-group placement="column" @change="checkboxChange">
-								<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
-								</u-checkbox>
-							</u-checkbox-group>
+					<view class="dottedline"></view>
+					<view class="commodityboxA" v-for="(item,index) in this.spaceinfo.list" :key="index">
+						<view class="infoboxa">
+							<view class="info-t">
+								<view class="">
+									订单编号
+								</view>
+								<view class="">
+									{{item.childOrderCode}}
+								</view>
+							</view>
+							<view class="info-t">
+								<view class="">
+									口袋号
+								</view>
+								<view class="">
+									{{item.childPocketNumber}}
+								</view>
+							</view>
+							<view class="info-t">
+								<view class="">
+									理货时间
+								</view>
+								<view class="">
+									{{item.computeTime}}
+								</view>
+							</view>
+							<view class="info-t" v-if="item.tidyUpStatus==2">
+								<view class="">
+									实际理货时间
+								</view>
+								<view class="">
+									{{item.realComputeTime}}
+								</view>
+							</view>
+							<view class="info-t" v-if="item.tidyUpStatus==2">
+								<view class="">
+									实际理货人
+								</view>
+								<view class="">
+									{{item.realComputeOpt}}
+								</view>
+							</view>
+							<view class="info-t" v-if="item.cancelOrderTime">
+								<view class="">
+									作废人
+								</view>
+								<view class="">
+									{{item.cancelByName}}
+								</view>
+							</view>
+							<view class="info-t" v-if="item.cancelOrderTime">
+								<view class="">
+									作废时间
+								</view>
+								<view class="">
+									{{item.cancelOrderTime}}
+								</view>
+							</view>
+							<view class="info-t" v-if="item.specsRemarkList.length"
+								v-for="(remk,index) in item.specsRemarkList">
+								备注{{item.specsRemarkList.length>1?index+1:''}}:{{remk}}
+							</view>
 						</view>
 						<view class="bu-list">
 							<view class="bu-l" @click.stop="cargoClick(item,1)"
@@ -260,7 +330,6 @@
 						</view>
 					</view>
 				</view>
-
 			</view>
 		</u-popup>
 		<u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
@@ -358,10 +427,12 @@
 		compute,
 		delivery,
 		cance,
+		printChildOrder
 	} from "@/api/system/userOrder"
 	import {
 		getDicts,
 	} from "@/api/system/bus"
+	import config from '@/config'
 	export default {
 		data() {
 			return {
@@ -437,7 +508,9 @@
 				optPosition: '',
 				apitype: '',
 				specsIdList: [],
-				apFlag: false
+				apFlag: false,
+				batchList: [],
+				uButtonCount: 0
 			}
 		},
 		onLoad(op) {
@@ -502,6 +575,9 @@
 			uni.setNavigationBarTitle({
 				title
 			});
+			const topBuElement = document.querySelector('.top-bu');
+			const uButtons = topBuElement.querySelectorAll('uni-button');
+			this.uButtonCount = uButtons.length;
 			this.fncapShoppingChildOrderList()
 		},
 		filters: {
@@ -582,6 +658,15 @@
 					};
 					commodityList(apiquery).then(res => {
 						if (res.code == 200) {
+							if (res.rows?.length) {
+								res.rows.forEach(item => {
+									if (item.commodityComboImg) {
+										item.listImg = JSON.parse(item.commodityComboImg).map(itema => {
+											return config.baseUrl + itema
+										})
+									}
+								})
+							}
 							this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
 
 						}
@@ -594,15 +679,56 @@
 				])
 			},
 			checkboxChange(e) {
-				console.log(e);
-				console.log(this.checkboxValue);
-				console.log(this.list);
+				this.$nextTick(() => {
+					this.batchList = []
+					let type = this.type
+					console.log('type', type);
+					if (type == 7 || type == 5 || type == 1 || type == 2) {
+						this.list.forEach(item => {
+							item.goodsList && item.goodsList.forEach(itema => {
+								if (itema.checkboxValue?.length) {
+									this.batchList.push({
+										childOrderId: itema.childOrderId,
+										childOrderGoodsId: itema
+											.childOrderGoodsId,
+										specsId: itema.specsId,
+										childOrderId: itema.childOrderId,
+									})
+								}
+							})
+						})
+					} else {
+						this.list.forEach(item => {
+							item.goodsList && item.goodsList.forEach(itema => {
+								itema.detailList && itema.detailList.forEach(itemb => {
+									console.log('itemb', itemb);
+									if (itemb.checkboxValue?.length) {
+										this.batchList.push({
+											childOrderId: itemb.childOrderId,
+											childOrderGoodsId: itemb
+												.childOrderGoodsId,
+											specsId: itemb.specsId,
+											childOrderId: itemb.childOrderId,
+										})
+									}
+								})
+
+							})
+						})
+					}
+					console.log('this.batchList', this.batchList);
+				})
 			},
 			listbClick(item) {
 				this.orderqueryB.specsMerchantId = item.specsMerchantId
 				this.orderqueryB.commodityId = item.commodityId
 				this.orderqueryB.specsId = item.specsId
+				this.spaceinfo.listImg = item.listImg[0]
+				this.spaceinfo.commodityName = item.commodityName
 				this.spaceinfo.specsName = item.specsName
+				this.spaceinfo.specsNum = item.specsNum
+				this.spaceinfo.unitName = item.unitName
+				this.spaceinfo.quantity = item.quantity
 				this.spaceinfo.unitName = item.unitName
 				this.spaceinfo.bargainVipPrice = item.bargainVipPrice
 				let apiquery = {
@@ -610,8 +736,16 @@
 					...this.orderqueryB
 				};
 				commoditySpecsList(apiquery).then(res => {
-					console.log('res', res);
 					if (res.code == 200) {
+						if (res.rows?.length) {
+							res.rows.forEach(item => {
+								if (item.commodityComboImg) {
+									item.listImg = JSON.parse(item.commodityComboImg).map(itema => {
+										return config.baseUrl + itema
+									})
+								}
+							})
+						}
 						this.spaceinfo.list = res.rows
 						this.tidyshow = true
 					}
@@ -887,7 +1021,7 @@
 					let type = this.type
 					if (type == 7 || type == 5 || type == 1 || type == 2) {
 						this.list.forEach(item => {
-							item.goodsList.forEach(itema => {
+							item.goodsList && item.goodsList.forEach(itema => {
 								if (itema.checkboxValue?.length) {
 									specsIdList.push({
 										childOrderId: itema.childOrderId,
@@ -896,17 +1030,13 @@
 										childOrderId: itema.childOrderId,
 									})
 								}
-								// itema.detailList.forEach(itemb => {
-								// 	console.log('itemb', typeof itemb.checkboxValue);
-								// 	// console.log('itemb', itemb.checkboxValue.length);
-								// 	console.log('itemb', itemb.checkboxValue);
-								// })
+
 							})
 						})
 					} else {
 						this.list.forEach(item => {
-							item.goodsList.forEach(itema => {
-								itema.detailList.forEach(itemb => {
+							item.goodsList && item.goodsList.forEach(itema => {
+								itema.detailList && itema.detailList.forEach(itemb => {
 									if (itemb.checkboxValue?.length) {
 										specsIdList.push({
 											childOrderId: itemb.childOrderId,
@@ -924,9 +1054,6 @@
 					console.log('specsIdList', specsIdList);
 				}
 				this.tidyshowB = true
-			},
-			aaa() {
-
 			},
 			cancelClick(item) {
 				console.log(item);
@@ -963,14 +1090,12 @@
 				if (this.ddtype == 2) {
 					this.query.commodityType = 1
 				} else if (this.ddtype == 3) {
-					console.log(33123);
 					this.query.commodityType = 2
 					this.$set(this.query, 'commodityName', this.query.commodityNameA)
 					this.$set(this.query, 'commodityNameA', '')
 					// this.query.commodityName = this.query.commodityNameA
 					// this.query.commodityNameA = ''
 				}
-				console.log(111111);
 				this.tidyshowA = false
 				this.fncapShoppingChildOrderList()
 			},
@@ -1001,7 +1126,6 @@
 				this.fncapShoppingChildOrderList()
 			},
 			calendarconfirm(e) {
-				console.log(e);
 				this.$set(this.query, 'startComputeTime', e[0])
 				this.$set(this.query, 'endComputeTime', e[1])
 				this.calendarTitle = e[0] + '~' + e[e.length - 1]
@@ -1012,7 +1136,6 @@
 				this.calendarshow = false
 			},
 			scrolltolowerRight(index) {
-				console.log(1111111, index);
 				if (this.list[index].goodsList.length < this.list[index].allTotal) {
 					this.orderqueryA.pageNum++
 					let api = this.type == 6 || this.type == 3 || this.type == 4 ? DetailOneList : DetailTwoList;
@@ -1028,6 +1151,18 @@
 				} else {
 					this.$set(this.list[index], 'mFlag', true)
 				}
+			},
+			printClick(item) {
+				printChildOrder({
+					childOrderId: item.childOrderId
+				}).then(res => {
+					if (res.code == 200) {
+						uni.showToast({
+							title: '打印成功',
+							icon: "none"
+						})
+					}
+				})
 			}
 
 		}
@@ -1035,10 +1170,11 @@
 </script>
 
 <style lang="scss" scoped>
-	.listscroll{
+	.listscroll {
 		height: calc(100vh - 350rpx);
 		overflow: auto;
 	}
+
 	.top-bu {
 		padding: 0 30rpx;
 		display: flex;
@@ -1049,24 +1185,24 @@
 
 	.allbox {
 		background-color: #fff;
-		border-radius: 15rpx;
+		// border-radius: 15rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 		overflow: hidden;
 	}
 
 	.list-item {
 		width: 100%;
-		min-height: 70rpx;
+		min-height: 80rpx;
 		// height: auto;
-		background-color: #ffd020;
+		background-color: #F5F5F5;
 		// border-radius: 20rpx;
-		// box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 		padding: 20rpx 25rpx;
+		color: black;
+		font-weight: 600;
+		font-size: 30rpx;
 		display: flex;
 		justify-content: space-between;
-		color: black;
-		font-weight: 500;
-		font-size: 28rpx;
 	}
 
 	.list-itema {
@@ -1091,6 +1227,107 @@
 		margin-top: 10rpx;
 		border-radius: 20rpx;
 		color: #727272;
+
+		.commoditybox {
+			display: flex;
+			padding: 20rpx 0;
+			// padding-right: 0;
+			box-sizing: border-box;
+
+			.itemb-img {
+				width: 25%;
+				margin-left: 5rpx;
+
+				image {
+					border-radius: 20rpx;
+					width: 100%;
+					height: 170rpx;
+				}
+			}
+
+			.itemb-info {
+				// width: 65%;
+				padding: 10rpx 15rpx;
+				padding-right: 0;
+				box-sizing: border-box;
+				flex: 1;
+
+				.linetop {
+					display: flex;
+					flex-direction: column;
+					// justify-content: space-between;
+					height: 100%;
+
+					.info-top {
+						display: flex;
+						justify-content: space-between;
+						align-items: center;
+						min-height: 45rpx;
+
+						// margin-bottom: 15rpx;
+						.topfirst {
+							font-size: 30rpx;
+							font-weight: bold;
+						}
+
+						.topsecond {
+							font-size: 28rpx;
+							color: #A5A5A5;
+						}
+					}
+				}
+
+
+			}
+		}
+
+		.commodityboxA {
+			margin-top: 10rpx;
+			margin-left: auto;
+			margin-right: 0;
+			// display: flex;
+			// // flex-direction: column;
+			// justify-content: flex-end;
+			width: 87%;
+
+			.dottedline {
+				border-top: 1px solid #ccc;
+				width: 100%;
+				height: 0;
+			}
+
+			.infoboxa {
+				color: #999;
+				font-size: 26rpx;
+				font-weight: 500;
+
+				.info-t {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					height: 50rpx;
+				}
+			}
+
+			.bu-list {
+				margin: 20rpx 0;
+				display: flex;
+				justify-content: space-between;
+
+				.bu-l {
+					// text-align: center;
+					color: white;
+					font-size: 26rpx;
+					font-size: 500;
+					padding: 15rpx 30rpx;
+					background-color: #e52309;
+					border-radius: 20rpx;
+					margin-right: 20rpx;
+				}
+			}
+		}
+
+
 	}
 
 	.moret {
@@ -1205,6 +1442,127 @@
 		height: 90vh;
 		width: 90vw;
 		overflow-y: auto;
+		padding: 10rpx 30rpx;
+		margin-top: 40rpx;
+
+		.cardbox {
+			width: 100%;
+			height: auto;
+			box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+			// padding: 10rpx 20rpx;
+
+			.dottedline {
+				border-top: 1px solid #ccc;
+				width: 100%;
+				height: 0;
+				text-align: center;
+			}
+
+			.cardtop {
+				width: 100%;
+				height: 10rpx;
+				background-color: #e2a42b;
+			}
+
+			.commoditybox {
+				display: flex;
+				padding: 20rpx 25rpx;
+				// padding-right: 0;
+				box-sizing: border-box;
+
+				.itemb-img {
+					width: 25%;
+					margin-left: 5rpx;
+
+					image {
+						border-radius: 20rpx;
+						width: 100%;
+						height: 170rpx;
+					}
+				}
+
+				.itemb-info {
+					// width: 65%;
+					padding: 10rpx 15rpx;
+					padding-right: 0;
+					box-sizing: border-box;
+					flex: 1;
+
+					.linetop {
+						display: flex;
+						flex-direction: column;
+						// justify-content: space-between;
+						height: 100%;
+
+						.info-top {
+							display: flex;
+							justify-content: space-between;
+							align-items: center;
+							min-height: 45rpx;
+
+							// margin-bottom: 15rpx;
+							.topfirst {
+								font-size: 30rpx;
+								font-weight: bold;
+							}
+
+							.topsecond {
+								font-size: 28rpx;
+								color: #A5A5A5;
+							}
+						}
+					}
+
+
+				}
+			}
+
+			.commodityboxA {
+				padding: 20rpx 25rpx;
+				// display: flex;
+				// // flex-direction: column;
+				// justify-content: flex-end;
+				width: 100%;
+
+				.dottedline {
+					border-top: 1px solid #ccc;
+					width: 100%;
+					height: 0;
+				}
+
+				.infoboxa {
+					color: #999;
+					font-size: 26rpx;
+					font-weight: 500;
+
+					.info-t {
+						display: flex;
+						justify-content: space-between;
+						align-items: center;
+						height: 50rpx;
+					}
+				}
+
+				.bu-list {
+					margin: 20rpx 0;
+					display: flex;
+					justify-content: space-between;
+
+					.bu-l {
+						// text-align: center;
+						color: white;
+						font-size: 26rpx;
+						font-size: 500;
+						padding: 15rpx 30rpx;
+						background-color: #e52309;
+						border-radius: 20rpx;
+						margin-right: 20rpx;
+					}
+				}
+			}
+
+
+		}
 
 	}
 
@@ -1241,9 +1599,9 @@
 		width: auto !important;
 	}
 
-	::v-deep .u-checkbox__icon-wrap--square {
-		border-radius: 50%;
-	}
+	// ::v-deep .u-checkbox__icon-wrap--square {
+	// 	border-radius: 50%;
+	// }
 
 	::v-deep .u-checkbox__label--active {
 		background-color: green !important;
