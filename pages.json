@@ -149,7 +149,8 @@
 	}, {
 		"path": "pages/orderProcessingA/choose",
 		"style": {
-			"navigationBarTitleText": "订单处理"
+			"navigationBarTitleText": "订单处理",
+			"navigationStyle": "custom"
 		}
 	}, {
 		"path": "pages/orderProcessingA/index",
@@ -164,7 +165,8 @@
 	}, {
 		"path": "pages/delivery/choose",
 		"style": {
-			"navigationBarTitleText": "订单配送"
+			"navigationBarTitleText": "订单配送",
+			"navigationStyle": "custom"
 		}
 	}, {
 		"path": "pages/delivery/index",

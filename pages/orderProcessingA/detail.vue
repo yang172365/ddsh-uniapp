@@ -122,129 +122,181 @@
 							</view>
 						</view>
 					</view>
+					<view class="contactList">
+
+						<view class="contact" @click="tidyshowC=true">
+							查看配送信息
+						</view>
+						<view class="bu-l" @click.stop="cargoClick(info,3)">
+							发 货
+						</view>
+					</view>
 				</view>
 			</view>
 		</view>
-		<!-- 	<view class="" style="padding: 20rpx 30rpx;display: flex;">
-			<h3>商品信息</h3>
-			<h3 style="margin-left: 20rpx;">{{info.commodityName}}</h3>
+		<!-- 		<view class="resMsg" v-html="resMsg">
 		</view> -->
 		<view class="" style="padding: 20rpx 30rpx;">
 			<view class="cardbox" style="margin: 20rpx 0;">
 				<view class="cardtop"></view>
-				<view style="padding:5rpx 25rpx">
-					<view style="margin-top: 20rpx;">
-						<view class="cardcontent" style="margin-bottom: 20rpx;">
-							<h3>{{info.commodityTypeName}}</h3>
-							<h3 style="margin-left: 20rpx;margin-right: 20rpx;" v-if="info.foodName">{{info.foodName}}
-							</h3>
-							<!-- <h3 style="margin-left: 20rpx;">{{info.commodityName}}</h3> -->
+				<view class="" v-for="pro in 2">
+					<view style="padding:5rpx 25rpx"
+						v-if="pro==1? Object.keys(product).length:Object.keys(semiproduct).length">
+						<view style="margin-top: 20rpx;">
+							<view class="cardcontent" style="margin-bottom: 20rpx;">
+								<h3 style="margin-left: 20rpx;">{{pro==1?'商品信息':'半成品信息'}}</h3>
+							</view>
+							<view class="dottedline"></view>
 						</view>
-						<view class="dottedline"></view>
-					</view>
-					<view class="" v-for="(item,index) in info.commodityInfo" :key="index">
-						<view class="commoditybox">
-							<view class="">
-								<u-checkbox-group v-model="item.checkboxValue" placement="column"
-									@change="checkboxChange">
-									<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
-									</u-checkbox>
-								</u-checkbox-group>
-							</view>
-							<view class="itemb-img">
-								<image :src="item.listImg[0]" mode=""></image>
-							</view>
-							<view class="itemb-info">
-								<view class="linetop">
-									<view class="info-top">
-										<view class="topfirst">
-											{{item.commodityName}}
-										</view>
-										<view class="topfirst">
-											￥{{item.bargainVipPrice}}
-										</view>
-									</view>
-									<view class="info-top">
-										<view class="topsecond">
-											规格:{{item.specsName +' ('+ item.specsNum+'/'+item.unitName+")"}}
-										</view>
-										<view class="topsecond">
-											x{{item.quantity}}
-										</view>
-									</view>
-									<view class="info-top" v-if="item.specsRemarkList.length"
-										v-for="(remk,index) in item.specsRemarkList">
-										<view class="topsecond">
-											备注{{item.specsRemarkList.length>1?index+1:''}}:{{remk}}
-										</view>
-									</view>
+						<view class="" v-for="(group, commodityId) in pro==1?product:semiproduct" :key="commodityId">
+							<view class="" style="display: flex;padding: 0 20rpx;"
+								:style="{'justify-content':pro==2?'space-between':''}">
+								<view class="" style="display: flex;align-items: baseline;">
+									<h3 style="margin-left: 30rpx;margin:20rpx 0;" v-if="pro==2">{{group[0].foodName}}
+									</h3>
+									<text v-if="pro==2"
+										style="font-size: 22rpx;color: #ccc;margin-left: 10rpx;">菜品</text>
+								</view>
+								<view class="" style="display: flex;align-items: baseline;">
+									<h3 style="margin-left: 30rpx;margin:20rpx 0;">{{group[0].commodityName}}</h3>
+									<text v-if="pro==2"
+										style="font-size: 22rpx;color: #ccc;margin-left: 10rpx;">半成品</text>
 								</view>
 							</view>
-						</view>
-						<view class="commodityboxA">
-							<view class="dottedline">
-							</view>
-							<view class="infoboxa">
-								<view class="info-t">
+							<view class="" v-for="(item, index) in group" :key="index">
+								<view class="commoditybox">
 									<view class="">
-										理货时间
+										<u-checkbox-group v-model="item.checkboxValue" placement="column"
+											@change="checkboxChange">
+											<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
+											</u-checkbox>
+										</u-checkbox-group>
 									</view>
-									<view class="">
-										{{item.computeTime}}
+									<view class="itemb-img">
+										<image :src="item.listImg[0]" mode=""></image>
+									</view>
+									<view class="itemb-info">
+										<view class="linetop">
+											<view class="info-top" v-if="item.bargainCanBuyQuantity<item.quantity">
+												<view class="topsecond">
+													{{item.readyRealPrice}} 元 /{{item.specsNum}}{{item.unitName}}
+													<text v-if="item.isVip!=0"
+														style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
+												</view>
+											</view>
+											<view class="info-top" v-if="item.bargainCanBuyQuantity>0">
+												<view class="topsecond" style="color: #000;">
+													{{item.realBargainPrice}} 元 /{{item.specsNum}}{{item.unitName}}<text
+														v-if="item.isVip!=0"
+														style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
+													<text
+														style="margin-left: 10rpx;">特价数量({{item.bargainCanBuyQuantity}})</text>
+												</view>
+											</view>
+											<view class="info-top">
+												<view class="topsecond" style="color:#ff7b00;">
+													<text>¥{{ item.specsRealMoney}}</text>
+													<text style="margin-left: 10rpx;"
+														v-if="item.useCouponMoney">(优惠券{{item.useCouponMoney}})</text>
+												</view>
+											</view>
+											<view class="info-top" v-if="item.specsRemarkList.length"
+												v-for="(remk,index) in item.specsRemarkList">
+												<view class="topsecond">
+													备注{{item.specsRemarkList.length>1?index+1:''}}:{{remk}}
+												</view>
+											</view>
+										</view>
 									</view>
 								</view>
-								<view class="info-t" v-if="item.tidyUpStatus==2">
+								<view class=""
+									style="margin-left: 80rpx;font-size: 30rpx;font-weight:bold;color: #000;font-weight: 500;display: flex;justify-content: space-between;">
 									<view class="">
-										实际理货时间
+										{{item.specsName}}
 									</view>
 									<view class="">
-										{{item.realComputeTime}}
-									</view>
-								</view>
-								<view class="info-t" v-if="item.tidyUpStatus==2">
-									<view class="">
-										实际理货人
-									</view>
-									<view class="">
-										{{item.realComputeOpt}}
+										x{{item.quantity}}
 									</view>
 								</view>
-								<view class="info-t" v-if="item.cancelOrderTime">
-									<view class="">
-										作废人
+								<view class="commodityboxA">
+									<view class="dottedline">
 									</view>
-									<view class="">
-										{{item.quantity}}
+									<view class="infoboxa">
+										<view class="info-t">
+											<view class="">
+												理货时间
+											</view>
+											<view class="">
+												{{item.computeTime}}
+											</view>
+										</view>
+										<view class="info-t" v-if="item.tidyUpStatus==2">
+											<view class="">
+												实际理货时间
+											</view>
+											<view class="">
+												{{item.realComputeTime}}
+											</view>
+										</view>
+										<view class="info-t" v-if="item.tidyUpStatus==2">
+											<view class="">
+												实际理货人
+											</view>
+											<view class="">
+												{{item.realComputeOpt}}
+											</view>
+										</view>
+										<view class="info-t" v-if="item.cancelOrderTime">
+											<view class="">
+												作废时间
+											</view>
+											<view class="">
+												{{item.cancelOrderTime}}
+											</view>
+										</view>
+										<view class="info-t" v-if="item.cancelOrderTime">
+											<view class="">
+												作废人
+											</view>
+											<view class="">
+												{{item.cancelByName}}
+											</view>
+										</view>
+										<view class="info-t" v-if="item.cancelOrderTime">
+											<view class="">
+												作废理由
+											</view>
+											<view class="">
+												{{item.cancelContext}}
+											</view>
+										</view>
+										<view class="info-t" v-if="item.optPosition">
+											<view class="">
+												位置
+											</view>
+											<view class="">
+												{{item.optPosition}}
+											</view>
+										</view>
+									</view>
+									<view class="bu-list">
+										<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime"
+											@click.stop="cargoClick(item,1)">
+											理 货
+										</view>
 									</view>
 								</view>
-								<view class="info-t" v-if="item.cancelOrderTime">
-									<view class="">
-										作废时间
-									</view>
-									<view class="">
-										{{item.quantity}}
-									</view>
-								</view>
-							</view>
-							<view class="bu-list">
-								<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime"
-									@click.stop="cargoClick(item,1)">
-									理 货
-								</view>
-								<!-- 		<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)">
-									{{item.cancelOrderTime?'已作废': '作 废'}}
-								</view> -->
 							</view>
 						</view>
 					</view>
 				</view>
-
 			</view>
 		</view>
+		<view class="" style="height: 120rpx;" v-if="batchList.length">
+
+		</view>
 		<view class="listButton" v-if="batchList.length">
-			<view class="bu-l" @click="cargoClick(null,3,true)">
-				批量发货
-			</view>
+
 			<view class="bu-l" @click="cargoClick(null,1,true)">
 				批量理货
 			</view>
@@ -264,6 +316,16 @@
 				</view>
 			</view>
 		</u-popup>
+		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
+			<view class="tidyboxC">
+				<view v-for="(item,index) in resMsg" :key="index">
+					{{item}}
+				</view>
+				<view class="bu-l" @click="printClick">
+					打 印
+				</view>
+			</view>
+		</u-popup>
 	</view>
 </template>
 
@@ -273,6 +335,7 @@
 		compute,
 		delivery,
 		cance,
+		getMerchantLineDetail
 	} from "@/api/system/userOrder"
 	import config from '@/config'
 	export default {
@@ -283,8 +346,15 @@
 				optPosition: '',
 				apitype: '',
 				tidyshowB: false,
+				tidyshowC: false,
 				op: {},
-				batchList: []
+				batchList: [],
+				specsIdList: [],
+				apFlag: false,
+				resMsg: '',
+				product: {},
+				semiproduct: {},
+				orderType: ''
 			}
 		},
 		filters: {
@@ -321,23 +391,39 @@
 		onLoad(op) {
 			this.op = op
 			this.fncapShoppingorderDetail(op)
+			this.fncgetMerchantLineDetail(op)
+			this.orderType = op.orderType
 		},
 		methods: {
 			fncapShoppingorderDetail(op) {
+				this.product = {}
+				this.semiproduct = {}
+				this.batchList = []
+				this.specsIdList = []
 				apShoppingorderDetail({
 					childOrderId: op.childOrderId,
 					orderType: op.orderType,
 				}).then(res => {
 					if (res.code == 200) {
-						res.data.commodityName = res.data.commodityInfo?.length ? res.data.commodityInfo[0]
-							.commodityName : ''
-						res.data.foodName = res.data.commodityInfo?.length ? res.data.commodityInfo[0]
-							.foodName : ''
-						res.data.commodityTypeName = res.data.commodityInfo?.length ? res.data.commodityInfo[0]
-							.commodityType == 1 ? '商品信息' : '半成品信息' : ''
-
+						const groupedOrders = {};
+						const groupedOrdersA = {};
 						if (res.data.commodityInfo?.length) {
 							res.data.commodityInfo.forEach(item => {
+								const {
+									commodityId
+								} = item;
+								if (item.commodityType === 1) {
+									if (!this.product[commodityId + 'commodityId']) {
+										this.product[commodityId + 'commodityId'] = [];
+									}
+									this.product[commodityId + 'commodityId'].push(item);
+								}
+								if (item.commodityType === 2) {
+									if (!this.semiproduct[commodityId]) {
+										this.semiproduct[commodityId + 'commodityId'] = [];
+									}
+									this.semiproduct[commodityId + 'commodityId'].push(item);
+								}
 								if (item.commodityComboImg) {
 									item.listImg = JSON.parse(item.commodityComboImg).map(itema => {
 										return config.baseUrl + itema
@@ -347,6 +433,15 @@
 						}
 						this.info = res.data
 					}
+				})
+			},
+			fncgetMerchantLineDetail(op) {
+				getMerchantLineDetail({
+					childOrderId: op.childOrderId,
+				}).then(res => {
+					console.log('res', res);
+					this.resMsg = res.data
+					// this.tidyshowC=true
 				})
 			},
 			checkboxChange() {
@@ -366,21 +461,45 @@
 					console.log('this.batchList', this.batchList);
 				})
 			},
-			cargoClick(item, apitype) {
+			cargoClick(item, apitype, flag = false) {
 				console.log('item', item);
+				this.apFlag = flag
 				this.tidyshowB = true
 				this.apitype = apitype
-				this.itemQuery = item
+				if (!flag) {
+					this.itemQuery = item
+				} else {
+					const specsIdList = []
+					this.info.commodityInfo.forEach(item => {
+						if (item.checkboxValue?.length) {
+							specsIdList.push({
+								childOrderId: item.childOrderId,
+								childOrderGoodsId: item
+									.childOrderGoodsId,
+								specsId: item.specsId,
+								childOrderId: item.childOrderId,
+							})
+						}
+					})
+					this.specsIdList = specsIdList
+				}
 			},
 			subClick() {
-				let query = {
-					childOrderId: this.itemQuery.childOrderId,
-					childOrderGoodsId: this.itemQuery.childOrderGoodsId,
-					specsId: this.itemQuery.specsId,
-					optPosition: this.optPosition,
-				}
 				let queryList = []
-				queryList.push(query)
+				if (!this.apFlag) {
+					let query = {
+						childOrderId: this.itemQuery.childOrderId,
+						childOrderGoodsId: this.itemQuery.childOrderGoodsId,
+						specsId: this.itemQuery.specsId,
+						optPosition: this.optPosition,
+					}
+					queryList.push(query)
+				} else {
+					this.specsIdList.forEach(item => {
+						item.optPosition = this.optPosition
+					})
+					queryList = this.specsIdList
+				}
 				let api = this.apitype == 1 ? compute : this.apitype == 2 ? cance : delivery
 				api(queryList).then(res => {
 					if (res.code == 200) {
@@ -396,7 +515,11 @@
 			tidycloseB() {
 				this.tidyshowB = false
 			},
+			tidycloseC() {
+				this.tidyshowC = false
+			},
 			tidyopenB() {},
+			tidyopenC() {},
 			handlePhone() {
 				if (!this.info.customerPhone) {
 					uni.showToast({
@@ -480,7 +603,8 @@
 	}
 
 	.listButton {
-
+		position: fixed;
+		bottom: 0;
 		width: 100vw;
 		height: 120rpx;
 		background-color: #fff;
@@ -521,6 +645,28 @@
 			line-height: 68rpx;
 			font-weight: 600;
 			margin: auto;
+		}
+
+	}
+
+	.tidyboxC {
+		padding: 20rpx 30rpx;
+		box-sizing: border-box;
+		width: 80vw;
+		min-height: 400rpx;
+		height: auto;
+
+		.bu-l {
+			color: white;
+			font-size: 26rpx;
+			font-size: 500;
+			background-color: #e52309;
+			border-radius: 30rpx;
+			margin-right: 20rpx;
+			text-align: center;
+			height: 80rpx;
+			width: 150rpx;
+			line-height: 80rpx;
 		}
 	}
 
@@ -746,6 +892,31 @@
 				background-color: #e52309;
 				border-radius: 20rpx;
 				margin-right: 20rpx;
+			}
+		}
+
+		.contactList {
+			display: flex;
+			justify-content: space-between;
+
+			.contact {
+				color: white;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 200rpx;
+				background: linear-gradient(45deg, #ff9500, #ffd700);
+				border-radius: 30rpx;
+			}
+
+			.bu-l {
+				// text-align: center;
+				color: white;
+				font-size: 26rpx;
+				font-size: 500;
+				padding: 15rpx 30rpx;
+				background-color: #e52309;
+				border-radius: 20rpx;
 			}
 		}
 	}

@@ -60,16 +60,28 @@
 											<view class="topfirst">
 												{{itemb.commodityName}}
 											</view>
-											<view class="topfirst">
-												￥{{itemb.bargainVipPrice}}
+										</view>
+										<view class="info-top" v-if="itemb.bargainCanBuyQuantity<itemb.quantity">
+											<view class="topsecond">
+												{{itemb.readyRealPrice}} 元 /{{itemb.specsNum}}{{itemb.unitName}}
+												<text v-if="itemb.isVip!=0"
+													style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
+											</view>
+										</view>
+										<view class="info-top" v-if="item.bargainCanBuyQuantity>0">
+											<view class="topsecond" style="color: #000;">
+												{{itemb.realBargainPrice}} 元 /{{itemb.specsNum}}{{itemb.unitName}}<text
+													v-if="itemb.isVip!=0"
+													style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
+												<text
+													style="margin-left: 10rpx;">特价数量({{itemb.bargainCanBuyQuantity}})</text>
 											</view>
 										</view>
 										<view class="info-top">
-											<view class="topsecond">
-												规格:{{itemb.specsName +' ('+ itemb.specsNum+'/'+itemb.unitName+")"}}
-											</view>
-											<view class="topsecond">
-												x{{itemb.quantity}}
+											<view class="topsecond" style="color:#ff7b00;">
+												<text>¥{{ itemb.specsRealMoney}}</text>
+												<text style="margin-left: 10rpx;"
+													v-if="itemb.useCouponMoney">(优惠券{{itemb.useCouponMoney}})</text>
 											</view>
 										</view>
 										<view class="info-top" v-if="itemb.specsRemarkList.length"
@@ -79,6 +91,15 @@
 											</view>
 										</view>
 									</view>
+								</view>
+							</view>
+							<view class=""
+								style="margin-left: 80rpx;font-size: 30rpx;font-weight:bold;color: #000;font-weight: 500;display: flex;justify-content: space-between;">
+								<view class="">
+									{{itemb.specsName}}
+								</view>
+								<view class="">
+									x{{itemb.quantity}}
 								</view>
 							</view>
 							<view class="commodityboxA">
@@ -226,7 +247,7 @@
 			</view>
 		</view>
 		<u-popup :show="tidyshow" @close="tidyclose" @open="tidyopen" mode="center" :round="20">
-			<view class="tidybox">
+			<view class="tidybox" @click="tidyclose">
 				<view class="cardbox">
 					<view class="cardtop"></view>
 					<view class="commoditybox">
@@ -239,20 +260,40 @@
 									<view class="topfirst">
 										{{spaceinfo.commodityName}}
 									</view>
-									<view class="topfirst">
-										￥{{spaceinfo.bargainVipPrice}}
+								</view>
+								<view class="info-top" v-if="spaceinfo.bargainCanBuyQuantity<spaceinfo.quantity">
+									<view class="topsecond">
+										{{spaceinfo.readyRealPrice}} 元 /{{spaceinfo.specsNum}}{{spaceinfo.unitName}}
+										<text v-if="spaceinfo.isVip!=0"
+											style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
+									</view>
+								</view>
+								<view class="info-top" v-if="spaceinfo.bargainCanBuyQuantity>0">
+									<view class="topsecond" style="color: #000;">
+										{{spaceinfo.realBargainPrice}} 元 /{{spaceinfo.specsNum}}{{spaceinfo.unitName}}<text
+											v-if="spaceinfo.isVip!=0"
+											style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
+										<text style="margin-left: 10rpx;">特价数量({{spaceinfo.bargainCanBuyQuantity}})</text>
 									</view>
 								</view>
 								<view class="info-top">
-									<view class="topsecond">
-										规格:{{spaceinfo.specsName +' ('+ spaceinfo.specsNum+'/'+spaceinfo.unitName+")"}}
-									</view>
-									<view class="topsecond">
-										x{{spaceinfo.quantity}}
+									<view class="topsecond" style="color:#ff7b00;">
+										<text>¥{{ spaceinfo.specsRealMoney}}</text>
+										<text style="margin-left: 10rpx;"
+											v-if="spaceinfo.useCouponMoney">(优惠券{{spaceinfo.useCouponMoney}})</text>
 									</view>
 								</view>
-
 							</view>
+						</view>
+					</view>
+
+					<view class=""
+						style="font-size: 30rpx;font-weight:bold;color: #000;font-weight: 500;display: flex;justify-content: space-between;padding: 0 25rpx;">
+						<view class="">
+							{{spaceinfo.specsName}}
+						</view>
+						<view class="">
+							x{{spaceinfo.quantity}}
 						</view>
 					</view>
 					<view class="dottedline"></view>
@@ -510,7 +551,9 @@
 				specsIdList: [],
 				apFlag: false,
 				batchList: [],
-				uButtonCount: 0
+				uButtonCount: 0,
+				product: {},
+				semiproduct: {},
 			}
 		},
 		onLoad(op) {
@@ -575,9 +618,12 @@
 			uni.setNavigationBarTitle({
 				title
 			});
-			const topBuElement = document.querySelector('.top-bu');
-			const uButtons = topBuElement.querySelectorAll('uni-button');
-			this.uButtonCount = uButtons.length;
+			this.$nextTick(() => {
+
+				const topBuElement = document.querySelector('.top-bu');
+				const uButtons = topBuElement.querySelectorAll('uni-button');
+				this.uButtonCount = uButtons.length;
+			})
 			this.fncapShoppingChildOrderList()
 		},
 		filters: {
@@ -652,6 +698,7 @@
 				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
 					this.orderqueryB.specsMerchantId = item.specsMerchantId
 					this.orderqueryB.commodityId = item.commodityId
+					this.orderqueryB.specsId = ''
 					let apiquery = {
 						...this.query,
 						...this.orderqueryB
@@ -731,6 +778,11 @@
 				this.spaceinfo.quantity = item.quantity
 				this.spaceinfo.unitName = item.unitName
 				this.spaceinfo.bargainVipPrice = item.bargainVipPrice
+				this.spaceinfo.bargainCanBuyQuantity = item.bargainCanBuyQuantity 
+				this.spaceinfo.readyRealPrice = item.readyRealPrice 
+				this.spaceinfo.realBargainPrice = item.realBargainPrice 
+				this.spaceinfo.specsRealMoney = item.specsRealMoney 
+				this.spaceinfo.useCouponMoney = item.useCouponMoney 
 				let apiquery = {
 					...this.query,
 					...this.orderqueryB
@@ -1013,6 +1065,7 @@
 			},
 			cargoClick(item, apitype, flag = false) {
 				this.apFlag = flag
+				this.tidyshowB = true
 				this.apitype = apitype
 				if (!flag) {
 					this.itemQuery = item
@@ -1053,7 +1106,6 @@
 					this.specsIdList = specsIdList
 					console.log('specsIdList', specsIdList);
 				}
-				this.tidyshowB = true
 			},
 			cancelClick(item) {
 				console.log(item);

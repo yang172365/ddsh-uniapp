@@ -1,10 +1,19 @@
 <template>
 	<view class="">
-
+		<u-navbar leftText="返回" title="订单处理" :safeAreaInsetTop="true">
+			<view class="u-nav-slot" slot="left" @click="leftClick">
+				<u-icon name="arrow-left" size="22" color="#000"></u-icon>
+			</view>
+			<view class="u-nav-right" slot="right" @click="rightClick">
+				<image src="/static/images/scanImg.png" mode=""></image>
+			</view>
+		</u-navbar>
 		<view class="top-bu">
-			<u-button type="warning" text="订单信息查看(待处理)" style="width: 45%;margin-top: 30rpx;" @click="but(1)"></u-button>
+			<u-button type="warning" text="订单信息查看(待处理)" style="width: 45%;margin-top: 30rpx;"
+				@click="but(1)"></u-button>
 			<u-button type="warning" text="历史订单信息查看" style="width: 45%;margin-top: 30rpx;" @click="but(2)"></u-button>
-			<u-button type="warning" text="理货信息查看(待理货)" style="width: 45%;margin-top: 30rpx;" @click="but(3)"></u-button>
+			<u-button type="warning" text="理货信息查看(待理货)" style="width: 45%;margin-top: 30rpx;"
+				@click="but(3)"></u-button>
 			<u-button type="warning" text="历史理货信息查看" style="width: 45%;margin-top: 30rpx;" @click="but(4)"></u-button>
 			<u-button type="warning" text="待取货订单信息" style="width: 45%;margin-top: 30rpx;margin-left:14rpx"
 				@click="but(5)"></u-button>
@@ -20,19 +29,45 @@
 	export default {
 		data() {
 			return {
-				merchantId:''
+				merchantId: ''
 			}
 		},
 		onLoad(op) {
-			console.log('op',op);
-			this.merchantId=op.merchantId
+			console.log('op', op);
+			this.merchantId = op.merchantId
 		},
 		methods: {
 			but(num) {
 				this.$tab.navigateTo(
-					'/pages/orderProcessingA/index?type=' + num +'&merchantId='+this.merchantId
+					'/pages/orderProcessingA/index?type=' + num + '&merchantId=' + this.merchantId
 				);
-			}
+			},
+			leftClick() {
+				uni.navigateBack({
+					delta: 1
+				});
+			},
+			rightClick() {
+				let that = this
+				uni.scanCode({
+					onlyFromCamera: true, // 只允许从相机扫码
+					success: (res) => {
+						console.log("条码类型：", res.scanType);
+						console.log("条码内容：", res.result);
+						let resultmerchantLineId = JSON.parse(res.result).childOrderId
+						that.$tab.navigateTo(
+							'/pages/orderProcessingA/detail?childOrderId=' + resultmerchantLineId +
+							'&orderType=2'
+						);
+					},
+					fail: (err) => {
+						uni.showToast({
+							title: "取消扫码",
+							icon: "none",
+						});
+					},
+				});
+			},
 		}
 	}
 </script>
@@ -43,5 +78,21 @@
 		display: flex;
 		flex-flow: row wrap;
 		justify-content: space-between;
+	}
+
+	.u-nav-right {
+		image {
+			width: 50rpx;
+			height: 50rpx;
+		}
+	}
+
+	::v-deep .u-navbar--fixed {
+		position: relative;
+	}
+
+	::v-deep .u-navbar__content__title {
+		font-size: 16px;
+		font-weight: 700;
 	}
 </style>
