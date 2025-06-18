@@ -97,6 +97,22 @@
 								{{info.childOrderCode}}
 							</view>
 						</view>
+						<view class="info-t" style="color: #ff7b00">
+							<view class="">
+								优惠券总计
+							</view>
+							<view class="">
+								-{{info.orderMerchantCouponMoney}}(-{{info.orderCouponMerchantPayMoney}})
+							</view>
+						</view>
+						<view class="info-t" style="color: #ff7b00">
+							<view class="">
+								订单金额合计
+							</view>
+							<view class="">
+								{{info.merchantVipMoneyPictrue}}
+							</view>
+						</view>
 						<view class="info-t">
 							<view class="">
 								口袋号
@@ -179,25 +195,38 @@
 										<view class="linetop">
 											<view class="info-top" v-if="item.bargainCanBuyQuantity<item.quantity">
 												<view class="topsecond">
-													{{item.readyRealPrice}} 元 /{{item.specsNum}}{{item.unitName}}
-													<text v-if="item.isVip!=0"
-														style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
+													会员价: {{item.vipPrice}} 元 /{{item.specsNum}}{{item.unitName}}
+												
 												</view>
 											</view>
-											<view class="info-top" v-if="item.bargainCanBuyQuantity>0">
+											<view class="info-top">
 												<view class="topsecond" style="color: #000;">
-													{{item.realBargainPrice}} 元 /{{item.specsNum}}{{item.unitName}}<text
-														v-if="item.isVip!=0"
-														style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
-													<text
-														style="margin-left: 10rpx;">特价数量({{item.bargainCanBuyQuantity}})</text>
+													特价会员价: {{item.bargainVipPrice}} 元
+													/{{item.specsNum}}{{item.unitName}}
+
+												</view>
+											</view>
+											<view class="info-top">
+												<view class="topsecond">
+													<text>数量:</text>
+													<text style="margin-left: 10rpx;"
+														v-if="item.quantity">{{item.quantity}}</text>
+													<text style="margin-left: 15rpx;"
+														v-if="item.bargainCanBuyQuantity">特价数量:{{item.bargainCanBuyQuantity}}</text>
 												</view>
 											</view>
 											<view class="info-top">
 												<view class="topsecond" style="color:#ff7b00;">
-													<text>¥{{ item.specsRealMoney}}</text>
+													<text>优惠券优惠:</text>
 													<text style="margin-left: 10rpx;"
-														v-if="item.useCouponMoney">(优惠券{{item.useCouponMoney}})</text>
+														v-if="item.merchantCouponMoney">-{{item.merchantCouponMoney}}</text>
+													<text style="margin-left: 10rpx;"
+														v-if="item.couponMerchantPayMoney">(-{{item.couponMerchantPayMoney}})</text>
+												</view>
+											</view>
+											<view class="info-top">
+												<view class="topsecond" style="color:#ff7b00;">
+													<text>金额合计:{{ item.merchantGoodsVipMoney}}</text>
 												</view>
 											</view>
 											<view class="info-top" v-if="item.specsRemarkList.length"
@@ -214,9 +243,7 @@
 									<view class="">
 										{{item.specsName}}
 									</view>
-									<view class="">
-										x{{item.quantity}}
-									</view>
+
 								</view>
 								<view class="commodityboxA">
 									<view class="dottedline">
@@ -653,7 +680,7 @@
 		padding: 20rpx 30rpx;
 		box-sizing: border-box;
 		width: 80vw;
-		min-height: 400rpx;
+		min-height: 40rpx;
 		height: auto;
 
 		.bu-l {
@@ -667,6 +694,7 @@
 			height: 80rpx;
 			width: 150rpx;
 			line-height: 80rpx;
+			margin-top: 20rpx;
 		}
 	}
 

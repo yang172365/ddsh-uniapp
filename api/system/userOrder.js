@@ -337,6 +337,22 @@ export function printChildOrder(params) {
 		params
 	})
 }
+//   打印子订单 （带线路信息）
+export function printChildOrderLineInfo(params) {
+	return request({
+		url: '/bus/print/printChildOrderLineInfo',
+		method: 'get',
+		params
+	})
+}
+//   打印主订单
+export function printMainOrderNoChildOrder(params) {
+	return request({
+		url: '/bus/print/printMainOrderNoChildOrder',
+		method: 'get',
+		params
+	})
+}
 // 获取 子订单配送信息
 export function getMerchantLineDetail(params) {
 	return request({

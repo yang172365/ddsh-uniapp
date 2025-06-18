@@ -434,12 +434,44 @@ export default {
 				@confirm="handleConfirmProcessing" @cancel="handleConfrimProcessing"></u-picker>
 			<u-picker :show="showPickerText" :columns="columns" keyName="name" ref="uPicker"
 				@confirm="handleConfirmText" @change="handleChange" @cancel="handleConfrimText"></u-picker>
-			<view class="order">
+			<view class="grid-body">
+				<uni-grid :column="4" :showBorder="false">
+					<uni-grid-item >
+						<view class="grid-item-box" @click="handlePage(1)">
+							<!-- <uni-icons type="person-filled" size="30"></uni-icons> -->
+							<image src="/static/images/ddcl.png" mode=""></image>
+							<text class="text">订单处理</text>
+						</view>
+					</uni-grid-item>
+					<uni-grid-item >
+						<view class="grid-item-box" @click="handlePage(2)">
+							<!-- <uni-icons type="staff-filled" size="30"></uni-icons> -->
+							<image src="/static/images/ddgl.png" mode=""></image>
+							<text class="text">订单管理</text>
+						</view>
+					</uni-grid-item>
+					<uni-grid-item >
+						<view class="grid-item-box" @click="handlePage(3)">
+							<!-- <uni-icons type="color" size="30"></uni-icons> -->
+							<image src="/static/images/ddps.png" mode=""></image>
+							<text class="text">订单配送</text>
+						</view>
+					</uni-grid-item>
+					<uni-grid-item>
+						<view class="grid-item-box"  @click="handlePage(4)">
+							<!-- <uni-icons type="settings-filled" size="30"></uni-icons> -->
+							<image src="/static/images/khfw.png" mode=""></image>
+							<text class="text">客户服务</text>
+						</view>
+					</uni-grid-item>
+				</uni-grid>
+			</view>
+		<!-- 	<view class="order">
 				<view class="item" v-for="item in dataList" :key="item.id" @click="handlePage(item)">
 					<image :src="item.image" class="cu-avatar xl" mode="widthFix" />
 					<text>{{ item.text }}</text>
 				</view>
-			</view>
+			</view> -->
 		</view>
 	</view>
 </template>
@@ -597,16 +629,17 @@ export default {
 		},
 		methods: {
 			handlePage(val) {
-				this.valId = val.id
+				console.log('val',val);
+				this.valId = val
 				if (this.valId == 1) {
 					this.$tab.navigateTo(
 						'/pages/orderProcessingA/choose'
 					);
-				}else if (this.valId == 3) {
+				} else if (this.valId == 3) {
 					this.$tab.navigateTo(
 						'/pages/delivery/choose'
 					);
-				}else if (this.valId == 2) {
+				} else if (this.valId == 2) {
 					this.$tab.navigateTo(
 						'/pages/transfer/choose'
 					);
@@ -655,15 +688,22 @@ export default {
 					this.$tab.navigateTo(
 						'/pages/orderProcessingA/choose?merchantId=' + val.value[0].merchantId
 					);
-				}else if (this.valId == 3) {
+				} else if (this.valId == 3) {
 					this.$tab.navigateTo(
 						'/pages/delivery/choose?merchantId=' + val.value[0].merchantId
 					);
-				}else if (this.valId == 2) {
+				} else if (this.valId == 2) {
 					this.$tab.navigateTo(
 						'/pages/transfer/choose?merchantId=' + val.value[0].merchantId
 					);
 				}
+			},
+			changeGrid(e){
+				console.log('eeee',e);
+				let {
+					index
+				} = e.detail
+				console.log(index);
 			},
 			handleConfirmText(val) {
 				console.log(val, "te", this.columnsText);
@@ -698,6 +738,25 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+	.grid-item-box {
+		flex: 1;
+		/* #ifndef APP-NVUE */
+		display: flex;
+		/* #endif */
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 15px 0;
+		image{
+			width: 80rpx;
+			height: 80rpx;
+		}
+		.text {
+			text-align: center;
+			font-size: 26rpx;
+			margin-top: 10rpx;
+		}
+	}
 	.index {
 		.index-content {
 			width: 100%;

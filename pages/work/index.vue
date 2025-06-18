@@ -1,7 +1,7 @@
 <template>
 	<view class="work-container">
 		<!-- 轮播图 -->
-		<uni-swiper-dot class="uni-swiper-dot-box" :info="data" :current="current" field="content">
+<!-- 		<uni-swiper-dot class="uni-swiper-dot-box" :info="data" :current="current" field="content">
 			<swiper class="swiper-box" :current="swiperDotIndex" @change="changeSwiper">
 				<swiper-item v-for="(item, index) in data" :key="index">
 					<view class="swiper-item" @click="clickBannerItem(item)">
@@ -9,7 +9,7 @@
 					</view>
 				</swiper-item>
 			</swiper>
-		</uni-swiper-dot>
+		</uni-swiper-dot> -->
 
 		<!-- 宫格组件 -->
 		<uni-section title="系统管理" type="line"></uni-section>

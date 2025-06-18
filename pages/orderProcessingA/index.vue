@@ -11,8 +11,9 @@
 			<u-button type="primary" :text="calendarTitle" style="min-width: 30%;width: auto;margin-top: 30rpx;"
 				@click="fulterClick(4)" v-if="type<=5" color='#ff7f00'></u-button>
 		</view>
-		<view class="listscroll"
-			:style="{ height: uButtonCount >3 ?batchList.length ? 'calc(100vh - 400rpx)' : 'calc(100vh - 350rpx)':batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }">
+		<scroll-view class="listscroll"
+			:style="{ height: uButtonCount >3 ?batchList.length ? 'calc(100vh - 400rpx)' : 'calc(100vh - 350rpx)':batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
+			scroll-y="true" :show-scrollbar="false" scroll-with-animation @scrolltolower="scrolltolower">
 			<view style="padding: 20rpx 40rpx;">
 				<view class="allbox" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 					<view class="list-item" @click="arrClick(index,item)">
@@ -27,153 +28,168 @@
 						v-if="item.arrFlag && (type==6 || type==3 || type==4) " :key="indexa">
 						<view class="list-itema" @click="arrClickA(index,indexa,itema)">
 							<view class="" v-if="itema.commodityType==1">
-								商品名称:{{itema.commodityName}}
+								{{itema.commodityName}}
 							</view>
-							<view class="" v-else>
-								<view class="">
+							<view class="" v-else style="display: flex;justify-content:space-between;width: 90%;">
+								<view class="" style="display: flex;align-items: baseline;">
+									<h3 style="margin-left: 30rpx;margin:20rpx 0;">{{itema.foodName}}
+									</h3>
+									<text style="font-size: 22rpx;color: #f9f9f9;margin-left: 10rpx;">菜品</text>
+								</view>
+								<view class="" style="display: flex;align-items: baseline;">
+									<h3 style="margin-left: 30rpx;margin:20rpx 0;">{{itema.commodityName}}
+									</h3>
+									<text style="font-size: 22rpx;color: #f9f9f9;margin-left: 10rpx;">半成品</text>
+								</view>
+								<!-- 	<view class="">
 									菜品名称:{{itema.foodName}}
 								</view>
 								<view class="" style="margin-top: 15rpx;">
 									半成品名称:{{itema.commodityName}}
-								</view>
+								</view> -->
 							</view>
 							<view>
 								<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
 							</view>
 						</view>
-						<view class="listB" v-for="(itemb,indexb) in itema.detailList" v-if="itema.arrFlag"
-							:key="indexb" @click.stop="listbClick(itemb)" style="padding: 10rpx 20rpx;">
-							<view class="commoditybox">
-								<view class="">
-									<u-checkbox-group v-model="itemb.checkboxValue" placement="column"
-										@change="checkboxChange">
-										<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
-										</u-checkbox>
-									</u-checkbox-group>
-								</view>
-								<view class="itemb-img">
-									<image :src="itemb.listImg[0]" mode=""></image>
-								</view>
-								<view class="itemb-info">
-									<view class="linetop">
-										<view class="info-top">
-											<view class="topfirst">
-												{{itemb.commodityName}}
-											</view>
+						<view style="background-color: #ccc;">
+							<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
+								@scrolltolower="scrolltolowerRightA(index,indexa)">
+								<view class="listB" v-for="(itemb,indexb) in itema.detailList" v-if="itema.arrFlag"
+									:key="indexb" @click.stop="listbClick(itemb)" style="padding: 10rpx 20rpx;">
+									<view class="commoditybox">
+										<view class="">
+											<u-checkbox-group v-model="itemb.checkboxValue" placement="column"
+												@change="checkboxChange">
+												<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
+												</u-checkbox>
+											</u-checkbox-group>
 										</view>
-										<view class="info-top" v-if="itemb.bargainCanBuyQuantity<itemb.quantity">
-											<view class="topsecond">
-												{{itemb.readyRealPrice}} 元 /{{itemb.specsNum}}{{itemb.unitName}}
-												<text v-if="itemb.isVip!=0"
-													style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
-											</view>
+										<view class="itemb-img">
+											<image :src="itemb.listImg[0]" mode=""></image>
 										</view>
-										<view class="info-top" v-if="item.bargainCanBuyQuantity>0">
-											<view class="topsecond" style="color: #000;">
-												{{itemb.realBargainPrice}} 元 /{{itemb.specsNum}}{{itemb.unitName}}<text
-													v-if="itemb.isVip!=0"
-													style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
-												<text
-													style="margin-left: 10rpx;">特价数量({{itemb.bargainCanBuyQuantity}})</text>
-											</view>
-										</view>
-										<view class="info-top">
-											<view class="topsecond" style="color:#ff7b00;">
-												<text>¥{{ itemb.specsRealMoney}}</text>
-												<text style="margin-left: 10rpx;"
-													v-if="itemb.useCouponMoney">(优惠券{{itemb.useCouponMoney}})</text>
-											</view>
-										</view>
-										<view class="info-top" v-if="itemb.specsRemarkList.length"
-											v-for="(remk,index) in itemb.specsRemarkList">
-											<view class="topsecond">
-												备注{{itemb.specsRemarkList.length>1?index+1:''}}:{{remk}}
+										<view class="itemb-info">
+											<view class="linetop">
+												<view class="info-top">
+													<view class="topsecond">
+														会员价: {{itemb.vipPrice}} 元 /{{itemb.specsNum}}{{itemb.unitName}}
+													</view>
+												</view>
+												<view class="info-top">
+													<view class="topsecond" style="color: #000;">
+														特价会员价: {{itemb.bargainVipPrice}} 元
+														/{{itemb.specsNum}}{{itemb.unitName}}
+													</view>
+												</view>
 											</view>
 										</view>
 									</view>
-								</view>
-							</view>
-							<view class=""
-								style="margin-left: 80rpx;font-size: 30rpx;font-weight:bold;color: #000;font-weight: 500;display: flex;justify-content: space-between;">
-								<view class="">
-									{{itemb.specsName}}
-								</view>
-								<view class="">
-									x{{itemb.quantity}}
-								</view>
-							</view>
-							<view class="commodityboxA">
-								<view class="dottedline">
-								</view>
-								<view class="infoboxa">
-									<view class="info-t">
+									<view class=""
+										style="margin-left: 80rpx;font-size: 30rpx;font-weight:bold;color: #000;font-weight: 500;display: flex;justify-content: space-between;">
 										<view class="">
-											订单编号
-										</view>
-										<view class="">
-											{{itemb.childOrderCode}}
+											{{itemb.specsName}}
 										</view>
 									</view>
-									<view class="info-t">
-										<view class="">
-											口袋号
+									<view class="commodityboxA">
+										<view class="dottedline">
 										</view>
-										<view class="">
-											{{itemb.childPocketNumber}}
+										<view class="infoboxa">
+											<view class="info-t">
+												<view class="">
+													订单编号
+												</view>
+												<view class="">
+													{{itemb.childOrderCode}}
+												</view>
+											</view>
+											<view class="info-t">
+												<view class="">
+													口袋号
+												</view>
+												<view class="">
+													{{itemb.childPocketNumber}}
+												</view>
+											</view>
+											<view class="info-t">
+												<view class="">
+													数量
+												</view>
+												<view class="">
+													{{itemb.quantity}}
+												</view>
+											</view>
+											<view class="info-t" v-if="itemb.bargainCanBuyQuantity">
+												<view class="">
+													特价数量
+												</view>
+												<view class="">
+													{{itemb.bargainCanBuyQuantity}}
+												</view>
+											</view>
+											<view class="info-top" v-if="itemb.specsRemarkList.length"
+												v-for="(remk,index) in itemb.specsRemarkList">
+												<view class="topsecond">
+													备注{{itemb.specsRemarkList.length>1?index+1:''}}:{{remk}}
+												</view>
+											</view>
+											<view class="info-t">
+												<view class="">
+													理货时间
+												</view>
+												<view class="">
+													{{itemb.computeTime}}
+												</view>
+											</view>
+											<view class="info-t" v-if="itemb.tidyUpStatus==2">
+												<view class="">
+													实际理货时间
+												</view>
+												<view class="">
+													{{itemb.realComputeTime}}
+												</view>
+											</view>
+											<view class="info-t" v-if="itemb.tidyUpStatus==2">
+												<view class="">
+													实际理货人
+												</view>
+												<view class="">
+													{{itemb.realComputeOpt}}
+												</view>
+											</view>
+											<view class="info-t" v-if="itemb.cancelOrderTime">
+												<view class="">
+													作废人
+												</view>
+												<view class="">
+													{{itemb.cancelByName}}
+												</view>
+											</view>
+											<view class="info-t" v-if="itemb.cancelOrderTime">
+												<view class="">
+													作废时间
+												</view>
+												<view class="">
+													{{itemb.cancelOrderTime}}
+												</view>
+											</view>
+										</view>
+										<view class="bu-list">
+											<view class="bu-l" @click.stop="cargoClick(itemb,1)"
+												v-if="itemb.tidyUpStatus==1 && !itemb.cancelOrderTime">
+												理 货
+											</view>
+											<view class="bu-l"
+												@click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)">
+												{{itemb.cancelOrderTime?'已作废': '作 废'}}
+											</view>
 										</view>
 									</view>
-									<view class="info-t">
-										<view class="">
-											理货时间
-										</view>
-										<view class="">
-											{{itemb.computeTime}}
-										</view>
-									</view>
-									<view class="info-t" v-if="itemb.tidyUpStatus==2">
-										<view class="">
-											实际理货时间
-										</view>
-										<view class="">
-											{{itemb.realComputeTime}}
-										</view>
-									</view>
-									<view class="info-t" v-if="itemb.tidyUpStatus==2">
-										<view class="">
-											实际理货人
-										</view>
-										<view class="">
-											{{itemb.realComputeOpt}}
-										</view>
-									</view>
-									<view class="info-t" v-if="itemb.cancelOrderTime">
-										<view class="">
-											作废人
-										</view>
-										<view class="">
-											{{itemb.cancelByName}}
-										</view>
-									</view>
-									<view class="info-t" v-if="itemb.cancelOrderTime">
-										<view class="">
-											作废时间
-										</view>
-										<view class="">
-											{{itemb.cancelOrderTime}}
-										</view>
-									</view>
-								</view>
-								<view class="bu-list">
-									<view class="bu-l" @click.stop="cargoClick(itemb,1)"
-										v-if="itemb.tidyUpStatus==1 && !itemb.cancelOrderTime">
-										理 货
-									</view>
-									<view class="bu-l" @click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)">
-										{{itemb.cancelOrderTime?'已作废': '作 废'}}
-									</view>
-								</view>
-							</view>
 
+								</view>
+								<view class="moret" v-if="itema.mFlag" style="color: #f9f9f9;">
+									暂无更多
+								</view>
+							</scroll-view>
 						</view>
 					</view>
 					<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
@@ -233,8 +249,11 @@
 						</view>
 					</scroll-view>
 				</view>
+				<view class="moret" v-if="mFlag">
+					暂无更多
+				</view>
 			</view>
-		</view>
+		</scroll-view>
 		<view class="listButton" v-if="batchList.length">
 			<view class="bu-l" @click="cargoClick(null,3,true)">
 				批量发货
@@ -261,39 +280,24 @@
 										{{spaceinfo.commodityName}}
 									</view>
 								</view>
-								<view class="info-top" v-if="spaceinfo.bargainCanBuyQuantity<spaceinfo.quantity">
+								<view class="info-top">
 									<view class="topsecond">
-										{{spaceinfo.readyRealPrice}} 元 /{{spaceinfo.specsNum}}{{spaceinfo.unitName}}
-										<text v-if="spaceinfo.isVip!=0"
-											style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
-									</view>
-								</view>
-								<view class="info-top" v-if="spaceinfo.bargainCanBuyQuantity>0">
-									<view class="topsecond" style="color: #000;">
-										{{spaceinfo.realBargainPrice}} 元 /{{spaceinfo.specsNum}}{{spaceinfo.unitName}}<text
-											v-if="spaceinfo.isVip!=0"
-											style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
-										<text style="margin-left: 10rpx;">特价数量({{spaceinfo.bargainCanBuyQuantity}})</text>
+										会员价: {{spaceinfo.vipPrice}} 元 /{{spaceinfo.specsNum}}{{spaceinfo.unitName}}
 									</view>
 								</view>
 								<view class="info-top">
-									<view class="topsecond" style="color:#ff7b00;">
-										<text>¥{{ spaceinfo.specsRealMoney}}</text>
-										<text style="margin-left: 10rpx;"
-											v-if="spaceinfo.useCouponMoney">(优惠券{{spaceinfo.useCouponMoney}})</text>
+									<view class="topsecond" style="color: #000;">
+										特价会员价: {{spaceinfo.bargainVipPrice}} 元
+										/{{spaceinfo.specsNum}}{{spaceinfo.unitName}}
 									</view>
 								</view>
 							</view>
 						</view>
 					</view>
-
 					<view class=""
-						style="font-size: 30rpx;font-weight:bold;color: #000;font-weight: 500;display: flex;justify-content: space-between;padding: 0 25rpx;">
+						style="font-size: 30rpx;font-weight:bold;color: #000;font-weight: 500;display: flex;justify-content: space-between;align-items: center;;padding: 0 25rpx;">
 						<view class="">
 							{{spaceinfo.specsName}}
-						</view>
-						<view class="">
-							x{{spaceinfo.quantity}}
 						</view>
 					</view>
 					<view class="dottedline"></view>
@@ -313,6 +317,22 @@
 								</view>
 								<view class="">
 									{{item.childPocketNumber}}
+								</view>
+							</view>
+							<view class="info-t">
+								<view class="">
+									数量
+								</view>
+								<view class="">
+									{{item.quantity}}
+								</view>
+							</view>
+							<view class="info-t" v-if="item.bargainCanBuyQuantity">
+								<view class="">
+									特价数量
+								</view>
+								<view class="">
+									{{item.bargainCanBuyQuantity}}
 								</view>
 							</view>
 							<view class="info-t">
@@ -524,7 +544,7 @@
 				},
 				orderqueryB: {
 					pageNum: 1,
-					pageSize: 10,
+					pageSize: 2,
 					orderType: '',
 					specsMerchantId: '',
 					commodityId: ''
@@ -554,6 +574,8 @@
 				uButtonCount: 0,
 				product: {},
 				semiproduct: {},
+				allTotal: 0,
+				mFlag: false
 			}
 		},
 		onLoad(op) {
@@ -619,7 +641,6 @@
 				title
 			});
 			this.$nextTick(() => {
-
 				const topBuElement = document.querySelector('.top-bu');
 				const uButtons = topBuElement.querySelectorAll('uni-button');
 				this.uButtonCount = uButtons.length;
@@ -667,6 +688,7 @@
 				apShoppingChildOrderList(apiquery).then(res => {
 					if (res.code == 200) {
 						this.list = res.rows
+						this.allTotal = res.total
 					}
 				})
 			},
@@ -687,7 +709,6 @@
 						if (res.code == 200) {
 							this.$set(this.list[index], 'goodsList', res.rows)
 							this.$set(this.list[index], 'allTotal', res.total)
-
 						}
 					})
 				}
@@ -715,7 +736,7 @@
 								})
 							}
 							this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
-
+							this.$set(this.list[index]['goodsList'][indexA], 'allTotal', res.total)
 						}
 					})
 				}
@@ -778,11 +799,12 @@
 				this.spaceinfo.quantity = item.quantity
 				this.spaceinfo.unitName = item.unitName
 				this.spaceinfo.bargainVipPrice = item.bargainVipPrice
-				this.spaceinfo.bargainCanBuyQuantity = item.bargainCanBuyQuantity 
-				this.spaceinfo.readyRealPrice = item.readyRealPrice 
-				this.spaceinfo.realBargainPrice = item.realBargainPrice 
-				this.spaceinfo.specsRealMoney = item.specsRealMoney 
-				this.spaceinfo.useCouponMoney = item.useCouponMoney 
+				this.spaceinfo.bargainCanBuyQuantity = item.bargainCanBuyQuantity
+				this.spaceinfo.readyRealPrice = item.readyRealPrice
+				this.spaceinfo.realBargainPrice = item.realBargainPrice
+				this.spaceinfo.specsRealMoney = item.specsRealMoney
+				this.spaceinfo.useCouponMoney = item.useCouponMoney
+				this.spaceinfo.vipPrice = item.vipPrice
 				let apiquery = {
 					...this.query,
 					...this.orderqueryB
@@ -1175,6 +1197,9 @@
 				}
 				this.qnum = ''
 				this.tidyshowA = false
+				this.list = []
+				this.allTotal = 0
+				this.mFlag = true
 				this.fncapShoppingChildOrderList()
 			},
 			calendarconfirm(e) {
@@ -1186,6 +1211,22 @@
 			},
 			calendarclose() {
 				this.calendarshow = false
+			},
+			scrolltolower() {
+				if (this.list.length < this.allTotal) {
+					this.orderquery.pageNum++
+					let apiquery = {
+						...this.query,
+						...this.orderquery
+					};
+					apShoppingChildOrderList(apiquery).then(res => {
+						if (res.code == 200) {
+							this.list = this.list.concat(res.rows)
+						}
+					})
+				} else {
+					this.mFlag = true
+				}
 			},
 			scrolltolowerRight(index) {
 				if (this.list[index].goodsList.length < this.list[index].allTotal) {
@@ -1202,6 +1243,37 @@
 					})
 				} else {
 					this.$set(this.list[index], 'mFlag', true)
+				}
+			},
+			scrolltolowerRightA(index, indexA) {
+				if (this.list[index]['goodsList'][indexA].detailList.length < this.list[index]['goodsList'][indexA]
+					.allTotal) {
+					this.orderqueryB.pageNum++
+					let apiquery = {
+						...this.query,
+						...this.orderqueryB
+					};
+					commodityList(apiquery).then(res => {
+						if (res.code == 200) {
+							console.log('index', index);
+							console.log('indexA', indexA);
+							console.log(this.list[index]['goodsList'][indexA]);
+							if (res.rows?.length) {
+								res.rows.forEach(item => {
+									if (item.commodityComboImg) {
+										item.listImg = JSON.parse(item.commodityComboImg).map(itema => {
+											return config.baseUrl + itema
+										})
+									}
+								})
+							}
+							this.$set(this.list[index]['goodsList'][indexA], 'detailList', this.list[index][
+								'goodsList'
+							][indexA].detailList.concat(res.rows));
+						}
+					})
+				} else {
+					this.$set(this.list[index]['goodsList'][indexA], 'mFlag', true)
 				}
 			},
 			printClick(item) {
@@ -1380,6 +1452,10 @@
 		}
 
 
+	}
+
+	.listB:nth-child(1) {
+		margin-top: 0;
 	}
 
 	.moret {

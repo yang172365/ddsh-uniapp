@@ -3,9 +3,12 @@
 		<u-navbar leftText="返回" title="订单配送" :safeAreaInsetTop="true">
 			<view class="u-nav-slot" slot="left" @click="leftClick">
 				<u-icon name="arrow-left" size="22" color="#000"></u-icon>
+				<image src="/static/images/scanImg.png" mode="" @click.stop="rightClick(1)"></image>
+				<text @click.stop="rightClick(1)">取货</text>
 			</view>
-			<view class="u-nav-right" slot="right" @click="rightClick">
+			<view class="u-nav-right" slot="right" @click="rightClick(2)">
 				<image src="/static/images/scanImg.png" mode=""></image>
+				到货
 			</view>
 		</u-navbar>
 		<view class="top-bu">
@@ -48,8 +51,9 @@
 					this.longitude
 				);
 			},
-			rightClick(){
+			rightClick(stype) {
 				let that = this
+				console.log('stype', stype);
 				uni.scanCode({
 					onlyFromCamera: true, // 只允许从相机扫码
 					success: (res) => {
@@ -59,8 +63,9 @@
 						that.$tab.navigateTo(
 							'/pages/delivery/index?type=' + 100 + '&latitude=' +
 							that.latitude + '&longitude=' +
-							that.longitude+ '&childOrderId=' +
-							resultmerchantLineId
+							that.longitude + '&childOrderId=' +
+							resultmerchantLineId + '&stype=' +
+							stype
 						);
 					},
 					fail: (err) => {
@@ -187,17 +192,34 @@
 		flex-flow: row wrap;
 		justify-content: space-between;
 	}
+
+	.u-nav-slot {
+		display: flex;
+		align-items: center;
+
+		image {
+			margin-left: 20rpx;
+			width: 50rpx;
+			height: 50rpx;
+			margin-right: 20rpx;
+		}
+	}
+
 	.u-nav-right {
+		display: flex;
+		align-items: center;
+
 		image {
 			width: 50rpx;
 			height: 50rpx;
+			margin-right: 20rpx;
 		}
 	}
-	
+
 	::v-deep .u-navbar--fixed {
 		position: relative;
 	}
-	
+
 	::v-deep .u-navbar__content__title {
 		font-size: 16px;
 		font-weight: 700;
