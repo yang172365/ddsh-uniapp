@@ -97,7 +97,7 @@
 								{{info.childOrderCode}}
 							</view>
 						</view>
-						<view class="info-t" style="color: #ff7b00">
+						<view class="info-t" style="color: #ff7b00" v-if="info.orderMerchantCouponMoney!=0 || info.orderCouponMerchantPayMoney!=0"> 
 							<view class="">
 								优惠券总计
 							</view>
@@ -143,7 +143,7 @@
 						<view class="contact" @click="tidyshowC=true">
 							查看配送信息
 						</view>
-						<view class="bu-l" @click.stop="cargoClick(info,3)">
+						<view class="bu-l" @click.stop="cargoClick(info,3)" v-if="orderType!=7">
 							发 货
 						</view>
 					</view>
@@ -184,7 +184,7 @@
 									<view class="">
 										<u-checkbox-group v-model="item.checkboxValue" placement="column"
 											@change="checkboxChange">
-											<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
+											<u-checkbox activeColor="#e52309" :disabled="orderType==7" :customStyle="{marginBottom: '8px'}">
 											</u-checkbox>
 										</u-checkbox-group>
 									</view>
@@ -196,14 +196,12 @@
 											<view class="info-top" v-if="item.bargainCanBuyQuantity<item.quantity">
 												<view class="topsecond">
 													会员价: {{item.vipPrice}} 元 /{{item.specsNum}}{{item.unitName}}
-												
 												</view>
 											</view>
 											<view class="info-top">
 												<view class="topsecond" style="color: #000;">
 													特价会员价: {{item.bargainVipPrice}} 元
 													/{{item.specsNum}}{{item.unitName}}
-
 												</view>
 											</view>
 											<view class="info-top">
@@ -243,7 +241,6 @@
 									<view class="">
 										{{item.specsName}}
 									</view>
-
 								</view>
 								<view class="commodityboxA">
 									<view class="dottedline">
@@ -306,7 +303,7 @@
 											</view>
 										</view>
 									</view>
-									<view class="bu-list">
+									<view class="bu-list" v-if="orderType!=7">
 										<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime"
 											@click.stop="cargoClick(item,1)">
 											理 货
@@ -348,7 +345,7 @@
 				<view v-for="(item,index) in resMsg" :key="index">
 					{{item}}
 				</view>
-				<view class="bu-l" @click="printClick">
+				<view class="bu-l" @click="printClick(info)">
 					打 印
 				</view>
 			</view>
@@ -362,7 +359,8 @@
 		compute,
 		delivery,
 		cance,
-		getMerchantLineDetail
+		getMerchantLineDetail,
+		printChildOrderLineInfo
 	} from "@/api/system/userOrder"
 	import config from '@/config'
 	export default {
@@ -417,6 +415,7 @@
 		},
 		onLoad(op) {
 			this.op = op
+			console.log('op',op);
 			this.fncapShoppingorderDetail(op)
 			this.fncgetMerchantLineDetail(op)
 			this.orderType = op.orderType
@@ -527,6 +526,7 @@
 					})
 					queryList = this.specsIdList
 				}
+				console.log('queryList',queryList);
 				let api = this.apitype == 1 ? compute : this.apitype == 2 ? cance : delivery
 				api(queryList).then(res => {
 					if (res.code == 200) {
@@ -584,6 +584,19 @@
 					}
 				});
 			},
+			printClick(){
+				printChildOrderLineInfo({
+					childOrderId: this.op.childOrderId
+				}).then(res => {
+					if (res.code == 200) {
+						uni.showToast({
+							title: '打印成功',
+							icon: "none"
+						})
+						this.tidyshowC=false
+					}
+				})
+			}
 		}
 	}
 </script>

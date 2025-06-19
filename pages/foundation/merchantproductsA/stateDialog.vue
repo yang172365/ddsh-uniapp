@@ -7,17 +7,17 @@
 					<u-switch v-model="queryupdate.isInStorage" asyncChange activeColor="#e52309" size="22"
 						@change="InStorageChange"></u-switch>
 				</view>
-				<view class="inp" v-if="newflag?queryupdate.inStorage==1 :true">
+				<view class="inp" v-if="newflag?queryupdate.inStorage==1 :true" v-hasPermi="['bus:commodityMerchantSpecs:updateShelves']">
 					是否上架:
 					<u-switch v-model="queryupdate.isShelves" asyncChange activeColor="#e52309" size="22"
 						@change="isShelvesChange"></u-switch>
 				</view>
-				<view class="inp" v-if="queryupdate.shelves==1">
+				<view class="inp" v-if="queryupdate.shelves==1" v-hasPermi="['bus:commodityMerchantSpecs:updateCirculation']">
 					是否流转:
 					<u-switch v-model="queryupdate.isCirculation" asyncChange activeColor="#e52309" size="22"
 						@change="isCirculationChange"></u-switch>
 				</view>
-				<view class="inp" v-if="queryupdate.circulation==2">
+				<view class="inp" v-if="queryupdate.circulation==2" v-hasPermi="['bus:commodityMerchantSpecs:updateSaleElsewhere']"> 
 					是否外售:
 					<u-switch v-model="queryupdate.isSaleElsewhere" asyncChange activeColor="#e52309" size="22"
 						@change="isSaleElsewhereChange"></u-switch>

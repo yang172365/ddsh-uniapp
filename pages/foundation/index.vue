@@ -4,6 +4,9 @@
 			<image :src="item.image" class="cu-avatar xl" mode="widthFix" />
 			<text>{{ item.text }}</text>
 		</view>
+<!-- 		<view class="" v-hasPermi="['bus:foodSite:shelves1']">
+			1234
+		</view> -->
 	</view>
 </template>
 

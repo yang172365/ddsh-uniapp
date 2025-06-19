@@ -13,6 +13,7 @@ import store from '@/store'
 export default {
   inserted(el, binding, vnode) {
     const { value } = binding
+	console.log('value',value);
     const all_permission = "*:*:*";
     const permissions = store.getters && store.getters.permissions
 
@@ -22,7 +23,6 @@ export default {
       const hasPermissions = permissions.some(permission => {
         return all_permission === permission || permissionFlag.includes(permission)
       })
-
       if (!hasPermissions) {
         el.parentNode && el.parentNode.removeChild(el)
       }

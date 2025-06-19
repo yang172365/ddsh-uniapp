@@ -61,7 +61,8 @@
 										<view class="">
 											<u-checkbox-group v-model="itemb.checkboxValue" placement="column"
 												@change="checkboxChange">
-												<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
+												<u-checkbox activeColor="#e52309" :disabled="type==4"
+													:customStyle="{marginBottom: '8px'}">
 												</u-checkbox>
 											</u-checkbox-group>
 										</view>
@@ -226,7 +227,8 @@
 									<view class="">
 										<u-checkbox-group v-model="itema.checkboxValue" placement="column"
 											@change="checkboxChange">
-											<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
+											<u-checkbox activeColor="#e52309" :disabled="type==2"
+												:customStyle="{marginBottom: '8px'}">
 											</u-checkbox>
 										</u-checkbox-group>
 									</view>
@@ -707,6 +709,18 @@
 					};
 					api(apiquery).then(res => {
 						if (res.code == 200) {
+							if (this.type == 7 || this.type == 5 || this.type == 1 || this.type == 2) {
+								if (res.rows?.length && this.batchList?.length) {
+									console.log('this.batchList',this.batchList);
+									this.batchList.forEach(itemB => {
+										res.rows.forEach(item => {
+											if (itemB.childOrderId === item.childOrderId) {
+												item.checkboxValue = ['']
+											}
+										})
+									});
+								}
+							}
 							this.$set(this.list[index], 'goodsList', res.rows)
 							this.$set(this.list[index], 'allTotal', res.total)
 						}
@@ -734,6 +748,16 @@
 										})
 									}
 								})
+							}
+							if (res.rows?.length && this.batchList?.length) {
+								console.log('this.batchList',this.batchList);
+								this.batchList.forEach(itemB => {
+									res.rows.forEach(item => {
+										if (itemB.childOrderGoodsId === item.childOrderGoodsId) {
+											item.checkboxValue = ['']
+										}
+									})
+								});
 							}
 							this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
 							this.$set(this.list[index]['goodsList'][indexA], 'allTotal', res.total)

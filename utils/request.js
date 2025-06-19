@@ -43,17 +43,20 @@ const request = config => {
 				console.log('response', response);
 				// console.log(response, 'request-success', baseUrl + config.url)
 				let [error, res] = response
+				const code = res.data.code || 200
+				const msg = errorCode[code] || res.data.msg || errorCode['default']
 				// console.log(error, 'ss', res, Boolean(error), Boolean(res && (res.statusCode === 500 || res.data.code === 500)))
 				if (error) {
+					toast(msg)
 					reject('后端接口连接异常')
 					return
 				}
 				if (res && (res.statusCode === 500 || res.data.code === 500)) {
+					toast(msg)
 					reject(res.data.msg || '后端接口连接异常')
 					return
 				}
-				const code = res.data.code || 200
-				const msg = errorCode[code] || res.data.msg || errorCode['default']
+		
 
 				if (code === 401) {
 					showConfirm('登录状态已过期，您可以继续留在该页面，或者重新登录?').then(res => {

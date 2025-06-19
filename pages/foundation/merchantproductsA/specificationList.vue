@@ -6,7 +6,7 @@
 		<view class="pagebox">
 			<view class="linbox">
 				<h3>基础规格</h3>
-				<view class="bu-l" @click="add(1)" v-if="!baseSpecs.length">
+				<view class="bu-l" @click="add(1)" v-if="!baseSpecs.length" v-hasPermi="['bus:commodityMerchantSpecs:addSpecsOne']">
 					新增规格
 				</view>
 			</view>
@@ -64,32 +64,32 @@
 					</view>
 				</view>
 				<view class="bottbu">
-					<view class="bu-l" @click="editFoundation(item)">
+					<view class="bu-l" @click="editFoundation(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateBaseSpecs']"> 
 						基础信息
 					</view>
-					<view class="bu-l" @click="editServe(item)">
+					<view class="bu-l" @click="editServe(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateSpecsInfo']">
 						规格信息
 					</view>
-					<view class="bu-l" v-if="item.shareStock != 1" @click="editIdea(item)">
+					<view class="bu-l" v-if="item.shareStock != 1" @click="editIdea(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateSpecsSaleType']">
 						销售方式
 					</view>
-					<view class="bu-l" v-if="item.shareStock != 1" @click="setUpStock(item)">
+					<view class="bu-l" v-if="item.shareStock != 1" @click="setUpStock(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateStock']">
 						设置库存
 					</view>
-					<view class="bu-l" @click="setUpBargain(item)">
+					<view class="bu-l" @click="setUpBargain(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateSpecialPrice']">
 						设置特价
 					</view>
-					<view class="bu-l" v-if="item.bargain != 0" @click="changeBargain(item)">
+					<view class="bu-l" v-if="item.bargain != 0" @click="changeBargain(item)" v-hasPermi="['bus:commodityMerchantSpecs:closeSpecialPrice']">
 						关闭特价
 					</view>
-					<view class="bu-l" @click="deleteSpecs(item)">
+					<view class="bu-l" @click="deleteSpecs(item)"  v-hasPermi="['bus:commodityMerchantSpecs:removeSpecsOne']">
 						删 除
 					</view>
 				</view>
 			</view>
 			<view class="linbox">
 				<h3>销售规格</h3>
-				<view class="bu-l" @click="add(2)">
+				<view class="bu-l" @click="add(2)" v-hasPermi="['bus:commodityMerchantSpecs:addSpecsOne']">
 					新增规格
 				</view>
 			</view>
@@ -160,25 +160,25 @@
 					</view>
 				</view>
 				<view class="bottbu">
-					<view class="bu-l" @click="editFoundation(item)">
+					<view class="bu-l" @click="editFoundation(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateBaseSpecs']">
 						基础信息
 					</view>
-					<view class="bu-l" @click="editServe(item)">
+					<view class="bu-l" @click="editServe(item)"  v-hasPermi="['bus:commodityMerchantSpecs:updateSpecsInfo']">
 						规格信息
 					</view>
-					<view class="bu-l" v-if="item.shareStock != 1" @click="editIdea(item)">
+					<view class="bu-l" v-if="item.shareStock != 1" @click="editIdea(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateSpecsSaleType']">
 						销售方式
 					</view>
-					<view class="bu-l" v-if="item.shareStock != 1" @click="setUpStock(item)">
+					<view class="bu-l" v-if="item.shareStock != 1" @click="setUpStock(item)"  v-hasPermi="['bus:commodityMerchantSpecs:updateStock']">
 						设置库存
 					</view>
-					<view class="bu-l" @click="setUpBargain(item)">
+					<view class="bu-l" @click="setUpBargain(item)"  v-hasPermi="['bus:commodityMerchantSpecs:updateSpecialPrice']">
 						设置特价
 					</view>
-					<view class="bu-l" v-if="item.bargain != 0" @click="changeBargain(item)">
+					<view class="bu-l" v-if="item.bargain != 0" @click="changeBargain(item)"  v-hasPermi="['bus:commodityMerchantSpecs:closeSpecialPrice']">
 						关闭特价
 					</view>
-					<view class="bu-l" @click="deleteSpecs(item)">
+					<view class="bu-l" @click="deleteSpecs(item)" v-hasPermi="['bus:commodityMerchantSpecs:removeSpecsOne']">
 						删 除
 					</view>
 				</view>

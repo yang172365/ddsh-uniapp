@@ -27,13 +27,16 @@
 								<image :src="item.listImg[0]" />
 							</view>
 							<view class="itema-butts">
-								<view class="bu-l" @click="editupdate(item)">
+								<view class="bu-l" @click="editupdate(item)" v-if="item.id && item.readStatus == 1" v-hasPermi="[halfFlag?'bus:commodityMerchant:edit':'bus:commodityMerchantUser:edit']">
 									编辑
 								</view>
-								<view class="bu-l" @click="Synchronize(item)">
+								<view class="bu-l" @click="removeCommodity(item)" v-if="item.id && item.readStatus == 1" v-hasPermi="[halfFlag?'bus:commodityMerchant:remove':'bus:commodityMerchantUser:remove']">
+									删除
+								</view>
+								<view class="bu-l" @click="Synchronize(item)" v-if="item.id && item.readStatus == 1" v-hasPermi="[halfFlag?'bus:commodityMerchant:sync':'bus:commodityMerchantUser:sync']">
 									同步商品
 								</view>
-								<view style="display: flex;align-items: center;">
+								<view style="display: flex;align-items: center;" v-hasPermi="[halfFlag?'bus:commodityMerchant:editLock':'bus:commodityMerchantUser:editLock']">
 									<u-switch v-model="item.locked" asyncChange activeColor="#e52309"
 										@change="checkboxChangeitema(item)" size="22"></u-switch>
 									锁定
@@ -162,7 +165,7 @@
 						</u-form-item>
 					</view>
 					<view class="" v-if="ddtype==3">
-						<view class="inp">
+						<view class="inp" v-hasPermi="[halfFlag?'bus:commodityMerchant:editInbound':'bus:commodityMerchantUser:editInbound']">
 							是否入库:
 							<u-radio-group v-model="query.inStorage" placement="row" style="margin-top: 10rpx;">
 								<u-radio :customStyle="{marginBottom: '8px'}" activeColor="#e52309"
@@ -171,7 +174,7 @@
 								</u-radio>
 							</u-radio-group>
 						</view>
-						<view class="inp">
+						<view class="inp"  v-hasPermi="[halfFlag?'bus:commodityMerchant:editShelves':'bus:commodityMerchantUser:editShelves']">
 							是否上架:
 							<u-radio-group v-model="query.shelves" placement="row" style="margin-top: 10rpx;">
 								<u-radio :customStyle="{marginBottom: '8px'}" activeColor="#e52309"
@@ -180,7 +183,7 @@
 								</u-radio>
 							</u-radio-group>
 						</view>
-						<view class="inp">
+						<view class="inp"  v-hasPermi="[halfFlag?'bus:commodityMerchant:editCirculation':'bus:commodityMerchantUser:editCirculation']">
 							是否流转:
 							<u-radio-group v-model="query.circulation" placement="row" style="margin-top: 10rpx;">
 								<u-radio :customStyle="{marginBottom: '8px'}" activeColor="#e52309"
@@ -189,7 +192,7 @@
 								</u-radio>
 							</u-radio-group>
 						</view>
-						<view class="inp">
+						<view class="inp"  v-hasPermi="[halfFlag?'bus:commodityMerchant:editSaleElsewhere':'bus:commodityMerchantUser:editSaleElsewhere']">
 							是否外售:
 							<u-radio-group v-model="query.saleElsewhere" placement="row" style="margin-top: 10rpx;">
 								<u-radio :customStyle="{marginBottom: '8px'}" activeColor="#e52309"
@@ -443,13 +446,13 @@
 			}
 		},
 		onLoad(op) {
-			if (op.id == 1) {
+			if (op.id == 3) {
 				this.halfFlag = true
 			} else if (op.id == 6) {
 				this.halfFlag = false
 			}
 			uni.setNavigationBarTitle({
-				title: op.id == 1 ? '平台商家商品' : '商家商品'
+				title: op.id == 3 ? '平台商家商品' : '商家商品'
 			});
 			this.fncapShoppingChildOrderList()
 		},
@@ -1012,7 +1015,31 @@
 									that.orderquery.pageNum = 1
 									that.fncapShoppingChildOrderList()
 									uni.showToast({
-										title: '修改成功',
+										title: '同步成功',
+										icon: "none"
+									})
+								}
+							})
+
+						}
+					},
+				})
+			},
+			removeCommodity(item) {
+				let that = this
+				uni.showModal({
+					content: '确认该商品?',
+					icon: 'none',
+					success(res) {
+						if (res.confirm) {
+							removeCommodityMerchant(item.id).then(res => {
+								if (res.code == 200) {
+									that.tidyshowC = false
+									that.list = []
+									that.orderquery.pageNum = 1
+									that.fncapShoppingChildOrderList()
+									uni.showToast({
+										title: '删除成功',
 										icon: "none"
 									})
 								}
@@ -1249,13 +1276,14 @@
 					border-radius: 30rpx;
 					margin-right: 20rpx;
 					text-align: center;
+					margin-bottom: 20rpx;
 				}
 
 			}
 
 			.lookspec {
 				color: white;
-				height: auto;
+				height: 200rpx;
 				background-color: #e52309;
 				border-radius: 30rpx;
 				padding: 0 30rpx;

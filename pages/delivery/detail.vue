@@ -1,7 +1,10 @@
 <template>
 	<view class="">
-		<view class="" style="padding: 20rpx 30rpx;">
+		<view class="tophead">
 			<h2>订单状态:{{info.pickupStatus|fliterOrderState}}</h2>
+			<view class="bu-l" v-if="info.pickupStatus==1 ||info.pickupStatus==2 " @click.stop="pickupClick">
+				{{info.pickupStatus==1?'取 货':'到 货'}}
+			</view>
 		</view>
 		<view class="" style="padding: 20rpx 30rpx;">
 			<view class="cardbox">
@@ -201,25 +204,36 @@
 											<view class="linetop">
 												<view class="info-top" v-if="item.bargainCanBuyQuantity<item.quantity">
 													<view class="topsecond">
-														{{item.readyRealPrice}} 元 /{{item.specsNum}}{{item.unitName}}
-														<text v-if="item.isVip!=0"
-															style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
+														会员价: {{item.vipPrice}} 元 /{{item.specsNum}}{{item.unitName}}
 													</view>
 												</view>
-												<view class="info-top" v-if="item.bargainCanBuyQuantity>0">
+												<view class="info-top">
 													<view class="topsecond" style="color: #000;">
-														{{item.realBargainPrice}} 元
-														/{{item.specsNum}}{{item.unitName}}<text v-if="item.isVip!=0"
-															style="color: #ff7b00; margin-right: 10rpx;margin-left: 15rpx;">vip</text>
-														<text
-															style="margin-left: 10rpx;">特价数量({{item.bargainCanBuyQuantity}})</text>
+														特价会员价: {{item.bargainVipPrice}} 元
+														/{{item.specsNum}}{{item.unitName}}
+													</view>
+												</view>
+												<view class="info-top">
+													<view class="topsecond">
+														<text>数量:</text>
+														<text style="margin-left: 10rpx;"
+															v-if="item.quantity">{{item.quantity}}</text>
+														<text style="margin-left: 15rpx;"
+															v-if="item.bargainCanBuyQuantity">特价数量:{{item.bargainCanBuyQuantity}}</text>
 													</view>
 												</view>
 												<view class="info-top">
 													<view class="topsecond" style="color:#ff7b00;">
-														<text>¥{{ item.specsRealMoney}}</text>
+														<text>优惠券优惠:</text>
 														<text style="margin-left: 10rpx;"
-															v-if="item.useCouponMoney">(优惠券{{item.useCouponMoney}})</text>
+															v-if="item.merchantCouponMoney">-{{item.merchantCouponMoney}}</text>
+														<text style="margin-left: 10rpx;"
+															v-if="item.couponMerchantPayMoney">(-{{item.couponMerchantPayMoney}})</text>
+													</view>
+												</view>
+												<view class="info-top">
+													<view class="topsecond" style="color:#ff7b00;">
+														<text>金额合计:{{ item.merchantGoodsVipMoney}}</text>
 													</view>
 												</view>
 												<view class="info-top" v-if="item.specsRemarkList.length"
@@ -235,9 +249,6 @@
 										style="margin-left: 80rpx;font-size: 30rpx;font-weight:bold;color: #000;font-weight: 500;display: flex;justify-content: space-between;">
 										<view class="">
 											{{item.specsName}}
-										</view>
-										<view class="">
-											x{{item.quantity}}
 										</view>
 									</view>
 									<view class="commodityboxA">
@@ -301,12 +312,12 @@
 												</view>
 											</view>
 										</view>
-										<view class="bu-list">
+										<!-- 					<view class="bu-list">
 											<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime"
 												@click.stop="cargoClick(item,1)">
-												理 货
+												取 货
 											</view>
-										</view>
+										</view> -->
 									</view>
 								</view>
 							</view>
@@ -318,9 +329,9 @@
 		<view class="" style="height: 120rpx;" v-if="batchList.length">
 		</view>
 		<view class="listButton" v-if="batchList.length">
-			<view class="bu-l" @click="cargoClick(null,1,true)">
+			<!-- 	<view class="bu-l" @click="cargoClick(null,1,true)">
 				批量理货
-			</view>
+			</view> -->
 			<view class="bu-l" @click="cargoClick(null,2,true)">
 				批量作废
 			</view>
@@ -348,7 +359,9 @@
 		cance,
 		awaitingPickupDetailList,
 		deliveryGoodsCance,
-		getMerchantLineDetail
+		getMerchantLineDetail,
+		arriveGoods,
+		pickUpGoods
 	} from "@/api/system/userOrder"
 	import config from '@/config'
 	export default {
@@ -364,7 +377,8 @@
 				product: {},
 				semiproduct: {},
 				apFlag: false,
-				batchList:[]
+				batchList: [],
+				type: ''
 			}
 		},
 		filters: {
@@ -382,6 +396,7 @@
 		},
 		onLoad(op) {
 			this.op = op
+			this.type = op.type
 			this.fncapShoppingorderDetail(op)
 		},
 		methods: {
@@ -442,7 +457,6 @@
 						}
 					})
 				})
-				console.log('this.batchList', this.batchList);
 			},
 			cargoClick(item, apitype, flag = false) {
 				this.apFlag = flag
@@ -526,11 +540,62 @@
 					}
 				});
 			},
+			pickupClick() {
+				let merchantLineIdList = []
+				merchantLineIdList.push(this.info.merchantLineId)
+				let that = this
+				uni.showModal({
+					content: this.type == 4 ? '确认到货' : '确认取货',
+					icon: 'none',
+					success(res) {
+						if (res.confirm) {
+							let sapi = this.type == 4 ? arriveGoods :
+								pickUpGoods
+							sapi({
+								merchantLineIdList
+							}).then(res => {
+								if (res.code == 200) {
+									uni.showToast({
+										title: that.type == 4 ? '到货成功' : '取货成功',
+										icon: "none",
+										duration: 3000
+									})
+									this.fncapShoppingorderDetail(this.op)
+								}
+							}).catch(rev => {
+								uni.showToast({
+									title: rev,
+									icon: "none"
+								})
+							})
+						}
+					},
+				})
+			}
 		}
 	}
 </script>
 
 <style lang="scss" scoped>
+	.tophead {
+		padding: 20rpx 30rpx;
+		display: flex;
+		justify-content: space-between;
+
+		.bu-l {
+			color: white;
+			font-size: 26rpx;
+			font-size: 500;
+			background-color: #e52309;
+			border-radius: 30rpx;
+			margin-right: 20rpx;
+			text-align: center;
+			height: 80rpx;
+			width: 150rpx;
+			line-height: 80rpx;
+		}
+	}
+
 	.backye {
 		padding: 10rpx 20rpx;
 		display: flex;

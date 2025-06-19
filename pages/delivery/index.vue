@@ -14,8 +14,8 @@
 			</view>
 		</view>
 		<scroll-view class="listscroll"
-			:style="{ height: batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }" scroll-y="true"
-			:show-scrollbar="false" scroll-with-animation @scrolltolower="scrolltolower">
+			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
+			scroll-y="true" :show-scrollbar="false" scroll-with-animation @scrolltolower="scrolltolower">
 			<view style="padding: 20rpx 40rpx;">
 				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;" v-if="type!=100">
 					<view class="list-item">
@@ -160,7 +160,7 @@
 											</view>
 											<view class="info-t">
 												<view class="">
-													{{itemd.pickupStatus==1?'待取货':itemd.pickupStatus==2?'待到货':itemd.pickupStatus==0?'配送中':'配送完成'}}
+													{{itemd.pickupStatus==1?'待取货':itemd.pickupStatus==2?'待到货':itemd.pickupStatus==0?'配送中':itemd.pickupStatus==-1?'未发货':'配送完成'}}
 												</view>
 												<view class="">
 												</view>
@@ -199,7 +199,7 @@
 					</view>
 				</view>
 				<view class="lista-arrived" v-for="(itemd,index) in listA" :key="index" style="margin-bottom:30rpx ;"
-					v-if="type==100">
+					v-if="type==100" @click.stop="todetail(itemd)">
 					<view class="cardtop"></view>
 					<view class="reachboxinsidea" style="padding: 20rpx 25rpx;">
 						<view class="infoboxa">
@@ -229,7 +229,7 @@
 							</view>
 							<view class="info-t">
 								<view class="">
-									{{itemd.pickupStatus==1?'待取货':itemd.pickupStatus==2?'待到货':itemd.pickupStatus==0?'配送中':'配送完成'}}
+									{{itemd.pickupStatus==1?'待取货':itemd.pickupStatus==2?'待到货':itemd.pickupStatus==0?'配送中':itemd.pickupStatus==-1?'未发货':'配送完成'}}
 								</view>
 								<view class="">
 								</view>
@@ -860,9 +860,14 @@
 			tidyopenC() {},
 			tidyopenD() {},
 			todetail(item) {
-				console.log(item);
+				let type;
+				if (this.type == 100) {
+					type = this.stype == 2 ? 4 : 3
+				} else {
+					type = this.type
+				}
 				this.$tab.navigateTo(
-					'/pages/delivery/detail?merchantLineId=' + item.merchantLineId + '&type=' + this.type
+					'/pages/delivery/detail?merchantLineId=' + item.merchantLineId + '&type=' + type
 				);
 			},
 			fulterClick(ddtype) {
@@ -1267,8 +1272,6 @@
 				this.fncapShoppingChildOrderList()
 			},
 			pickupClick(item, flag = false) {
-				console.log('item', item);
-				console.log(this.batchList);
 				let merchantLineIdList = []
 				if (flag) {
 					this.batchList.forEach(merchitem => {

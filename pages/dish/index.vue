@@ -37,7 +37,8 @@
 								<view class="">
 									分类来源:{{sourceList.filter(itema=>itema.dictValue==item.source)[0].dictLabel}}
 								</view>
-								<view class="bu-l" @click="addClick(item)" v-if="item.readStatus==1">
+								<view class="bu-l" @click="addClick(item)" v-if="item.readStatus==1"
+									v-hasPermi="[halfFlag?'bus:foodMerchant:add':'bus:merchantSemiFinishedUser:add']">
 									新增半成品
 								</view>
 							</view>
@@ -47,10 +48,12 @@
 							<view class="bu-l" @click="halflist(item)">
 								半成品列表
 							</view>
-							<view class="bu-l" @click="stateClick(item)">
+							<view class="bu-l" @click="stateClick(item)"
+								v-hasPermi="[halfFlag?'bus:foodMerchant:editInStorage':'bus:merchantSemiFinishedUser:editInStorage']">
 								状态切换
 							</view>
-							<view class="bu-l" @click="del(item)" v-if="item.readStatus==1">
+							<view class="bu-l" @click="del(item)" v-if="item.readStatus==1"
+								v-hasPermi="[halfFlag?'bus:foodMerchant:remove':'bus:merchantSemiFinishedUser:remove']">
 								删除
 							</view>
 						</view>
@@ -194,7 +197,7 @@
 				loading: false,
 				allList: [],
 				columns: [],
-				halfFlag: true
+				halfFlag: true,
 			}
 		},
 		onLoad(op) {
