@@ -199,7 +199,7 @@
 												</view>
 											</view>
 											<view class="info-top">
-												<view class="topsecond" style="color: #000;">
+												<view class="topsecond" style="color: #000;" v-if="item.bargainVipPrice">
 													特价会员价: {{item.bargainVipPrice}} 元
 													/{{item.specsNum}}{{item.unitName}}
 												</view>

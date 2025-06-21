@@ -76,7 +76,7 @@
 														会员价: {{itemb.vipPrice}} 元 /{{itemb.specsNum}}{{itemb.unitName}}
 													</view>
 												</view>
-												<view class="info-top">
+												<view class="info-top" v-if="itemb.bargainVipPrice">
 													<view class="topsecond" style="color: #000;">
 														特价会员价: {{itemb.bargainVipPrice}} 元
 														/{{itemb.specsNum}}{{itemb.unitName}}
@@ -287,7 +287,7 @@
 										会员价: {{spaceinfo.vipPrice}} 元 /{{spaceinfo.specsNum}}{{spaceinfo.unitName}}
 									</view>
 								</view>
-								<view class="info-top">
+								<view class="info-top" v-if="spaceinfo.bargainVipPrice">
 									<view class="topsecond" style="color: #000;">
 										特价会员价: {{spaceinfo.bargainVipPrice}} 元
 										/{{spaceinfo.specsNum}}{{spaceinfo.unitName}}
@@ -546,7 +546,7 @@
 				},
 				orderqueryB: {
 					pageNum: 1,
-					pageSize: 2,
+					pageSize: 10,
 					orderType: '',
 					specsMerchantId: '',
 					commodityId: ''

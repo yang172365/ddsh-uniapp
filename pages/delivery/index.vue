@@ -183,12 +183,17 @@
 											</view>
 										</view>
 										<view class="bu-list" v-if="itemd.pickupStatus==1 || itemd.pickupStatus==2">
+											<!-- <view class="bu-list"> -->
 											<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
 												@change="checkboxChange">
-												<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
+												<u-checkbox activeColor="#e52309"
+													:disabled="type==4 && itemd.pickupStatus!=2"
+													:customStyle="{marginBottom: '8px'}">
 												</u-checkbox>
 											</u-checkbox-group>
-											<view class="bu-l" @click.stop="pickupClick(itemd)">
+											<view class="bu-l"
+												@click.stop="type==4 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
+												:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}">
 												{{type==4?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
 											</view>
 										</view>
@@ -256,7 +261,9 @@
 								<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
 								</u-checkbox>
 							</u-checkbox-group>
-							<view class="bu-l" @click.stop="pickupClick(itemd)">
+							<view class="bu-l"
+								@click.stop="stype==2 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
+								:style="{backgroundColor:stype==2 && itemd.pickupStatus!=2?'#ccc':''}">
 								{{itemd.pickupStatus==1 ?'取 货':'到 货'}}
 							</view>
 						</view>
@@ -425,7 +432,7 @@
 		</u-popup>
 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
 			<view class="tidyboxB">
-				<h4 style="margin-bottom: 10rpx;">理货：商品规格位置输入(可以为空)</h4>
+				<h4 style="margin-bottom: 10rpx;">到货：到货位置输入(可以为空)</h4>
 				<u--textarea style="margin-bottom: 30rpx;" v-model="tidyUp.tidyUpRemarkvalue"
 					placeholder="请输入放置位置"></u--textarea>
 				<view class="subtitle" @click="subClick">
@@ -596,7 +603,8 @@
 					pageNum: 1,
 					pageSize: 10,
 				},
-				stype: ''
+				stype: '',
+				merchantLineIdList: []
 			}
 		},
 		onLoad(op) {
@@ -846,6 +854,7 @@
 			},
 			tidycloseB() {
 				this.tidyshowB = false
+				this.tidyUp.tidyUpRemarkvalue = ''
 			},
 			tidycloseC() {
 				this.tidyshowC = false
@@ -877,9 +886,6 @@
 
 			},
 			confirm(value) {
-				console.log(value);
-				console.log(this.ntype);
-				console.log(this.changeFlag);
 				if (this.changeFlag) {
 					this.query.areaIdName = value.value.map(item => item.label).join('/');
 					value.value.forEach(item => {
@@ -1128,8 +1134,25 @@
 				console.log(item);
 			},
 			subClick() {
-				compute(this.tidyUp).then(res => {
-					console.log('res', res);
+				arriveGoods({
+					merchantLineIdList: this.merchantLineIdList,
+					optPosition: this.tidyUp.tidyUpRemarkvalue
+				}).then(res => {
+					if (res.code == 200) {
+						uni.showToast({
+							title: '提交成功',
+							icon: "none"
+						})
+						this.tidyshowB = false
+						this.tidyUp.tidyUpRemarkvalue = ''
+						this.list = []
+						this.orderquery.pageNum = 1
+						this.orderqueryA.pageNum = 1
+						this.orderqueryB.pageNum = 1
+						this.orderqueryC.pageNum = 1
+						this.orderqueryD.pageNum = 1
+						this.fncapShoppingChildOrderList()
+					}
 				})
 			},
 			reset() {
@@ -1272,6 +1295,8 @@
 				this.fncapShoppingChildOrderList()
 			},
 			pickupClick(item, flag = false) {
+				console.log(this.type);
+
 				let merchantLineIdList = []
 				if (flag) {
 					this.batchList.forEach(merchitem => {
@@ -1279,6 +1304,11 @@
 					})
 				} else {
 					merchantLineIdList.push(item.merchantLineId)
+				}
+				this.merchantLineIdList = merchantLineIdList
+				if (this.type == 4) {
+					this.tidyshowB = true
+					return
 				}
 				let that = this
 				uni.showModal({
