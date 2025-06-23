@@ -12,7 +12,7 @@
 							<view class="vtitle" style="width: 490rpx;">
 								客户信息
 							</view>
-							<view class="contact">
+							<view class="contact" v-if="info.questionState==1">
 								问题单子
 							</view>
 						</view>
@@ -97,22 +97,6 @@
 								{{info.childOrderCode}}
 							</view>
 						</view>
-						<view class="info-t" style="color: #ff7b00" v-if="info.orderMerchantCouponMoney!=0 || info.orderCouponMerchantPayMoney!=0"> 
-							<view class="">
-								优惠券总计
-							</view>
-							<view class="">
-								-{{info.orderMerchantCouponMoney}}(-{{info.orderCouponMerchantPayMoney}})
-							</view>
-						</view>
-						<view class="info-t" style="color: #ff7b00">
-							<view class="">
-								订单金额合计
-							</view>
-							<view class="">
-								{{info.merchantVipMoneyPictrue}}
-							</view>
-						</view>
 						<view class="info-t">
 							<view class="">
 								口袋号
@@ -129,6 +113,24 @@
 								{{info.optPosition}}
 							</view>
 						</view>
+						<view class="info-t" style="color: #ff7b00"
+							v-if="info.orderMerchantCouponMoney!=0 || info.orderCouponMerchantPayMoney!=0">
+							<view class="">
+								优惠券总计
+							</view>
+							<view class="">
+								-{{info.orderMerchantCouponMoney}}(-{{info.orderCouponMerchantPayMoney}})
+							</view>
+						</view>
+						<view class="info-t" style="color: #ff7b00">
+							<view class="">
+								订单金额合计
+							</view>
+							<view class="">
+								{{info.merchantVipMoneyPictrue}}
+							</view>
+						</view>
+
 						<view class="info-t">
 							<view class="">
 								发货时间
@@ -137,13 +139,22 @@
 								{{info.deliveryTime}}
 							</view>
 						</view>
+						<view class="info-t" v-if="info.realDeliveryTime">
+							<view class="">
+								实际发货时间
+							</view>
+							<view class="">
+								{{info.realDeliveryTime}}
+							</view>
+						</view>
 					</view>
 					<view class="contactList">
-
-						<view class="contact" @click="tidyshowC=true">
+						<view class="contact" @click="fncgetMerchantLineDetail"
+							v-if="checkPermi(['bus:print:printChildOrderLineInfo'])">
 							查看配送信息
 						</view>
-						<view class="bu-l" @click.stop="cargoClick(info,3)" v-if="orderType!=7">
+						<view class="bu-l" @click.stop="cargoClick(info,3)"
+							v-if="checkPermi(['bus:apShoppingChildOrder:delivery']) &&  orderType!=7">
 							发 货
 						</view>
 					</view>
@@ -181,10 +192,12 @@
 							</view>
 							<view class="" v-for="(item, index) in group" :key="index">
 								<view class="commoditybox">
-									<view class="">
+									<view class=""
+										v-if="checkPermi(['bus:apShoppingChildOrder:compute','bus:apShoppingChildOrder:delivery','bus:apShoppingChildOrder:cance'])">
 										<u-checkbox-group v-model="item.checkboxValue" placement="column"
 											@change="checkboxChange">
-											<u-checkbox activeColor="#e52309" :disabled="orderType==7" :customStyle="{marginBottom: '8px'}">
+											<u-checkbox activeColor="#e52309" :disabled="orderType==7"
+												:customStyle="{marginBottom: '8px'}">
 											</u-checkbox>
 										</u-checkbox-group>
 									</view>
@@ -199,7 +212,8 @@
 												</view>
 											</view>
 											<view class="info-top">
-												<view class="topsecond" style="color: #000;" v-if="item.bargainVipPrice">
+												<view class="topsecond" style="color: #000;"
+													v-if="item.bargainVipPrice">
 													特价会员价: {{item.bargainVipPrice}} 元
 													/{{item.specsNum}}{{item.unitName}}
 												</view>
@@ -304,7 +318,8 @@
 										</view>
 									</view>
 									<view class="bu-list" v-if="orderType!=7">
-										<view class="bu-l" v-if="item.tidyUpStatus==1 && !item.cancelOrderTime"
+										<view class="bu-l"
+											v-if="checkPermi(['bus:apShoppingChildOrder:compute']) && item.tidyUpStatus==1 && !item.cancelOrderTime"
 											@click.stop="cargoClick(item,1)">
 											理 货
 										</view>
@@ -321,10 +336,10 @@
 		</view>
 		<view class="listButton" v-if="batchList.length">
 
-			<view class="bu-l" @click="cargoClick(null,1,true)">
+			<view class="bu-l" @click="cargoClick(null,1,true)" v-if="checkPermi(['bus:apShoppingChildOrder:compute'])">
 				批量理货
 			</view>
-			<view class="bu-l" @click="cargoClick(null,2,true)">
+			<view class="bu-l" @click="cargoClick(null,2,true)" v-if="checkPermi(['bus:apShoppingChildOrder:cance'])">
 				批量作废
 			</view>
 		</view>
@@ -403,6 +418,8 @@
 					str = '待到家'
 				} else if (val == 9) {
 					str = '已完成'
+				} else if (val == 10) {
+					str = '已作废'
 				} else if (val == 30) {
 					str = '已到货'
 				} else if (val == 98) {
@@ -415,9 +432,9 @@
 		},
 		onLoad(op) {
 			this.op = op
-			console.log('op',op);
+			console.log('op', op);
 			this.fncapShoppingorderDetail(op)
-			this.fncgetMerchantLineDetail(op)
+			// this.fncgetMerchantLineDetail(op)
 			this.orderType = op.orderType
 		},
 		methods: {
@@ -457,17 +474,25 @@
 								}
 							})
 						}
+						console.log('product', this.product);
+						console.log('semiproduct', this.semiproduct);
+						let productList = Object.values(this.product).flat();
+						let semiproductList = Object.values(this.semiproduct).flat();
+						console.log("this.product", this.product);
+						console.log("this.semiproduct", this.semiproduct);
+						console.log("this.product", productList);
+						console.log("this.semiproduct", semiproductList);
 						this.info = res.data
 					}
 				})
 			},
-			fncgetMerchantLineDetail(op) {
+			fncgetMerchantLineDetail() {
 				getMerchantLineDetail({
-					childOrderId: op.childOrderId,
+					childOrderId: this.op.childOrderId,
 				}).then(res => {
 					console.log('res', res);
+					this.tidyshowC = true
 					this.resMsg = res.data
-					// this.tidyshowC=true
 				})
 			},
 			checkboxChange() {
@@ -526,7 +551,7 @@
 					})
 					queryList = this.specsIdList
 				}
-				console.log('queryList',queryList);
+				console.log('queryList', queryList);
 				let api = this.apitype == 1 ? compute : this.apitype == 2 ? cance : delivery
 				api(queryList).then(res => {
 					if (res.code == 200) {
@@ -584,7 +609,7 @@
 					}
 				});
 			},
-			printClick(){
+			printClick() {
 				printChildOrderLineInfo({
 					childOrderId: this.op.childOrderId
 				}).then(res => {
@@ -593,7 +618,7 @@
 							title: '打印成功',
 							icon: "none"
 						})
-						this.tidyshowC=false
+						this.tidyshowC = false
 					}
 				})
 			}

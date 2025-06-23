@@ -49,3 +49,10 @@ export function checkRole(value) {
     return false
   }
 }
+const PermissionMixin = {
+  methods: {
+    checkPermi
+  }
+};
+
+export default PermissionMixin;

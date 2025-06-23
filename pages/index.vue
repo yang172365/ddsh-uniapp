@@ -435,8 +435,9 @@ export default {
 			<u-picker :show="showPickerText" :columns="columns" keyName="name" ref="uPicker"
 				@confirm="handleConfirmText" @change="handleChange" @cancel="handleConfrimText"></u-picker>
 			<view class="grid-body">
+				<!-- <view class="" v-if="hasPermissions"> -->
 				<uni-grid :column="4" :showBorder="false">
-					<uni-grid-item >
+					<uni-grid-item v-if="checkPermi(['bus:apShoppingChildOrder:list'])">
 						<view class="grid-item-box" @click="handlePage(1)">
 							<!-- <uni-icons type="person-filled" size="30"></uni-icons> -->
 							<image src="/static/images/ddcl.png" mode=""></image>
@@ -611,7 +612,8 @@ export default {
 					startTime: "2024-12-13 10：43：23",
 					endTime: "2024-12-13 11：31：30",
 				},
-				valId: ''
+				valId: '',
+				    requiredPermissions: 'bus:apShoppingChildOrder:list'
 			};
 		},
 
@@ -626,6 +628,18 @@ export default {
 		onLoad() {
 
 
+		},
+		computed: {
+		  hasPermissions() {
+		    const all_permission = "*:*:*";
+		    const permissions = this.$store.getters.permissions;
+		    const requiredPermissions = this.requiredPermissions.split(',').map(flag => flag.trim());
+		    return requiredPermissions.some(permissionFlag => {
+		      return permissions.some(permission => {
+		        return all_permission === permission || permission === permissionFlag;
+		      });
+		    });
+		  }
 		},
 		methods: {
 			handlePage(val) {

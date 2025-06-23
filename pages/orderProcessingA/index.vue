@@ -58,7 +58,8 @@
 								<view class="listB" v-for="(itemb,indexb) in itema.detailList" v-if="itema.arrFlag"
 									:key="indexb" @click.stop="listbClick(itemb)" style="padding: 10rpx 20rpx;">
 									<view class="commoditybox">
-										<view class="">
+										<view class=""
+											v-if="checkPermi(['bus:apShoppingChildOrder:compute','bus:apShoppingChildOrder:delivery','bus:apShoppingChildOrder:cance'])">
 											<u-checkbox-group v-model="itemb.checkboxValue" placement="column"
 												@change="checkboxChange">
 												<u-checkbox activeColor="#e52309" :disabled="type==4"
@@ -176,11 +177,12 @@
 										</view>
 										<view class="bu-list">
 											<view class="bu-l" @click.stop="cargoClick(itemb,1)"
-												v-if="itemb.tidyUpStatus==1 && !itemb.cancelOrderTime">
+												v-if="checkPermi(['bus:apShoppingChildOrder:compute']) && itemb.tidyUpStatus==1 && !itemb.cancelOrderTime">
 												理 货
 											</view>
 											<view class="bu-l"
-												@click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)">
+												@click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)"
+												v-if="checkPermi(['bus:apShoppingChildOrder:cance'])">
 												{{itemb.cancelOrderTime?'已作废': '作 废'}}
 											</view>
 										</view>
@@ -224,7 +226,8 @@
 								</view>
 								<view
 									style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-									<view class="">
+									<view class=""
+										v-if="checkPermi(['bus:apShoppingChildOrder:compute','bus:apShoppingChildOrder:delivery','bus:apShoppingChildOrder:cance'])">
 										<u-checkbox-group v-model="itema.checkboxValue" placement="column"
 											@change="checkboxChange">
 											<u-checkbox activeColor="#e52309" :disabled="type==2"
@@ -233,11 +236,13 @@
 										</u-checkbox-group>
 									</view>
 									<view class="bu-list">
-										<view class="bu-l" v-if="!itema.realDeliveryTime && !itema.cancelOrderTime"
+										<view class="bu-l"
+											v-if="checkPermi(['bus:apShoppingChildOrder:delivery']) && !itema.realDeliveryTime && !itema.cancelOrderTime"
 											@click.stop="cargoClick(itema,3)">
 											发 货
 										</view>
-										<view class="bu-l" @click.stop="printClick(itema)">
+										<view class="bu-l" @click.stop="printClick(itema)"
+											v-if="checkPermi(['bus:print:printChildOrder'])">
 											打 印
 										</view>
 									</view>
@@ -257,13 +262,14 @@
 			</view>
 		</scroll-view>
 		<view class="listButton" v-if="batchList.length">
-			<view class="bu-l" @click="cargoClick(null,3,true)">
+			<view class="bu-l" @click="cargoClick(null,3,true)"
+				v-if="checkPermi(['bus:apShoppingChildOrder:delivery'])">
 				批量发货
 			</view>
-			<view class="bu-l" @click="cargoClick(null,1,true)">
+			<view class="bu-l" @click="cargoClick(null,1,true)" v-if="checkPermi(['bus:apShoppingChildOrder:compute'])">
 				批量理货
 			</view>
-			<view class="bu-l" @click="cargoClick(null,2,true)">
+			<view class="bu-l" @click="cargoClick(null,2,true)" v-if="checkPermi(['bus:apShoppingChildOrder:cance'])">
 				批量作废
 			</view>
 		</view>
@@ -384,10 +390,11 @@
 						</view>
 						<view class="bu-list">
 							<view class="bu-l" @click.stop="cargoClick(item,1)"
-								v-if="item.tidyUpStatus==1 && !item.cancelOrderTime">
+								v-if="checkPermi(['bus:apShoppingChildOrder:compute']) && item.tidyUpStatus==1 && !item.cancelOrderTime">
 								理 货
 							</view>
-							<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)">
+							<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)"
+								v-if="checkPermi(['bus:apShoppingChildOrder:cance'])">
 								{{item.cancelOrderTime?'已作废': '作 废'}}
 							</view>
 						</view>
@@ -643,9 +650,19 @@
 				title
 			});
 			this.$nextTick(() => {
+				console.log('document', document);
+				// #ifdef H5
 				const topBuElement = document.querySelector('.top-bu');
 				const uButtons = topBuElement.querySelectorAll('uni-button');
 				this.uButtonCount = uButtons.length;
+				// #endif
+				// #ifdef APP
+				if (type == 3 || type == 4) {
+					this.uButtonCount = 4
+				} else {
+					this.uButtonCount = 1
+				}
+				// #endif
 			})
 			this.fncapShoppingChildOrderList()
 		},
@@ -670,6 +687,8 @@
 					str = '待到家'
 				} else if (val == 9) {
 					str = '已完成'
+				} else if (val == 10) {
+					str = '已作废'
 				} else if (val == 30) {
 					str = '已到货'
 				} else if (val == 98) {
@@ -711,7 +730,7 @@
 						if (res.code == 200) {
 							if (this.type == 7 || this.type == 5 || this.type == 1 || this.type == 2) {
 								if (res.rows?.length && this.batchList?.length) {
-									console.log('this.batchList',this.batchList);
+									console.log('this.batchList', this.batchList);
 									this.batchList.forEach(itemB => {
 										res.rows.forEach(item => {
 											if (itemB.childOrderId === item.childOrderId) {
@@ -750,7 +769,7 @@
 								})
 							}
 							if (res.rows?.length && this.batchList?.length) {
-								console.log('this.batchList',this.batchList);
+								console.log('this.batchList', this.batchList);
 								this.batchList.forEach(itemB => {
 									res.rows.forEach(item => {
 										if (itemB.childOrderGoodsId === item.childOrderGoodsId) {

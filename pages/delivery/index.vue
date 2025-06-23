@@ -781,9 +781,9 @@
 			arrClickB(index, indexA, indexB, item) {
 				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
 					if (this.type == 4) {
-						this.orderqueryC.startNodeId = item.startNodeId
-						this.orderqueryC.endMerchantId = item.endMerchantId
 						this.orderqueryC.endNodeId = item.endNodeId
+						this.orderqueryC.endMerchantId = item.endMerchantId
+						this.orderqueryC.startNodeId = item.startNodeId
 					} else {
 						this.orderqueryC.startNodeId = item.startNodeId
 						this.orderqueryC.startMerchantId = item.merchantId
@@ -810,7 +810,6 @@
 			},
 			listbClick(index, indexA, indexB, indexC, item) {
 				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['reachLista'][indexC]['arrFlag']) {
-
 					this.orderqueryD.startNodeId = item.startNodeId
 					this.orderqueryD.startMerchantId = item.merchantId
 					this.orderqueryD.endNodeId = item.endNodeId

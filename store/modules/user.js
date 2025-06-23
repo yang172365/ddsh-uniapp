@@ -100,7 +100,7 @@ const user = {
 					} else {
 						commit('SET_ROLES', ['ROLE_DEFAULT'])
 					}
-					console.log(res.roles, 'sss', res.permissions)
+					// console.log(res.roles, 'sss', res.permissions)
 					commit('SET_USER_DATA', user)
 					resolve(res)
 				}).catch(error => {
