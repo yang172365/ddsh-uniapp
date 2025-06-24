@@ -161,7 +161,7 @@
 										</view>
 									</view>
 									<view class="bu-list"
-										v-if="checkPermi(['bus:apShoppingChildOrder:changeOptPosition']) ">
+										v-if="checkPermi(['bus:apShoppingChildOrder:changeOptPosition'])">
 										<!-- <view class="bu-list"> -->
 										<view class="bu-l" @click.stop="positionChange(itemd)">
 											位置切换
@@ -333,16 +333,13 @@
 			let title = '';
 			switch (type) {
 				case '1':
-					title = '配送订单信息查看';
+					title = '中转订单信息查看';
 					break;
 				case '2':
-					title = '历史配送订单信息查看';
+					title = '历史中转订单信息查看';
 					break;
 				case '3':
 					title = '订单中转(到货)';
-					break;
-				case '4':
-					title = '订单中转(发货)';
 					break;
 				default:
 					title = '默认标题';
