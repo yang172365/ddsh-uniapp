@@ -94,7 +94,7 @@
 				<view class="list-itemb-bu" v-for="(item,index) in this.spaceinfo.list" :key="index">
 					<view class="itemb-title">
 						<view class="titlew" style="width: 65%;">
-							订单编号:{{item.childOrderCode}}
+							订单号:{{item.childOrderCode}}
 						</view>
 						<view class="titlew">
 							口袋号:{{item.childPocketNumber}}

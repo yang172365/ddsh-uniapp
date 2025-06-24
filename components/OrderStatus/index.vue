@@ -1,7 +1,7 @@
 <template>
 	<view class="order-status">
 		<view>
-			<text>订单编号：{{ data.childOrderCode }}</text>
+			<text>订单号：{{ data.childOrderCode }}</text>
 			<text>订单状态：{{
                     data.merchantOrderState | merchantFliter
                 }}</text>

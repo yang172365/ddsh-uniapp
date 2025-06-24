@@ -361,3 +361,44 @@ export function getMerchantLineDetail(params) {
 		params
 	})
 }
+// **订单中转（到货） 1-当日   2- 待处理  3 - 历史
+export function orderTransferMerchantList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/orderTransferMerchantList',
+		method: 'get',
+		params
+	})
+}
+// **订单中转（到货） 1-当日   2- 待处理  3 - 历史(展开1)
+export function orderTransferList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/orderTransferList',
+		method: 'get',
+		params
+	})
+}
+// **订单中转（到货） 1-当日   2- 待处理  3 - 历史  （展开2）
+export function orderTransferTwoList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/orderTransferTwoList',
+		method: 'get',
+		params
+	})
+}
+// **订单中转（到货） 1-当日   2- 待处理  3 - 历史  （展开3）
+export function orderTransferThreeList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/orderTransferThreeList',
+		method: 'get',
+		params
+	})
+}
+// **订单中转（到货） 位置切换
+export function changeOptPosition(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/changeOptPosition',
+		method: 'get',
+		params
+	})
+}
+

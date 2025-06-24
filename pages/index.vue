@@ -444,14 +444,14 @@ export default {
 							<text class="text">订单处理</text>
 						</view>
 					</uni-grid-item>
-					<uni-grid-item >
+					<uni-grid-item v-if="checkPermi(['bus:apShoppingChildOrder:orderTransferMerchantList'])">
 						<view class="grid-item-box" @click="handlePage(2)">
 							<!-- <uni-icons type="staff-filled" size="30"></uni-icons> -->
 							<image src="/static/images/ddgl.png" mode=""></image>
 							<text class="text">订单管理</text>
 						</view>
 					</uni-grid-item>
-					<uni-grid-item >
+					<uni-grid-item v-if="checkPermi(['bus:apShoppingChildOrder:awaitingPickupList','bus:apShoppingChildOrder:arriveList'])">
 						<view class="grid-item-box" @click="handlePage(3)">
 							<!-- <uni-icons type="color" size="30"></uni-icons> -->
 							<image src="/static/images/ddps.png" mode=""></image>
@@ -459,7 +459,7 @@ export default {
 						</view>
 					</uni-grid-item>
 					<uni-grid-item>
-						<view class="grid-item-box"  @click="handlePage(4)">
+						<view class="grid-item-box" @click="handlePage(4)">
 							<!-- <uni-icons type="settings-filled" size="30"></uni-icons> -->
 							<image src="/static/images/khfw.png" mode=""></image>
 							<text class="text">客户服务</text>
@@ -467,7 +467,7 @@ export default {
 					</uni-grid-item>
 				</uni-grid>
 			</view>
-		<!-- 	<view class="order">
+			<!-- 	<view class="order">
 				<view class="item" v-for="item in dataList" :key="item.id" @click="handlePage(item)">
 					<image :src="item.image" class="cu-avatar xl" mode="widthFix" />
 					<text>{{ item.text }}</text>
@@ -613,7 +613,7 @@ export default {
 					endTime: "2024-12-13 11：31：30",
 				},
 				valId: '',
-				    requiredPermissions: 'bus:apShoppingChildOrder:list'
+				requiredPermissions: 'bus:apShoppingChildOrder:list'
 			};
 		},
 
@@ -630,20 +630,20 @@ export default {
 
 		},
 		computed: {
-		  hasPermissions() {
-		    const all_permission = "*:*:*";
-		    const permissions = this.$store.getters.permissions;
-		    const requiredPermissions = this.requiredPermissions.split(',').map(flag => flag.trim());
-		    return requiredPermissions.some(permissionFlag => {
-		      return permissions.some(permission => {
-		        return all_permission === permission || permission === permissionFlag;
-		      });
-		    });
-		  }
+			hasPermissions() {
+				const all_permission = "*:*:*";
+				const permissions = this.$store.getters.permissions;
+				const requiredPermissions = this.requiredPermissions.split(',').map(flag => flag.trim());
+				return requiredPermissions.some(permissionFlag => {
+					return permissions.some(permission => {
+						return all_permission === permission || permission === permissionFlag;
+					});
+				});
+			}
 		},
 		methods: {
 			handlePage(val) {
-				console.log('val',val);
+				console.log('val', val);
 				this.valId = val
 				if (this.valId == 1) {
 					this.$tab.navigateTo(
@@ -712,8 +712,8 @@ export default {
 					);
 				}
 			},
-			changeGrid(e){
-				console.log('eeee',e);
+			changeGrid(e) {
+				console.log('eeee', e);
 				let {
 					index
 				} = e.detail
@@ -761,16 +761,19 @@ export default {
 		align-items: center;
 		justify-content: center;
 		padding: 15px 0;
-		image{
+
+		image {
 			width: 80rpx;
 			height: 80rpx;
 		}
+
 		.text {
 			text-align: center;
 			font-size: 26rpx;
 			margin-top: 10rpx;
 		}
 	}
+
 	.index {
 		.index-content {
 			width: 100%;

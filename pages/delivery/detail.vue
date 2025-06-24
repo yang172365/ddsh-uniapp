@@ -2,7 +2,7 @@
 	<view class="">
 		<view class="tophead">
 			<h2>订单状态:{{info.pickupStatus|fliterOrderState}}</h2>
-			<view class="bu-l" v-if="info.pickupStatus==1 ||info.pickupStatus==2 " @click.stop="pickupClick">
+			<view class="bu-l" v-if=" checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (info.pickupStatus==1 ||info.pickupStatus==2) " @click.stop="pickupClick" >
 				{{info.pickupStatus==1?'取 货':'到 货'}}
 			</view>
 		</view>
@@ -30,7 +30,7 @@
 					<view class="infoboxa">
 						<view class="info-t">
 							<view class="">
-								订单编号
+								订单号
 							</view>
 							<view class="">
 								{{info.childOrderCode}}
@@ -207,7 +207,7 @@
 														会员价: {{item.vipPrice}} 元 /{{item.specsNum}}{{item.unitName}}
 													</view>
 												</view>
-												<view class="info-top">
+												<view class="info-top" v-if="item.bargainVipPrice">
 													<view class="topsecond" style="color: #000;">
 														特价会员价: {{item.bargainVipPrice}} 元
 														/{{item.specsNum}}{{item.unitName}}
@@ -222,7 +222,7 @@
 															v-if="item.bargainCanBuyQuantity">特价数量:{{item.bargainCanBuyQuantity}}</text>
 													</view>
 												</view>
-												<view class="info-top">
+												<view class="info-top" v-if="item.merchantCouponMoney || item.couponMerchantPayMoney">
 													<view class="topsecond" style="color:#ff7b00;">
 														<text>优惠券优惠:</text>
 														<text style="margin-left: 10rpx;"
@@ -328,7 +328,7 @@
 		</view>
 		<view class="" style="height: 120rpx;" v-if="batchList.length">
 		</view>
-		<view class="listButton" v-if="batchList.length">
+		<view class="listButton" v-if=" checkPermi(['bus:apShoppingChildOrder:deliveryGoodsCance']) && batchList.length" >
 			<!-- 	<view class="bu-l" @click="cargoClick(null,1,true)">
 				批量理货
 			</view> -->
@@ -390,6 +390,10 @@
 					str = '待到货'
 				} else if (val == 4) {
 					str = '配送完成'
+				} else if (val == -1) {
+					str = '未发货'
+				} else if (val == 0) {
+					str = '配送中'
 				}
 				return str
 			}

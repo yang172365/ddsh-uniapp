@@ -6,7 +6,6 @@
 		</view>
 		<view class="top-bu">
 			<u-button type="primary" text="到货" style="width: 45%;margin-top: 30rpx;" @click="but(3)"></u-button>
-			<u-button type="primary" text="发货" style="width: 45%;margin-top: 30rpx;" @click="but(4)"></u-button>
 		</view>
 	</view>
 </template>
@@ -25,7 +24,7 @@
 		methods: {
 			but(num) {
 				this.$tab.navigateTo(
-					'/pages/transfer/index?type=' + num +'&merchantId='+this.merchantId
+					'/pages/transfer/index?type=' + num 
 				);
 			}
 		}

@@ -45,7 +45,7 @@
 						</view>
 						<view class="info-t">
 							<view class="">
-								订单编号
+								订单号
 							</view>
 							<view class="">
 								{{info.billCode}}
@@ -91,7 +91,7 @@
 					<view class="infoboxa">
 						<view class="info-t">
 							<view class="">
-								订单编号
+								订单号
 							</view>
 							<view class="">
 								{{info.childOrderCode}}

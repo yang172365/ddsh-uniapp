@@ -136,7 +136,7 @@
 										<view class="infoboxa">
 											<view class="info-t">
 												<view class="">
-													订单编号
+													订单号
 												</view>
 												<view class="">
 													{{itemd.childOrderCode}}
@@ -182,7 +182,8 @@
 												</view>
 											</view>
 										</view>
-										<view class="bu-list" v-if="itemd.pickupStatus==1 || itemd.pickupStatus==2">
+										<view class="bu-list" v-if="checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (itemd.pickupStatus==1 || itemd.pickupStatus==2)"
+											>
 											<!-- <view class="bu-list"> -->
 											<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
 												@change="checkboxChange">
@@ -193,7 +194,8 @@
 											</u-checkbox-group>
 											<view class="bu-l"
 												@click.stop="type==4 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
-												:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}">
+												:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}"
+												v-if="checkPermi([type==4?'bus:apShoppingChildOrder:arriveGoods':type==3?'bus:apShoppingChildOrder:pickUpGoods':itemd.pickupStatus==1 ?'bus:apShoppingChildOrder:pickUpGoods':'bus:apShoppingChildOrder:arriveGoods'])">
 												{{type==4?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
 											</view>
 										</view>
@@ -210,7 +212,7 @@
 						<view class="infoboxa">
 							<view class="info-t">
 								<view class="">
-									订单编号
+									订单号
 								</view>
 								<view class="">
 									{{itemd.childOrderCode}}
@@ -256,14 +258,15 @@
 								</view>
 							</view>
 						</view>
-						<view class="bu-list" v-if="itemd.pickupStatus==1 || itemd.pickupStatus==2">
+						<view class="bu-list" v-if="checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (itemd.pickupStatus==1 || itemd.pickupStatus==2)">
 							<u-checkbox-group v-model="itemd.checkboxValue" placement="column" @change="checkboxChange">
 								<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
 								</u-checkbox>
 							</u-checkbox-group>
 							<view class="bu-l"
 								@click.stop="stype==2 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
-								:style="{backgroundColor:stype==2 && itemd.pickupStatus!=2?'#ccc':''}">
+								:style="{backgroundColor:stype==2 && itemd.pickupStatus!=2?'#ccc':''}"
+								v-if="checkPermi([itemd.pickupStatus==1 ?'bus:apShoppingChildOrder:pickUpGoods':'bus:apShoppingChildOrder:arriveGoods'])">
 								{{itemd.pickupStatus==1 ?'取 货':'到 货'}}
 							</view>
 						</view>
@@ -276,7 +279,7 @@
 
 
 		</scroll-view>
-		<view class="listButton" v-if="batchList.length">
+		<view class="listButton" v-if="checkPermi(['bus:apShoppingChildOrder:list']) && batchList.length">
 			<view class="bu-l" @click="pickupClick(null,true)">
 				批量取货
 			</view>
@@ -286,7 +289,7 @@
 				<view class="list-itemb-bu" v-for="(item,index) in tidyList" :key="index" @click="todetail(item)">
 					<view class="itemb-title">
 						<view class="titlew" style="width: 100%;">
-							订单编号:{{item.childOrderCode}}
+							订单号:{{item.childOrderCode}}
 						</view>
 						<view class="titlew" style="width: 100%;">
 							口袋号:{{item.childPocketNumber}}
@@ -659,10 +662,10 @@
 				this.orderqueryC.orderType = 2
 				this.orderqueryD.orderType = 2
 			} else if (type == 4) {
-				this.orderquery.orderType = 1
-				this.orderqueryA.orderType = 1
-				this.orderqueryB.orderType = 1
-				this.orderqueryC.orderType = 1
+				this.orderquery.orderType = 2
+				this.orderqueryA.orderType = 2
+				this.orderqueryB.orderType = 2
+				this.orderqueryC.orderType = 2
 			} else if (type == 2) {
 				this.orderquery.orderType = 3
 				this.orderqueryA.orderType = 3
@@ -1294,8 +1297,6 @@
 				this.fncapShoppingChildOrderList()
 			},
 			pickupClick(item, flag = false) {
-				console.log(this.type);
-
 				let merchantLineIdList = []
 				if (flag) {
 					this.batchList.forEach(merchitem => {
@@ -1353,6 +1354,7 @@
 			scanCode() {
 				let that = this
 				uni.scanCode({
+					scanType: ['qrCode'],
 					onlyFromCamera: true, // 只允许从相机扫码
 					success: (res) => {
 						console.log("条码类型：", res.scanType);

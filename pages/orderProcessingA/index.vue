@@ -98,7 +98,7 @@
 										<view class="infoboxa">
 											<view class="info-t">
 												<view class="">
-													订单编号
+													订单号
 												</view>
 												<view class="">
 													{{itemb.childOrderCode}}
@@ -206,7 +206,7 @@
 										{{itema.merchantOrderState|fliterOrderState}}
 									</view>
 									<view class="titlew" style="width: 100%;">
-										订单编号:{{itema.childOrderCode}}
+										订单号:{{itema.childOrderCode}}
 									</view>
 									<view class="titlew">
 										口袋号:{{itema.childPocketNumber}}
@@ -313,7 +313,7 @@
 						<view class="infoboxa">
 							<view class="info-t">
 								<view class="">
-									订单编号
+									订单号
 								</view>
 								<view class="">
 									{{item.childOrderCode}}

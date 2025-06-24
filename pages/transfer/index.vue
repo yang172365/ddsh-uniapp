@@ -1,250 +1,196 @@
 <template>
 	<view class="">
-		<view class="top-bu">
-			<u-button type="primary" text="配送商户筛选" style="width: 30%;margin-top: 30rpx;"
+		<view class="top-bu" v-if="type!=100">
+			<u-button type="warning" text="配送商户筛选" style="width: 30%;margin-top: 30rpx;"
 				@click="fulterClick(1)"></u-button>
-
 		</view>
-		<view style="padding: 20rpx 40rpx;">
-			<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
-				<view class="list-item">
-					<view class="">
-						送货商户名称:{{item.specsMerchantName}}
-					</view>
-					<view class="itedis">
-						<u-button type="primary" text="联系商家" style="width: 140rpx;margin: 0;"></u-button>
-						<view class="">
-							共7单
-						</view>
-					</view>
-					<view class="itedis">
-						<view class="">
-							商家地址
-						</view>
-						<u-button type="primary" text="导航" style="width: 140rpx;margin: 0;"></u-button>
-						<view @click="arrClick(index,item)">
-							<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
-						</view>
-					</view>
-				</view>
-				<view class="" v-for="(itema,indexa) in item.goodsList"
-					v-if="item.arrFlag && (type==6 || type==3 || type==4) " :key="indexa">
-					<view class="list-itema">
-						<view>
-							取货商户名称:{{itema.foodName}}
-						</view>
-						<view class="itedis">
-							<u-button type="primary" text="联系商家" style="width: 140rpx;margin: 0;"></u-button>
-							<view class="">
-								共5单
+		<scroll-view class="listscroll"
+			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
+			scroll-y="true" :show-scrollbar="false" scroll-with-animation @scrolltolower="scrolltolower">
+			<view style="padding: 20rpx 40rpx;">
+				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
+					<view class="list-item">
+						<view class="" @click="arrClick(index,item)">
+							<view class="itedis">
+								<view class="specsMerchantName" style="width: 50%;">{{item.orderMerchantName}}</view>
+								<view class="" style="color: #9B9B9B;">
+									共{{item.orderCount}}单
+								</view>
+								<view class="contact" @click.stop="handlePhone(item)">
+									联系商家
+								</view>
+								<view>
+									<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20"
+										color="#000"></u-icon>
+								</view>
 							</view>
-						</view>
-						<view>
-							到货商户地址:{{itema.foodName}}
-						</view>
-						<view class="itedis">
-							<u-button type="primary" text="导航" style="width: 140rpx;margin: 0;"></u-button>
-							<view @click="arrClickA(index,indexa,itema)">
-								<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
+							<view class="itedis">
+								<view class="specsMerchantName">
+
+									{{item.orderMerchantAddress}}
+								</view>
+								<view class="contact" @click.stop="handlenavigation(item)">
+									导航
+								</view>
+
 							</view>
 						</view>
 					</view>
-						<view class="listB" v-for="(itemb,indexb) in itema.reachList" v-if="itema.arrFlag" :key="indexb"
-						@click="listbClick(itemb)">
-					
-						<view class="list-itemb-bu">
-							<view class="itemb-title">
-								<view class="titlew" style="width: 65%;">
-									订单编号:{{itemb.childOrderCode}}
+					<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
+						<view class="list-itema" @click="arrClickA(index,indexa,itema)">
+							<view class="itedis">
+								<view class="specsMerchantName">
+									{{itema.deliveryMerchantName}}
 								</view>
-								<view class="titlew">
-									口袋号:{{itemb.childPocketNumber}}
+								<view class="" style="color: #9B9B9B;">
+									共{{itema.orderCount}}单
 								</view>
-								<view class="titlew" style="width: 65%;">
-									备注:{{itemb.specsRemark}}
+								<view class="contact" @click.stop="handlePhone(itema)">
+									联系商家
 								</view>
-								<view class="titlew">
-									数量:{{itemb.quantity}}
+
+							</view>
+							<view class="itedis">
+								<view class="specsMerchantName">
+									{{itema.deliveryMerchantAddress}}
 								</view>
-								<view class="titlew" style="width: 100%;">
-									理货时间:{{itemb.computeTime}}
+								<view class="contact" @click.stop="handlenavigation(itema)">
+									导航
+								</view>
+								<view>
+									<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20"
+										color="#000"></u-icon>
 								</view>
 							</view>
-							<view
-								style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-								<view class="">
-									<u-checkbox-group v-model="itemb.checkboxValue" placement="column"
-										@change="checkboxChange">
-										<u-checkbox :customStyle="{marginBottom: '8px'}">
-										</u-checkbox>
-									</u-checkbox-group>
-								</view>
-								<view class="bu-list">
-									<view class="bu-l" @click.stop="cargoClick(itemb)">
-										理 货
+							<view class="dottedline" v-if="!itema.arrFlag"></view>
+						</view>
+						<view class="list-arrived" v-for="(itemc,indexc) in itema.reachList" v-if="itema.arrFlag"
+							:key="indexc" @click.stop="arrClickB(index,indexa,indexc,itemc)">
+							<view class="reachboxinside">
+								<view class="itedis">
+									<view class="specsMerchantName" style="width: 70%;">
+										{{itemc.deliveryMerchantName}}
 									</view>
-									<view class="bu-l" @click.stop="cancelClick(itemb)">
-										作 废
+									<view class="" style="color: #9B9B9B;">
+										共{{itemc.orderCount}}单
+									</view>
+									<view>
+										<u-icon :name="!itemc.arrFlag?'arrow-down':'arrow-up'" size="20"
+											color="#000"></u-icon>
 									</view>
 								</view>
-							</view>
-						</view>
-					</view>
-				</view>
-				<view class="listB" v-for="(itema,indexa) in item.goodsList"
-					v-if="item.arrFlag && (type==7 || type==5 ||type==1)" :key="indexa" @click="todetail(itema)">
-					<view class="list-itemb-bu">
-						<view class="itemb-title">
-							<view class="titlew" style="width: 100%;">
-								订单状态:{{itema.merchantOrderState|fliterOrderState}}
-							</view>
-							<view class="titlew" style="width: 65%;">
-								订单编号:{{itema.childOrderCode}}
-							</view>
-							<view class="titlew">
-								口袋号:{{itema.childPocketNumber}}
-							</view>
-							<view class="titlew" style="width: 100%;">
-								发货时间:{{itema.deliveryTime}}
-							</view>
-						</view>
-						<view
-							style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-							<view class="">
-								<u-checkbox-group placement="column" @change="checkboxChange">
-									<u-checkbox :customStyle="{marginBottom: '8px'}">
-									</u-checkbox>
-								</u-checkbox-group>
-							</view>
-							<view class="bu-list">
-								<view class="bu-l">
-									发 货
+								<view class="itedis">
+									<view class="specsMerchantName" style="width: 100%;">
+										{{itemc.deliveryMerchantAddress}}
+									</view>
 								</view>
-								<view class="bu-l">
-									打 印
+								<view class="itedis">
+									<view class="contact" @click.stop="handlePhone(itemc)">
+										联系商家
+									</view>
+									<view class="contact" @click.stop="handlenavigation(itemc)">
+										导航
+									</view>
+									<!-- 	<view class="contact" @click.stop="pickupClick(itemc)">
+										{{type==4?'到货':'取货'}}
+									</view> -->
+									<!-- 		<view class="contact" v-if="type!=4" @click.stop="scanCode(itemc)">
+										扫一扫取货
+									</view> -->
 								</view>
 							</view>
-						</view>
-					</view>
-				</view>
-
-			</view>
-		</view>
-		<u-popup :show="tidyshow" @close="tidyclose" @open="tidyopen" mode="center" :round="20">
-			<view class="tidybox">
-				<view class="list-itemb-bu" v-for="(item,index) in 3" :key="index" @click="todetail(item)">
-					<view class="itemb-title">
-						<view class="titlew" style="width: 100%;">
-							订单编号:{{item.childOrderCode}}
-						</view>
-						<view class="titlew" style="width: 100%;">
-							口袋号:{{item.childOrderCode}}
-						</view>
-						<view class="titlew" style="width: 100%;">
-							位置:{{item.childPocketNumber}}
-						</view>
-						<view class="titlew">
-							待取货:{{item.quantity}}
-						</view>
-						<view class="titlew" style="width: 100%;">
-							发货时间:{{item.computeTime}}
-						</view>
-						<view class="titlew" style="width: 100%;">
-							到货时间:{{item.computeTime}}
-						</view>
-					</view>
-					<view
-						style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-						<!-- 		<view class="">
-							<u-checkbox-group placement="column" @change="checkboxChange">
-								<u-checkbox :customStyle="{marginBottom: '8px'}">
-								</u-checkbox>
-							</u-checkbox-group>
-						</view> -->
-						<view class="bu-list">
-							<view class="bu-l">
-								取 货
+							<view class="lista-arrived" v-if="itemc.arrFlag" v-for="(itemd,indexd) in itemc.reachLista"
+								:key="indexd">
+								<view class="cardtop"></view>
+								<view class="reachboxinsidea">
+									<view class="infoboxa">
+										<view class="info-t">
+											<view class="">
+												商家商户名称
+											</view>
+											<view class="">
+												{{itemd.merchantName}}
+											</view>
+										</view>
+										<view class="info-t">
+											<view class="">
+												订单号
+											</view>
+											<view class="">
+												{{itemd.childOrderCode}}
+											</view>
+										</view>
+										<view class="info-t">
+											<view class="">
+												口袋号
+											</view>
+											<view class="">
+												{{itemd.childPocketNumber}}
+											</view>
+										</view>
+										<view class="info-t">
+											<view class="">
+												位置
+											</view>
+											<view class="">
+												{{itemd.optPosition}}
+											</view>
+										</view>
+										<view class="info-t">
+											<view class="">
+												{{itemd.pickupStatus==1?'待取货':itemd.pickupStatus==2?'待到货':itemd.pickupStatus==4?'单条线路配送完成':''}}
+											</view>
+											<view class="">
+											</view>
+										</view>
+										<view class="info-t">
+											<view class="">
+												发货时间
+											</view>
+											<view class="">
+												{{itemd.deliveryTime}}
+											</view>
+										</view>
+										<view class="info-t">
+											<view class="">
+												到货时间
+											</view>
+											<view class="">
+												{{itemd.arriveTime}}
+											</view>
+										</view>
+									</view>
+									<view class="bu-list"
+										v-if="checkPermi(['bus:apShoppingChildOrder:changeOptPosition']) ">
+										<!-- <view class="bu-list"> -->
+										<view class="bu-l" @click.stop="positionChange(itemd)">
+											位置切换
+										</view>
+									</view>
+								</view>
 							</view>
-							<!-- 			<view class="bu-l">
-								作 废
-							</view> -->
 						</view>
-					</view>
-				</view>
 
-			</view>
-		</u-popup>
-		<u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
-			<view class="tidyboxA">
-				<view class="" style="display: flex;">
-					<u-button type="primary" text="路线筛选" style="width: 30%;margin-top: 30rpx;"
-						@click="filterRoute"></u-button>
-					<u-button type="primary" text="重 置" style="width: 30%;margin-top: 30rpx;" @click="reset"></u-button>
-					<u-button type="primary" text="全 选" style="width: 30%;margin-top: 30rpx;"></u-button>
-				</view>
-				<view class="routeList">
-					<view class="">
-						路线名称:
-					</view>
-					<view style="display: flex;align-items: baseline;justify-content: space-between;">
-						<view class="">
-							订单数量:
-						</view>
-						<u-checkbox-group placement="column" @change="checkboxChange">
-							<u-checkbox :customStyle="{marginBottom: '8px'}">
-							</u-checkbox>
-						</u-checkbox-group>
-					</view>
-					<view class="">
-						<view class="">
-							开始节点名称::
-						</view>
-						<view class="">
-							节点地址:
-						</view>
-					</view>
-					<view class="">
-						<view class="">
-							到达节点名称::
-						</view>
-						<view class="">
-							节点地址:
-						</view>
 					</view>
 				</view>
-				<!-- 		<u--form labelPosition="left" :model="query" ref="uForm">
-					<view class="" v-if="ddtype==1">
-						<u-form-item label="商家归属:" borderBottom @click="sjClick">
-							<u--input v-model="query.areaIdName" disabledColor="#ffffff" placeholder="请选择商家归属"
-								border="none"></u--input>
-							<u-icon slot="right" name="arrow-right"></u-icon>
-						</u-form-item>
-						<u-form-item label="商家名称:" borderBottom>
-							<u--input v-model="query.merchantName" placeholder="请输入商家名称" border="none"></u--input>
-						</u-form-item>
-					</view>
-				</u--form> -->
+				<view class="moret" v-if="mFlag">
+					暂无更多
+				</view>
 			</view>
-		</u-popup>
+		</scroll-view>
 		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
 			<view class="tidyboxA">
-				<h3>路线筛选</h3>
+				<h3>配送商户筛选</h3>
 				<u--form labelPosition="left" :model="query" ref="uForm">
 					<view class="">
-						<u-form-item label="开始节点:" borderBottom @click="sjClick">
-							<u--input v-model="query.areaIdName" disabledColor="#ffffff" placeholder="请选择开始节点"
-								border="none"></u--input>
-							<u-icon slot="right" name="arrow-right"></u-icon>
-						</u-form-item>
-						<u-form-item label="到达节点:" borderBottom>
-							<u--input v-model="query.areaIdNameA" disabledColor="#ffffff" placeholder="请选择到达节点"
-								border="none"></u--input>
-							<u-icon slot="right" name="arrow-right"></u-icon>
+						<u-form-item label="商户名称:" borderBottom>
+							<u--input v-model="query.deliveryMerchantName" disabledColor="#ffffff"
+								placeholder="请输入配送商户名称" border="none"></u--input>
 						</u-form-item>
 					</view>
 				</u--form>
-				<view class="" style="display: flex;">
-					<u-button type="primary" text="确 定" style="width: 30%;margin-top: 30rpx;"
+				<view class="" style="display: flex;margin-bottom: 20rpx;">
+					<u-button type="primary" text="查 询" style="width: 30%;margin-top: 30rpx;"
 						@click="filterRoute"></u-button>
 					<u-button type="primary" text="重 置" style="width: 30%;margin-top: 30rpx;" @click="reset"></u-button>
 				</view>
@@ -252,7 +198,7 @@
 		</u-popup>
 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
 			<view class="tidyboxB">
-				<h4 style="margin-bottom: 10rpx;">理货：商品规格位置输入(可以为空)</h4>
+				<h4 style="margin-bottom: 10rpx;">位置切换：位置输入(可以为空)</h4>
 				<u--textarea style="margin-bottom: 30rpx;" v-model="tidyUp.tidyUpRemarkvalue"
 					placeholder="请输入放置位置"></u--textarea>
 				<view class="subtitle" @click="subClick">
@@ -260,36 +206,22 @@
 				</view>
 			</view>
 		</u-popup>
-		<u-picker :show="show" ref="uPicker" keyName="label" :defaultIndex="[0]" :loading="loading" :columns="columns"
-			@confirm="confirm" @change="changeHandler" @cancel="show=false"></u-picker>
-		<u-calendar :show="calendarshow" mode="range" @confirm="calendarconfirm" @close="calendarclose"></u-calendar>
 	</view>
 </template>
 
 <script>
 	import {
-		allAreaList,
-		getAllStreets,
-		levelOneTreeData,
-		levelTwoTreeData,
-		flevelOneTreeData,
-		flevelTwoTreeData,
-		apShoppingChildOrderList,
-		DetailOneList,
-		commodityList,
-		DetailTwoList,
-		commoditySpecsList,
-		compute,
-		delivery,
-		cance,
+		orderTransferMerchantList,
+		orderTransferList,
+		orderTransferTwoList,
+		orderTransferThreeList,
+		changeOptPosition
 	} from "@/api/system/userOrder"
-	import {
-		getDicts,
-	} from "@/api/system/bus"
 	export default {
 		data() {
 			return {
 				list: [],
+				listA: [],
 				checkboxValue: [],
 				tidyshow: false,
 				tidyshowA: false,
@@ -298,23 +230,7 @@
 				tidyshowD: false,
 				type: '',
 				query: {
-					merchantName: '',
-					areaIdList: [],
-					areaIdName: '',
-					areaIdNameA: '',
-					commodityCategoryName: '',
-					commodityCategoryType: '',
-					commoditySuperiorCategoryName: '',
-					commoditySuperiorCategoryId: '',
-					commoditySubordinateCategoryName: '',
-					commoditySubordinateCategoryId: '',
-					commoditySuperiorCategoryNameA: '',
-					commoditySuperiorCategoryIdA: '',
-					commoditySubordinateCategoryNameA: '',
-					commoditySubordinateCategoryIdA: '',
-					commodityName: '',
-					commodityType: '',
-					foodName: '',
+					deliveryMerchantName: '',
 				},
 				show: false,
 				columns: [],
@@ -327,26 +243,54 @@
 					pageNum: 1,
 					pageSize: 10,
 					orderType: '',
+					lat: '',
+					lng: '',
 				},
 				orderqueryA: {
 					pageNum: 1,
 					pageSize: 10,
 					orderType: '',
-					specsMerchantId: ''
+					startNodeId: '',
+					lat: '',
+					lng: '',
 				},
 				orderqueryB: {
 					pageNum: 1,
 					pageSize: 10,
 					orderType: '',
-					specsMerchantId: '',
-					commodityId: ''
+					startNodeId: '',
+					startMerchantId: '',
+					lat: '',
+					lng: '',
 				},
 				orderqueryC: {
 					pageNum: 1,
 					pageSize: 10,
 					orderType: '',
-					specsMerchantId: '',
-					commodityId: ''
+					startNodeId: '',
+					startMerchantId: '',
+					endNodeId: '',
+					lat: '',
+					lng: '',
+				},
+				orderqueryD: {
+					pageNum: 1,
+					pageSize: 10,
+					orderType: '',
+					startNodeId: '',
+					startMerchantId: '',
+					endNodeId: '',
+					endMerchantId: '',
+					lat: '',
+					lng: '',
+				},
+				orderqueryE: {
+					pageNum: 1,
+					pageSize: 10,
+					keyword: '',
+					lat: '',
+					lng: '',
+					type: 1
 				},
 				spaceinfo: {
 					specsName: '',
@@ -361,148 +305,117 @@
 					tidyUpRemarkvalue: '',
 				},
 				calendarTitle: '日期范围',
-				calendarshow: false
+				calendarshow: false,
+				tidyList: [],
+				latitude: '',
+				longitude: '',
+				isPointDelivery: false,
+				selectList: [],
+				selectListmFlag: false,
+				selectIdlist: [],
+				seleFlag: false,
+				childOrderId: '',
+				batchList: [],
+				allTotal: 0,
+				mFlag: false,
+				childquery: {
+					pageNum: 1,
+					pageSize: 10,
+				},
+				stype: '',
+				merchantLineIdList: [],
+				merchantLineId: ''
 			}
 		},
 		onLoad(op) {
-			console.log(op);
 			const type = op.type;
 			this.type = op.type;
 			let title = '';
 			switch (type) {
 				case '1':
-					title = '订单信息';
+					title = '配送订单信息查看';
 					break;
 				case '2':
-					title = '历史订单信息';
+					title = '历史配送订单信息查看';
 					break;
 				case '3':
-					title = '理货信息';
+					title = '订单中转(到货)';
 					break;
 				case '4':
-					title = '历史理货信息';
-					break;
-				case '5':
-					title = '待取货订单信息';
-					break;
-				case '6':
-					title = '订单处理(理货)';
-					break;
-				case '7':
-					title = '订单处理(发货)';
+					title = '订单中转(发货)';
 					break;
 				default:
 					title = '默认标题';
 					break;
 			}
-			if (type == 6) {
+			if (type == 3) {
 				this.orderquery.orderType = 1
 				this.orderqueryA.orderType = 1
 				this.orderqueryB.orderType = 1
 				this.orderqueryC.orderType = 1
-			} else if (type == 7) {
+				this.orderqueryD.orderType = 1
+			} else if (type == 1) {
 				this.orderquery.orderType = 2
 				this.orderqueryA.orderType = 2
-			} else if (type == 5) {
+				this.orderqueryB.orderType = 2
+				this.orderqueryC.orderType = 2
+				this.orderqueryD.orderType = 2
+			} else if (type == 2) {
 				this.orderquery.orderType = 3
 				this.orderqueryA.orderType = 3
-			} else if (type == 3) {
-				this.orderquery.orderType = 4
-				this.orderqueryA.orderType = 4
-				this.orderqueryB.orderType = 4
-				this.orderqueryC.orderType = 4
-			} else if (type == 1) {
-				this.orderquery.orderType = 5
-				this.orderqueryA.orderType = 5
-			} else if (type == 4) {
-				this.orderquery.orderType = 6
-				this.orderqueryA.orderType = 6
-				this.orderqueryB.orderType = 6
-				this.orderqueryC.orderType = 6
-			} else if (type == 2) {
-				this.orderquery.orderType = 7
-				this.orderqueryA.orderType = 7
+				this.orderqueryB.orderType = 3
+				this.orderqueryC.orderType = 3
+				this.orderqueryD.orderType = 3
 			}
 			uni.setNavigationBarTitle({
 				title
 			});
 			this.fncapShoppingChildOrderList()
 		},
-		filters: {
-			fliterOrderState(val) {
-				let str = ''
-				if (val == 1) {
-					str = '待支付'
-				} else if (val == 2) {
-					str = '待处理'
-				} else if (val == 3) {
-					str = '待发货'
-				} else if (val == 4) {
-					str = '待取货'
-				} else if (val == 5) {
-					str = '配送中'
-				} else if (val == 6) {
-					str = '已入库'
-				} else if (val == 7) {
-					str = '待自提'
-				} else if (val == 8) {
-					str = '待到家'
-				} else if (val == 9) {
-					str = '已完成'
-				} else if (val == 30) {
-					str = '已到货'
-				} else if (val == 98) {
-					str = '已关闭'
-				} else if (val == 99) {
-					str = '支付失败'
-				}
-				return str
-			}
-		},
 		methods: {
 			fncapShoppingChildOrderList() {
-				apShoppingChildOrderList(this.orderquery).then(res => {
+				let query = {
+					...this.orderquery,
+					...this.query
+				}
+				orderTransferMerchantList(query).then(res => {
 					if (res.code == 200) {
 						this.list = res.rows
+						this.allTotal = res.total
 					}
 				})
 			},
-			but(num) {
-				this.$tab.navigateTo(
-					'/pages/orderProcessingA/index?type=' + num
-				);
-			},
 			arrClick(index, item) {
 				if (!this.list[index]['arrFlag']) {
-					this.orderqueryA.specsMerchantId = item.specsMerchantId
-					let api = this.type == 6 || this.type == 3 || this.type == 4 ? DetailOneList : DetailTwoList;
-					api(this.orderqueryA).then(res => {
+					this.orderqueryA.oneId = item.orderMerchantId
+					let query = {
+						...this.orderqueryA,
+						...this.query
+					}
+					orderTransferList(query).then(res => {
 						if (res.code == 200) {
 							this.$set(this.list[index], 'goodsList', res.rows)
 						}
 					})
 				}
 				this.$set(this.list[index], 'arrFlag', !this.list[index]['arrFlag'])
-
 			},
 			arrClickA(index, indexA, item) {
 				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
-					this.orderqueryB.specsMerchantId = item.specsMerchantId
-					this.orderqueryB.commodityId = item.commodityId
-					commodityList(this.orderqueryB).then(res => {
+					console.log('item', item);
+					this.orderqueryB.oneId = item.oneId
+					this.orderqueryB.twoId = item.deliveryMerchantId
+					let query = {
+						...this.orderqueryB,
+						...this.query
+					}
+					orderTransferTwoList(query).then(res => {
 						if (res.code == 200) {
 							// this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
-							this.$set(this.list[index]['goodsList'][indexA], 'reachList', [{
-								arrFlag: false
-							}, {
-								arrFlag: false
-							}, {
-								arrFlag: false
-							}])
+							this.$set(this.list[index]['goodsList'][indexA], 'reachList', res.rows)
 						}
 					})
 				}
-				console.log(this.list[index]['goodsList'][indexA]);
 				this.$set(this.list[index]['goodsList'][indexA], 'arrFlag', !this.list[index]['goodsList'][
 					indexA
 				][
@@ -510,7 +423,21 @@
 				])
 			},
 			arrClickB(index, indexA, indexB, item) {
-				console.log(index, indexA, indexB, item);
+				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
+					this.orderqueryC.oneId = item.oneId
+					this.orderqueryC.twoId = item.twoId
+					this.orderqueryC.pickUpMerchantId = item.merchantLineId
+					let query = {
+						...this.orderqueryC,
+						...this.query
+					}
+					orderTransferThreeList(query).then(res => {
+						if (res.code == 200) {
+							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'reachLista', res
+								.rows)
+						}
+					})
+				}
 				this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'arrFlag', !this.list[index][
 					'goodsList'
 				][
@@ -518,27 +445,6 @@
 				]['reachList'][indexB][
 					'arrFlag'
 				])
-			},
-			checkboxChange(e) {
-				console.log(e);
-				console.log(this.checkboxValue);
-				console.log(this.list);
-			},
-			listbClick(item) {
-				// this.orderqueryB.specsMerchantId = item.specsMerchantId
-				// this.orderqueryB.commodityId = item.commodityId
-				// this.orderqueryB.specsId = item.specsId
-				// this.spaceinfo.specsName = item.specsName
-				// this.spaceinfo.unitName = item.unitName
-				// this.spaceinfo.bargainVipPrice = item.bargainVipPrice
-				// commoditySpecsList(this.orderqueryB).then(res => {
-				// 	console.log('res', res);
-				// 	if (res.code == 200) {
-				// 		this.spaceinfo.list = res.rows
-				// 		this.tidyshow = true
-				// 	}
-				// })
-				this.tidyshow = true
 			},
 			tidyclose() {
 				this.tidyshow = false
@@ -549,9 +455,11 @@
 			},
 			tidycloseB() {
 				this.tidyshowB = false
+				this.tidyUp.tidyUpRemarkvalue = ''
 			},
 			tidycloseC() {
 				this.tidyshowC = false
+				this.seleFlag = false
 			},
 			tidycloseD() {
 				this.tidyshowD = false
@@ -561,349 +469,266 @@
 			tidyopenB() {},
 			tidyopenC() {},
 			tidyopenD() {},
-			todetail(item) {
-				console.log(item);
-				this.$tab.navigateTo(
-					'/pages/delivery/detail?childOrderId=' + item.childOrderId + '&orderType=' + this
-					.orderqueryA.orderType
-				);
-			},
 			fulterClick(ddtype) {
 				this.ddtype = ddtype
-				if (ddtype == 4) {
-					this.calendarshow = true
-					return false
-				}
 				this.qnum = ''
-				this.tidyshowA = true
-
-			},
-			confirm(value) {
-				console.log(value);
-				console.log(this.ntype);
-				console.log(this.changeFlag);
-				if (this.changeFlag) {
-					this.query.areaIdName = value.value.map(item => item.label).join('/');
-					value.value.forEach(item => {
-						this.query.areaIdList.push(item.value)
-					})
-				} else {
-					if (this.ntype == 1) {
-						this.query.commodityCategoryName = value.value[0].label
-						this.query.commodityCategoryType = value.value[0].value
-					} else if (this.ntype == 2) {
-						this.qnum = value.value[0].value
-						this.query.commoditySuperiorCategoryName = value.value[0].label
-						this.query.commoditySuperiorCategoryId = value.value[0].value
-						this.query.commoditySubordinateCategoryName = ''
-						this.query.commoditySubordinateCategoryId = ''
-					} else if (this.ntype == 3) {
-						this.query.commoditySubordinateCategoryName = value.value[0].label
-						this.query.commoditySubordinateCategoryId = value.value[0].value
-					} else if (this.ntype == 4) {
-						this.qnum = value.value[0].value
-						this.query.commoditySuperiorCategoryNameA = value.value[0].label
-						this.query.commoditySuperiorCategoryIdA = value.value[0].value
-						this.query.commoditySubordinateCategoryNameA = ''
-						this.query.commoditySubordinateCategoryIdA = ''
-					} else if (this.ntype == 5) {
-						this.query.commoditySubordinateCategoryNameA = value.value[0].label
-						this.query.commoditySubordinateCategoryIdA = value.value[0].value
-					}
-				}
-				console.log(this.query);
-				this.show = false
-
-			},
-			changeHandler(e) {
-				const {
-					columnIndex,
-					index,
-					indexs,
-					// 微信小程序无法将picker实例传出来，只能通过ref操作
-					picker = this.$refs.uPicker
-				} = e
-				if (this.changeFlag) {
-					// 模拟网络请求
-					uni.$u.sleep(500).then(() => {
-						let list1 = []
-						let list2 = []
-						let list3 = [{
-							label: '全部',
-							value: 0
-						}]
-						this.allList[indexs[0]].children.forEach((itema, indexa) => {
-							list1.push({
-								label: itema.label,
-								value: itema.value,
-							})
-							if (indexa == indexs[1]) {
-								itema.children.forEach((itemb, indexb) => {
-									list2.push({
-										label: itemb.label,
-										value: itemb.value,
-									})
-									if (indexb == indexs[2]) {
-										getAllStreets(itemb.value).then(resa => {
-											if (resa.code == 200) {
-												resa.data.forEach((itemc,
-													indexc) => {
-													list3.push({
-														label: itemc
-															.label,
-														value: itemc
-															.value,
-													})
-												})
-											}
-										})
-									}
-								})
-							}
-						})
-						this.$refs.uPicker.setColumnValues(1, list1)
-						this.$refs.uPicker.setColumnValues(2, list2)
-						this.$refs.uPicker.setColumnValues(3, list3)
-						this.loading = false
-					})
-				}
-			},
-			sjClick() {
-				this.show = true
-				this.changeFlag = true
-				uni.hideKeyboard();
-				allAreaList().then(res => {
-					if (res.code == 200) {
-						this.allList = res.data
-						let list0 = []
-						let list1 = []
-						let list2 = []
-						let list3 = [{
-							label: '全部',
-							value: 0
-						}]
-						res.data.forEach((item, index) => {
-							list0.push({
-								label: item.label,
-								value: item.value,
-							})
-							if (index == 0) {
-								item.children.forEach((itema, indexa) => {
-									list1.push({
-										label: itema.label,
-										value: itema.value,
-									})
-									if (indexa == 0) {
-										itema.children.forEach((itemb, indexb) => {
-											list2.push({
-												label: itemb.label,
-												value: itemb.value,
-											})
-											if (indexb == 0) {
-												getAllStreets(itemb.value).then(resa => {
-													if (resa.code == 200) {
-														resa.data.forEach((itemc,
-															indexc) => {
-															list3.push({
-																label: itemc
-																	.label,
-																value: itemc
-																	.value,
-															})
-														})
-													}
-												})
-											}
-										})
-									}
-								})
-							}
-
-						})
-						// this.columns[0] = list0
-						this.$refs.uPicker.setColumnValues(0, list0)
-						this.$refs.uPicker.setColumnValues(1, list1)
-						this.$refs.uPicker.setColumnValues(2, list2)
-						this.$refs.uPicker.setColumnValues(3, list3)
-					}
-
-				})
-
-			},
-			sjClickA(ntype) {
-				this.columns = []
-				this.ntype = ntype
-				this.show = true
-				this.changeFlag = false
-				uni.hideKeyboard();
-				if (ntype == 1) {
-					let api = 'commodity_type'
-					getDicts(api).then(res => {
-						console.log('res', res);
-						if (res.code == 200) {
-							let list0 = []
-							res.data.forEach(item => {
-								list0.push({
-									label: item.dictLabel,
-									value: item.dictValue,
-								})
-							})
-							this.$refs.uPicker.setColumnValues(0, list0)
-						}
-					})
-				} else if (ntype == 2) {
-					levelOneTreeData().then(res => {
-						console.log('res', res);
-						if (res.code == 200) {
-							let list0 = []
-							res.data.forEach(item => {
-								list0.push({
-									label: item.label,
-									value: item.value,
-								})
-							})
-							this.$refs.uPicker.setColumnValues(0, list0)
-						}
-					})
-				} else if (ntype == 3) {
-					levelTwoTreeData(this.qnum).then(res => {
-						if (res.code == 200) {
-							let list0 = []
-							res.data.forEach(item => {
-								list0.push({
-									label: item.label,
-									value: item.value,
-								})
-							})
-							this.$refs.uPicker.setColumnValues(0, list0)
-						}
-					})
-				} else if (ntype == 4) {
-					flevelOneTreeData().then(res => {
-						if (res.code == 200) {
-							let list0 = []
-							res.data.forEach(item => {
-								list0.push({
-									label: item.label,
-									value: item.value,
-								})
-							})
-							this.$refs.uPicker.setColumnValues(0, list0)
-						}
-					})
-				} else if (ntype == 5) {
-					flevelTwoTreeData(this.qnum).then(res => {
-						if (res.code == 200) {
-							let list0 = []
-							res.data.forEach(item => {
-								list0.push({
-									label: item.label,
-									value: item.value,
-								})
-							})
-							this.$refs.uPicker.setColumnValues(0, list0)
-						}
-					})
-				}
-			},
-			cargoClick(item) {
-				console.log(this.list);
-				const specsIdList = []
-				this.list.forEach(item => {
-					item.goodsList.forEach(itema => {
-						itema.detailList.forEach(itemb => {
-							console.log('itemb', typeof itemb.checkboxValue);
-							// console.log('itemb', itemb.checkboxValue.length);
-							console.log('itemb', itemb.checkboxValue);
-							if (itemb.checkboxValue?.length) {
-								specsIdList.push(itemb.specsId)
-							}
-						})
-					})
-				})
-				console.log('specsIdList', specsIdList);
-				// this.tidyUp.childOrderId = item.childOrderId
-				// this.tidyUp.specsId = item.specsId
-				// this.tidyshowB = true
-			},
-			cancelClick(item) {
-				console.log(item);
+				this.tidyshowC = true
 			},
 			subClick() {
-				compute(this.tidyUp).then(res => {
-					console.log('res', res);
+				changeOptPosition({
+					merchantLineId: this.merchantLineId,
+					optPosition: this.tidyUp.tidyUpRemarkvalue
+				}).then(res => {
+					if (res.code == 200) {
+						uni.showToast({
+							title: '切换成功',
+							icon: "none"
+						})
+						this.tidyshowB = false
+						this.tidyUp.tidyUpRemarkvalue = ''
+						this.list = []
+						this.orderquery.pageNum = 1
+						this.orderqueryA.pageNum = 1
+						this.orderqueryB.pageNum = 1
+						this.orderqueryC.pageNum = 1
+						this.orderqueryD.pageNum = 1
+						this.fncapShoppingChildOrderList()
+					}
 				})
 			},
 			reset() {
-				this.query = {
-					merchantName: '',
-					areaIdList: [],
-					areaIdName: '',
-					commodityCategoryName: '',
-					commodityCategoryType: '',
-					commoditySuperiorCategoryName: '',
-					commoditySuperiorCategoryId: '',
-					commoditySubordinateCategoryName: '',
-					commoditySubordinateCategoryId: '',
-					commodityName: '',
-					commodityType: '',
-					foodName: '',
-				}
-				this.qnum = ''
-			},
-			calendarconfirm(e) {
-				this.calendarTitle = e[0] + '~' + e[e.length - 1]
-				this.calendarshow = false
-			},
-			calendarclose() {
-				this.calendarshow = false
+				this.query.deliveryMerchantName = ''
+				this.tidyshowC = false
+				this.list = []
+				this.orderquery.pageNum = 1
+				this.orderqueryA.pageNum = 1
+				this.orderqueryB.pageNum = 1
+				this.orderqueryC.pageNum = 1
+				this.orderqueryD.pageNum = 1
+				this.fncapShoppingChildOrderList()
 			},
 			filterRoute() {
-				console.log(1111111);
-				this.tidyshowC=true
+				this.tidyshowC = false
+				this.list = []
+				this.orderquery.pageNum = 1
+				this.orderqueryA.pageNum = 1
+				this.orderqueryB.pageNum = 1
+				this.orderqueryC.pageNum = 1
+				this.orderqueryD.pageNum = 1
+				this.fncapShoppingChildOrderList()
+				// this.tidyshowC = false
+				// this.tidyshowA = true
+			},
+			handlePhone(val) {
+				if (!val.deliveryMerchantPhone) {
+					uni.showToast({
+						title: '该商户暂无联系方式',
+						icon: 'none'
+					})
+					return
+				}
+				uni.makePhoneCall({
+					phoneNumber: val.deliveryMerchantPhone,
+					success(res) {
+						console.log(res, 's')
+					},
+				})
+			},
+			handlenavigation(val) {
+				console.log(val);
+				if (!val.deliveryMerchantLat || !val.deliveryMerchantLng) {
+					uni.showToast({
+						title: '该商户暂无地址导航',
+						icon: 'none'
+					})
+					return
+				}
+				uni.openLocation({
+					latitude: val.deliveryMerchantLat * 1,
+					longitude: val.deliveryMerchantLng * 1,
+					scale: 18,
+					name: val.merchantName,
+					address: val.deliveryMerchantAddress,
+					success: () => {
+						console.log('地图导航已打开');
+					},
+					fail: (error) => {
+						console.error('打开地图导航失败', error);
+					}
+				});
+			},
+			scrolltolower() {
+				if (this.type != 100) {
+					if (this.list.length < this.allTotal) {
+						this.orderquery.pageNum++
+						let api = this.type == 4 ? arriveList : awaitingPickupList
+						api(this.orderquery).then(res => {
+							if (res.code == 200) {
+								this.list = this.list.concat(res.rows)
+							}
+						})
+					} else {
+						this.mFlag = true
+					}
+				} else {
+					if (this.listA.length < this.allTotal) {
+						this.childquery.pageNum++
+						arriveFiveList(this.childquery).then(res => {
+							if (res.code == 200) {
+								this.listA = this.listA.concat(res.rows)
+							}
+						})
+					} else {
+						this.mFlag = true
+					}
+				}
+			},
+			positionChange(itemd) {
+				this.tidyUp.tidyUpRemarkvalue = itemd.optPosition
+				this.merchantLineId = itemd.merchantLineId
+				this.tidyshowB = true
 			}
-
 		}
 	}
 </script>
 
 <style lang="scss" scoped>
+	.listscroll {
+		margin-top: 20rpx;
+		height: calc(100vh - 350rpx);
+		overflow: auto;
+	}
+
 	.top-bu {
 		padding: 0 30rpx;
 		display: flex;
 		flex-flow: row wrap;
 		justify-content: space-between;
+		align-items: baseline;
 
+		.topscan {
+			display: flex;
+			align-items: center;
+
+			image {
+				width: 50rpx;
+				height: 50rpx;
+			}
+		}
 	}
 
 	.list-item {
 		width: 100%;
 		min-height: 70rpx;
 		// height: auto;
-		background-color: #b76015;
-		border-radius: 20rpx;
+		background-color: #F5F5F5;
+		// border-radius: 20rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 		padding: 20rpx 25rpx;
-		color: white;
-		font-weight: 500;
-		font-size: 28rpx;
+		color: black;
+		font-weight: 600;
+		font-size: 30rpx;
 
 		.itedis {
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
 			padding-top: 25rpx;
+
+			.specsMerchantName {
+				width: 70%;
+				// white-space: nowrap;
+				// overflow: hidden;
+				// text-overflow: ellipsis;
+			}
+
+			.contact {
+				color: white;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: linear-gradient(45deg, #ff9500, #ffd700);
+				border-radius: 30rpx;
+			}
+
+			.navig {
+				margin-left: 20rpx;
+				color: #383838;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: #F5F5F5;
+				border-radius: 30rpx;
+			}
 		}
 	}
 
-	.list-itema {
-		background-color: #aaa;
+	.lista-arrived {
+		background-color: #fff;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
-		color: white;
+		color: #000;
 		font-weight: 500;
 		font-size: 26rpx;
+		padding: 20rpx 20rpx;
+
+		.cardtop {
+			width: 100%;
+			height: 8rpx;
+			background-color: #e2a42b;
+		}
+
+		.reachboxinsidea {
+			background-color: #F5F5F5;
+			padding: 20rpx 10rpx;
+
+			.infoboxa {
+				color: #999;
+				font-size: 26rpx;
+				font-weight: 500;
+
+				.info-t {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					height: 50rpx;
+
+					view {
+						height: 50rpx;
+						line-height: 50rpx;
+					}
+				}
+			}
+
+			.bu-list {
+				padding: 0 25rpx;
+				display: flex;
+				justify-content: space-between;
+
+				.bu-l {
+					// text-align: center;
+					color: white;
+					font-size: 26rpx;
+					font-size: 500;
+					padding: 15rpx 30rpx;
+					background-color: #e52309;
+					border-radius: 20rpx;
+				}
+			}
+		}
+
+	}
+
+	.list-itema {
+		background-color: #fff;
+		width: 100%;
+		min-height: 70rpx;
+		height: auto;
+		font-weight: 600;
+		font-size: 28rpx;
 		padding: 20rpx 34rpx;
 
 		.itedis {
@@ -911,6 +736,41 @@
 			justify-content: space-between;
 			align-items: center;
 			padding: 20rpx 0;
+
+			.specsMerchantName {
+				width: 60%;
+				// white-space: nowrap;
+				// overflow: hidden;
+				// text-overflow: ellipsis;
+			}
+
+			.contact {
+				color: white;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: linear-gradient(45deg, #ff9500, #ffd700);
+				border-radius: 30rpx;
+			}
+
+			.navig {
+				margin-left: 20rpx;
+				color: #383838;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: #F5F5F5;
+				border-radius: 30rpx;
+			}
+
+		}
+
+		.dottedline {
+			border-top: 1px solid #ccc;
+			width: 100%;
+			height: 0;
 		}
 	}
 
@@ -918,38 +778,82 @@
 		width: 100%;
 		min-height: 40rpx;
 		height: auto;
-		background-color: #6ebb9f;
-		color: white;
-		font-weight: 500;
+		background-color: #fff;
+		color: #696969;
+		font-weight: 6 00;
 		font-size: 26rpx;
-		padding: 20rpx 34rpx;
+		padding: 10rpx 34rpx;
 
-		.itedis {
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-			padding: 20rpx 0;
+		.reachboxinside {
+			background-color: #F5F5F5;
+			padding: 20rpx 25rpx;
+			border-top: 1px dashed #cbcbcb;
+
+			.itedis {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 20rpx 0;
+
+			}
 		}
+
 
 	}
 
 	.list-arrived {
-		background-color: #872e15;
+		background-color: #fff;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
-		color: white;
+		color: #000;
 		font-weight: 500;
 		font-size: 26rpx;
-		padding: 20rpx 34rpx;
+		padding: 20rpx 50rpx;
 
-		.itedis {
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-			padding: 20rpx 0;
+		.reachboxinside {
+			background-color: #F5F5F5;
+			padding: 20rpx 25rpx;
+			border-top: 1px dashed #cbcbcb;
+
+			.itedis {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 20rpx 0;
+
+				.specsMerchantName {
+					width: 53%;
+					// white-space: nowrap;
+					// overflow: hidden;
+					// text-overflow: ellipsis;
+				}
+
+				.contact {
+					color: white;
+					text-align: center;
+					height: 60rpx;
+					line-height: 60rpx;
+					width: 150rpx;
+					background: linear-gradient(45deg, #ff9500, #ffd700);
+					border-radius: 30rpx;
+				}
+
+				.navig {
+					margin-left: 20rpx;
+					color: #383838;
+					text-align: center;
+					height: 60rpx;
+					line-height: 60rpx;
+					width: 150rpx;
+					background: #F5F5F5;
+					border-radius: 30rpx;
+				}
+			}
 		}
+
 	}
+
 
 	.listB {
 		background-color: #e4b835;
@@ -1021,6 +925,40 @@
 		}
 	}
 
+	.moret {
+		text-align: center;
+		color: #ccc;
+		padding-bottom: 20rpx;
+		padding-top: 20rpx;
+		font-size: 24rpx;
+	}
+
+	.listButton {
+		position: fixed;
+		bottom: 0;
+		left: 0;
+		width: 100vw;
+		height: 120rpx;
+		background-color: #fff;
+		padding: 0 60rpx;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+
+		.bu-l {
+			color: white;
+			font-size: 26rpx;
+			font-size: 500;
+			background-color: #e52309;
+			border-radius: 30rpx;
+			margin-right: 20rpx;
+			text-align: center;
+			height: 80rpx;
+			width: 150rpx;
+			line-height: 80rpx;
+		}
+	}
+
 	.tidybox {
 		height: 90vh;
 		width: 90vw;
@@ -1030,9 +968,19 @@
 
 	.tidyboxA {
 		height: auto;
+		max-height: 80vh;
 		width: 85vw;
 		overflow-y: auto;
 		padding: 40rpx 50rpx;
+		box-sizing: border-box;
+
+		.moret {
+			text-align: center;
+			color: #ccc;
+			padding-bottom: 20rpx;
+			padding-top: 20rpx;
+			font-size: 24rpx;
+		}
 
 		.routeList {
 			margin-top: 20rpx;
@@ -1041,6 +989,29 @@
 			box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 			padding: 20rpx 25rpx;
 			box-sizing: border-box;
+		}
+
+		.scrlistselectList {
+			max-height: 50vh;
+			height: auto;
+			overflow-y: auto;
+			padding: 0 10rpx;
+			box-sizing: border-box;
+
+			.selectbox {
+				padding: 15rpx 20rpx;
+				margin-bottom: 20rpx;
+				min-height: 240rpx;
+				height: auto;
+				width: 100%;
+				background-color: #f9f9f9;
+				box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+				border-radius: 8rpx;
+
+				.vtitle {
+					margin: 15rpx 0;
+				}
+			}
 		}
 	}
 

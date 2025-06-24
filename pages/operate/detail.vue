@@ -70,7 +70,7 @@
                                 </view>
                                 <view class="order-text">
                                     <view>
-                                        <text>订单编号：{{ item.number }}</text>
+                                        <text>订单号：{{ item.number }}</text>
                                         <text>订单状态：{{ item.status }}</text>
                                     </view>
                                     <view>

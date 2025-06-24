@@ -55,6 +55,7 @@
 				let that = this
 				console.log('stype', stype);
 				uni.scanCode({
+					scanType: ['qrCode'],
 					onlyFromCamera: true, // 只允许从相机扫码
 					success: (res) => {
 						console.log("条码类型：", res.scanType);
