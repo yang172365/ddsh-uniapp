@@ -539,17 +539,22 @@
 			if (type >= 1 && type <= 4) {
 				this.orderquery.orderType = 2;
 				this.orderqueryA.orderType = 2;
+				this.orderqueryB.orderType = 2;
 			} else if (type >= 5 && type <= 8) {
 				this.orderquery.orderType = 3;
 				this.orderqueryA.orderType = 3;
+				this.orderqueryB.orderType = 3
 			} else if (type >= 9 && type <= 12) {
 				this.orderquery.orderType = 1;
 				this.orderqueryA.orderType = 1;
+				this.orderqueryB.orderType = 1
 			}
 			this.orderquery.operateType = result.operateType || '';
 			this.orderquery.serveType = result.serveType || '';
 			this.orderqueryA.operateType = result.operateType || '';
 			this.orderqueryA.serveType = result.serveType || '';
+			this.orderqueryB.operateType = result.operateType || '';
+			this.orderqueryB.serveType = result.serveType || '';
 			uni.setNavigationBarTitle({
 				title
 			});
@@ -862,7 +867,7 @@
 					}
 				}, 200);
 			},
-			goodsscrolltolowerA(index) {
+			goodsscrolltolowerA(index,indexA) {
 				let debounce
 				if (debounce) {
 					clearTimeout(debounce);
