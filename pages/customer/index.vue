@@ -1,8 +1,12 @@
 <template>
 	<view class="">
-		<view class="top-bu" v-if="type!=100">
-			<u-button type="warning" text="配送商户筛选" style="width: 30%;margin-top: 30rpx;"
+		<view class="top-bu">
+			<u-button type="warning" text="商户筛选" style="width: 30%;margin-top: 30rpx;"
 				@click="fulterClick(1)"></u-button>
+			<u-button v-if="[4, 8, 12].includes(type*1)" type="warning" text="小区筛选"
+				style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)"></u-button>
+			<u-button v-if="[3, 4, 7, 8, 11, 12].includes(type*1)" type="warning" text="核 销"
+				style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"></u-button>
 		</view>
 		<scroll-view class="listscroll"
 			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
@@ -37,7 +41,8 @@
 								<view class="dottedline" v-if="!itema.arrFlag"></view>
 							</view>
 							<scroll-view class="goodscroll" scroll-y="true" :show-scrollbar="false"
-								scroll-with-animation @scrolltolower="goodsscrolltolowerA(index,indexa)" v-if="itema.arrFlag ">
+								scroll-with-animation @scrolltolower="goodsscrolltolowerA(index,indexa)"
+								v-if="itema.arrFlag ">
 								<view class="lista-arrived" v-for="(itemd,indexd) in itema.reachList" :key="indexd"
 									@click="todetail(itemd)">
 									<view class="cardtop"></view>
@@ -236,7 +241,9 @@
 								border="none" type="number" maxlength="4"></u--input>
 						</u-form-item>
 						<u-form-item label="扫码核销:" borderBottom>
-							12344
+							<view class="scanImg">
+								<image src="/static/images/scanImg.png" mode="" @click.stop="hxscanCode()"></image>
+							</view>
 						</u-form-item>
 					</view>
 				</u--form>
@@ -248,12 +255,18 @@
 		</u-popup>
 		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
 			<view class="tidyboxA">
-				<h3>配送商户筛选</h3>
+				<h3>{{ddtype==1?'商户筛选':'小区筛选'}}</h3>
 				<u--form labelPosition="left" :model="query" ref="uForm">
-					<view class="">
+					<view class="" v-if="ddtype==1">
 						<u-form-item label="商户名称:" borderBottom>
-							<u--input v-model="query.deliveryMerchantName" disabledColor="#ffffff"
-								placeholder="请输入配送商户名称" border="none"></u--input>
+							<u--input v-model="query.specsMerchantName" disabledColor="#ffffff" placeholder="请输入商户名称"
+								border="none"></u--input>
+						</u-form-item>
+					</view>
+					<view class="" v-if="ddtype==2">
+						<u-form-item label="小区名称:" borderBottom>
+							<u--input v-model="query.communityName" disabledColor="#ffffff" placeholder="请输入小区名称"
+								border="none"></u--input>
 						</u-form-item>
 					</view>
 				</u--form>
@@ -305,7 +318,8 @@
 				tidyshowD: false,
 				type: '',
 				query: {
-					deliveryMerchantName: '',
+					specsMerchantName: '',
+					communityName: '',
 				},
 				show: false,
 				columns: [],
@@ -532,12 +546,10 @@
 				this.orderquery.orderType = 1;
 				this.orderqueryA.orderType = 1;
 			}
-			if (this.type != 1 && this.type != 5 && this.type != 9) {
-				this.orderquery.operateType = result.operateType || '';
-				this.orderquery.serveType = result.serveType || '';
-				this.orderqueryA.operateType = result.operateType || '';
-				this.orderqueryA.serveType = result.serveType || '';
-			}
+			this.orderquery.operateType = result.operateType || '';
+			this.orderquery.serveType = result.serveType || '';
+			this.orderqueryA.operateType = result.operateType || '';
+			this.orderqueryA.serveType = result.serveType || '';
 			uni.setNavigationBarTitle({
 				title
 			});
@@ -694,17 +706,21 @@
 			tidyopenC() {},
 			tidyopenD() {},
 			fulterClick(ddtype) {
-				this.ddtype = ddtype
-				this.qnum = ''
-				this.tidyshowC = true
+				if (ddtype != 3) {
+					this.ddtype = ddtype
+					this.qnum = ''
+					this.tidyshowC = true
+				} else {
+					this.tidyshowA = true
+				}
 			},
 			subClick() {
 				let api = this.type == 1 || this.type == 5 || this.type == 9 ? childOrderInStore : orderInSortingFinished
 				let query;
 				if (this.type == 1 || this.type == 5 || this.type == 9) {
 					query = [{
-						// childOrderId: this.childOrderId,
-						// optPosition: this.tidyUp.tidyUpRemarkvalue
+						childOrderId: this.childOrderId,
+						optPosition: this.tidyUp.tidyUpRemarkvalue
 					}]
 				} else {
 					query = {
@@ -714,11 +730,10 @@
 				}
 				api(query).then(res => {
 					if (res.code == 200) {
-						console.log('触发了');
 						uni.showToast({
 							title: this.type == 1 || this.type == 5 || this.type == 9 ? '入库完成' : '分拣成功',
 							icon: "none",
-							duration:3000
+							duration: 3000
 						})
 						this.tidyshowB = false
 						this.tidyUp.tidyUpRemarkvalue = ''
@@ -737,7 +752,8 @@
 				})
 			},
 			reset() {
-				this.query.deliveryMerchantName = ''
+				this.query.specsMerchantName = ''
+				this.query.communityName = ''
 				this.tidyshowC = false
 				this.list = []
 				this.orderquery.pageNum = 1
@@ -1351,6 +1367,17 @@
 				.vtitle {
 					margin: 15rpx 0;
 				}
+			}
+		}
+
+		.scanImg {
+			display: flex;
+			justify-content: flex-end;
+			width: 100%;
+
+			image {
+				width: 70rpx;
+				height: 70rpx;
 			}
 		}
 	}

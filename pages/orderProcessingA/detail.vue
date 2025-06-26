@@ -154,7 +154,7 @@
 							查看配送信息
 						</view>
 						<view class="bu-l" @click.stop="cargoClick(info,3)"
-							v-if="checkPermi(['bus:apShoppingChildOrder:delivery']) &&  orderType!=7">
+							v-if="checkPermi(['bus:apShoppingChildOrder:delivery']) &&  orderType!=7 && !info.realDeliveryTime && !info.cancelOrderTime">
 							发 货
 						</view>
 					</view>
@@ -196,7 +196,8 @@
 										v-if="checkPermi(['bus:apShoppingChildOrder:compute','bus:apShoppingChildOrder:delivery','bus:apShoppingChildOrder:cance'])">
 										<u-checkbox-group v-model="item.checkboxValue" placement="column"
 											@change="checkboxChange">
-											<u-checkbox activeColor="#e52309" :disabled="orderType==7"
+											<u-checkbox activeColor="#e52309"
+												:disabled="orderType==7 || info.realDeliveryTime || info.cancelOrderTime"
 												:customStyle="{marginBottom: '8px'}">
 											</u-checkbox>
 										</u-checkbox-group>
@@ -227,7 +228,8 @@
 														v-if="item.bargainCanBuyQuantity">特价数量:{{item.bargainCanBuyQuantity}}</text>
 												</view>
 											</view>
-											<view class="info-top" v-if="item.merchantCouponMoney || item.couponMerchantPayMoney">
+											<view class="info-top"
+												v-if="item.merchantCouponMoney || item.couponMerchantPayMoney">
 												<view class="topsecond" style="color:#ff7b00;">
 													<text>优惠券优惠:</text>
 													<text style="margin-left: 10rpx;"
@@ -516,6 +518,7 @@
 				this.apFlag = flag
 				this.tidyshowB = true
 				this.apitype = apitype
+				this.optPosition=''
 				if (!flag) {
 					this.itemQuery = item
 				} else {
@@ -559,6 +562,7 @@
 							icon: "none"
 						})
 						this.tidyshowB = false
+						this.batchList = []
 						this.fncapShoppingorderDetail(this.op)
 					}
 				})

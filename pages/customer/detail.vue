@@ -6,7 +6,7 @@
 					:id="'item-' + info.childOrderId"
 					:class="{ 'highlight-border': info.childOrderId == op.childOrderId }">
 					<view class="" style="padding: 10rpx 15rpx;">
-						<h2>订单状态:{{info.merchantOrderState|flitermerchantOrderState}}</h2>
+						<h2>订单状态:{{info.commodityInfo[0].orderStatus|flitercustomServiceState}}</h2>
 					</view>
 					<view class="" style="padding: 10rpx 15rpx;">
 						<view class="cardbox">
@@ -77,6 +77,12 @@
 									</view>
 									<view class="info-t">
 										<view class="">
+											{{info.merchantOrderState|flitermerchantOrderState}}
+										</view>
+									
+									</view>
+									<view class="info-t">
+										<view class="">
 											发货时间
 										</view>
 										<view class="">
@@ -97,9 +103,9 @@
 										v-if="checkPermi(['bus:print:printChildOrderLineInfo'])">
 										查看配送信息
 									</view>
-									<view class="bu-l" @click.stop="cargoClick(info,3)"
-										v-if="checkPermi(['bus:apShoppingChildOrder:delivery']) &&  orderType!=7">
-										发 货
+									<view class="bu-l" @click.stop="positionChange(info)"
+										v-if="checkPermi(['bus:apShoppingChildOrder:delivery']) &&  (info.merchantOrderState==4 || info.merchantOrderState==30)">
+										入 库
 									</view>
 								</view>
 							</view>
@@ -293,6 +299,15 @@
 				批量作废
 			</view>
 		</view>
+		<u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
+			<view class="tidyboxB">
+				<h4 style="margin-bottom: 10rpx;">入库：入库位置(可以为空)</h4>
+				<u--textarea style="margin-bottom: 30rpx;" v-model="optPositionA" placeholder="请输入放置位置"></u--textarea>
+				<view class="subtitle" @click="subClickA">
+					提交
+				</view>
+			</view>
+		</u-popup>
 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
 			<view class="tidyboxB">
 				<h4 style="margin-bottom: 10rpx;">
@@ -336,7 +351,9 @@
 				info: {},
 				itemQuery: {},
 				optPosition: '',
+				optPositionA: '',
 				apitype: '',
+				tidyshowA: false,
 				tidyshowB: false,
 				tidyshowC: false,
 				op: {},
@@ -348,10 +365,36 @@
 				semiproduct: {},
 				orderType: '',
 				infoList: [],
-				scrollIntoView: ''
+				scrollIntoView: '',
+				childOrderId: ''
 			}
 		},
 		filters: {
+			flitercustomServiceState(val) {
+				let str = ''
+				if (val == 1) {
+					str = '待支付'
+				} else if (val == 2) {
+					str = '待入库'
+				} else if (val == 20) {
+					str = '未全部入库'
+				} else if (val == 21) {
+					str = '全部入库'
+				} else if (val == 3) {
+					str = '待自提'
+				} else if (val == 4) {
+					str = '待到家'
+				} else if (val == 5) {
+					str = '已完成'
+				} else if (val == 10) {
+					str = '已作废'
+				} else if (val == 98) {
+					str = '已关闭'
+				} else if (val == 99) {
+					str = '支付失败'
+				}
+				return str
+			},
 			flitermerchantOrderState(val) {
 				let str = ''
 				if (val == 1) {
@@ -462,6 +505,34 @@
 					console.log('this.infoList', this.infoList);
 				})
 			},
+			positionChange(item) {
+				this.optPositionA = ''
+				this.childOrderId = item.childOrderId
+				this.tidyshowA = true
+			},
+			subClickA() {
+				let query = [{
+					childOrderId: this.childOrderId,
+					optPosition: this.optPositionA
+				}]
+				childOrderInStore(query).then(res => {
+					if (res.code == 200) {
+						uni.showToast({
+							title: '入库完成',
+							icon: "none",
+							duration: 3000
+						})
+						this.tidyshowA = false
+						this.fncapShoppingorderDetail(this.op)
+					} else {
+						this.tidyshowB = false
+						this.tidyUp.tidyUpRemarkvalue = ''
+					}
+				}).catch(rev => {
+					this.tidyshowB = false
+					this.tidyUp.tidyUpRemarkvalue = ''
+				})
+			},
 			fncgetMerchantLineDetail(item) {
 				getMerchantLineDetail({
 					childOrderId: item.childOrderId,
@@ -496,6 +567,7 @@
 				this.apFlag = flag
 				this.tidyshowB = true
 				this.apitype = apitype
+				this.optPosition = ''
 				if (!flag) {
 					this.itemQuery = item
 				} else {
@@ -539,9 +611,13 @@
 							icon: "none"
 						})
 						this.tidyshowB = false
+						this.batchList = []
 						this.fncapShoppingorderDetail(this.op)
 					}
 				})
+			},
+			tidycloseA() {
+				this.tidyshowA = false
 			},
 			tidycloseB() {
 				this.tidyshowB = false
@@ -549,6 +625,7 @@
 			tidycloseC() {
 				this.tidyshowC = false
 			},
+			tidyopenA() {},
 			tidyopenB() {},
 			tidyopenC() {},
 			handlePhone(item) {

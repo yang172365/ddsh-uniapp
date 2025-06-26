@@ -1154,6 +1154,7 @@
 						this.orderqueryB.pageNum = 1
 						this.orderqueryC.pageNum = 1
 						this.orderqueryD.pageNum = 1
+						this.batchList=[]
 						this.fncapShoppingChildOrderList()
 					}
 				})
@@ -1309,6 +1310,7 @@
 				this.merchantLineIdList = merchantLineIdList
 				if (this.type == 4) {
 					this.tidyshowB = true
+					this.tidyUp.tidyUpRemarkvalue = ''
 					return
 				}
 				let that = this

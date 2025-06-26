@@ -1135,6 +1135,7 @@
 				this.apFlag = flag
 				this.tidyshowB = true
 				this.apitype = apitype
+				this.optPosition=''
 				if (!flag) {
 					this.itemQuery = item
 				} else {
@@ -1202,6 +1203,7 @@
 							icon: "none"
 						})
 						this.tidyshowB = false
+						this.batchList = []
 						this.fncapShoppingChildOrderList()
 					}
 				})

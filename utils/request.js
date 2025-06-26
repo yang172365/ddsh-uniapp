@@ -27,9 +27,10 @@ const request = config => {
 		url = url.slice(0, -1)
 		config.url = url
 	}
-	uni.showLoading({
-		title: '加载中'
-	});
+	// uni.showLoading({
+	// 	title: '加载中',
+	// 	mask: true
+	// });
 	return new Promise((resolve, reject) => {
 		// console.log(config.url, 'dssadsda')
 		uni.request({
@@ -49,7 +50,7 @@ const request = config => {
 				const code = res.data.code || 200
 				const msg = errorCode[code] || res.data.msg || errorCode['default']
 				// console.log(error, 'ss', res, Boolean(error), Boolean(res && (res.statusCode === 500 || res.data.code === 500)))
-				uni.hideLoading();
+				// uni.hideLoading();
 				if (error) {
 					toast(msg)
 					reject('后端接口连接异常')
@@ -82,7 +83,7 @@ const request = config => {
 			})
 			.catch(error => {
 				// console.log(error, 'request-error')
-				uni.hideLoading();
+				// uni.hideLoading();
 				let {
 					message
 				} = error
