@@ -227,7 +227,7 @@
 														v-if="item.bargainCanBuyQuantity">特价数量:{{item.bargainCanBuyQuantity}}</text>
 												</view>
 											</view>
-											<view class="info-top">
+											<view class="info-top" v-if="item.merchantCouponMoney || item.couponMerchantPayMoney">
 												<view class="topsecond" style="color:#ff7b00;">
 													<text>优惠券优惠:</text>
 													<text style="margin-left: 10rpx;"
@@ -335,7 +335,6 @@
 
 		</view>
 		<view class="listButton" v-if="batchList.length">
-
 			<view class="bu-l" @click="cargoClick(null,1,true)" v-if="checkPermi(['bus:apShoppingChildOrder:compute'])">
 				批量理货
 			</view>
@@ -462,7 +461,7 @@
 									this.product[commodityId + 'commodityId'].push(item);
 								}
 								if (item.commodityType === 2) {
-									if (!this.semiproduct[commodityId]) {
+									if (!this.semiproduct[commodityId + 'commodityId']) {
 										this.semiproduct[commodityId + 'commodityId'] = [];
 									}
 									this.semiproduct[commodityId + 'commodityId'].push(item);

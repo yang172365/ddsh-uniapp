@@ -701,7 +701,7 @@
 		},
 		methods: {
 			fncapShoppingChildOrderList() {
-				console.log('this.query', this.query);
+				this.orderquery.pageNum = 1
 				let apiquery = {
 					...this.query,
 					...this.orderquery
@@ -720,8 +720,10 @@
 			},
 			arrClick(index, item) {
 				if (!this.list[index]['arrFlag']) {
+					this.orderqueryA.pageNum = 1
 					this.orderqueryA.specsMerchantId = item.specsMerchantId
 					let api = this.type == 6 || this.type == 3 || this.type == 4 ? DetailOneList : DetailTwoList;
+					this.orderqueryA.pageNum = 1
 					let apiquery = {
 						...this.query,
 						...this.orderqueryA
@@ -750,6 +752,7 @@
 			},
 			arrClickA(index, indexA, item) {
 				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
+					this.orderqueryB.pageNum = 1
 					this.orderqueryB.specsMerchantId = item.specsMerchantId
 					this.orderqueryB.commodityId = item.commodityId
 					this.orderqueryB.specsId = ''
@@ -1256,68 +1259,92 @@
 				this.calendarshow = false
 			},
 			scrolltolower() {
-				if (this.list.length < this.allTotal) {
-					this.orderquery.pageNum++
-					let apiquery = {
-						...this.query,
-						...this.orderquery
-					};
-					apShoppingChildOrderList(apiquery).then(res => {
-						if (res.code == 200) {
-							this.list = this.list.concat(res.rows)
-						}
-					})
-				} else {
-					this.mFlag = true
+				let debounce
+				if (debounce) {
+					clearTimeout(debounce);
 				}
+				debounce = setTimeout(() => {
+					if (this.list.length < this.allTotal) {
+						this.orderquery.pageNum++
+						let apiquery = {
+							...this.query,
+							...this.orderquery
+						};
+						apShoppingChildOrderList(apiquery).then(res => {
+							if (res.code == 200) {
+								this.list = this.list.concat(res.rows)
+							}
+						})
+					} else {
+						this.mFlag = true
+					}
+				}, 200);
 			},
 			scrolltolowerRight(index) {
-				if (this.list[index].goodsList.length < this.list[index].allTotal) {
-					this.orderqueryA.pageNum++
-					let api = this.type == 6 || this.type == 3 || this.type == 4 ? DetailOneList : DetailTwoList;
-					let apiquery = {
-						...this.query,
-						...this.orderqueryA
-					};
-					api(apiquery).then(res => {
-						if (res.code == 200) {
-							this.$set(this.list[index], 'goodsList', this.list[index].goodsList.concat(res.rows));
-						}
-					})
-				} else {
-					this.$set(this.list[index], 'mFlag', true)
+				let debounce
+				if (debounce) {
+					clearTimeout(debounce);
 				}
+				debounce = setTimeout(() => {
+					if (this.list[index].goodsList.length < this.list[index].allTotal) {
+						this.orderqueryA.pageNum++
+						let api = this.type == 6 || this.type == 3 || this.type == 4 ? DetailOneList :
+							DetailTwoList;
+						let apiquery = {
+							...this.query,
+							...this.orderqueryA
+						};
+						api(apiquery).then(res => {
+							if (res.code == 200) {
+								this.$set(this.list[index], 'goodsList', this.list[index].goodsList.concat(
+									res.rows));
+							}
+						})
+					} else {
+						this.$set(this.list[index], 'mFlag', true)
+					}
+				}, 200);
 			},
 			scrolltolowerRightA(index, indexA) {
-				if (this.list[index]['goodsList'][indexA].detailList.length < this.list[index]['goodsList'][indexA]
-					.allTotal) {
-					this.orderqueryB.pageNum++
-					let apiquery = {
-						...this.query,
-						...this.orderqueryB
-					};
-					commodityList(apiquery).then(res => {
-						if (res.code == 200) {
-							console.log('index', index);
-							console.log('indexA', indexA);
-							console.log(this.list[index]['goodsList'][indexA]);
-							if (res.rows?.length) {
-								res.rows.forEach(item => {
-									if (item.commodityComboImg) {
-										item.listImg = JSON.parse(item.commodityComboImg).map(itema => {
-											return config.baseUrl + itema
-										})
-									}
-								})
-							}
-							this.$set(this.list[index]['goodsList'][indexA], 'detailList', this.list[index][
-								'goodsList'
-							][indexA].detailList.concat(res.rows));
-						}
-					})
-				} else {
-					this.$set(this.list[index]['goodsList'][indexA], 'mFlag', true)
+				let debounce
+				if (debounce) {
+					clearTimeout(debounce);
 				}
+				debounce = setTimeout(() => {
+					if (this.list[index]['goodsList'][indexA].detailList.length < this.list[index]['goodsList'][
+							indexA
+						]
+						.allTotal) {
+						this.orderqueryB.pageNum++
+						let apiquery = {
+							...this.query,
+							...this.orderqueryB
+						};
+						commodityList(apiquery).then(res => {
+							if (res.code == 200) {
+								console.log('index', index);
+								console.log('indexA', indexA);
+								console.log(this.list[index]['goodsList'][indexA]);
+								if (res.rows?.length) {
+									res.rows.forEach(item => {
+										if (item.commodityComboImg) {
+											item.listImg = JSON.parse(item.commodityComboImg).map(
+												itema => {
+													return config.baseUrl + itema
+												})
+										}
+									})
+								}
+								this.$set(this.list[index]['goodsList'][indexA], 'detailList', this.list[
+									index][
+									'goodsList'
+								][indexA].detailList.concat(res.rows));
+							}
+						})
+					} else {
+						this.$set(this.list[index]['goodsList'][indexA], 'mFlag', true)
+					}
+				}, 200);
 			},
 			printClick(item) {
 				printChildOrder({

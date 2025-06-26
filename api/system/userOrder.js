@@ -401,4 +401,75 @@ export function changeOptPosition(params) {
 		params
 	})
 }
-
+// ****客户服务（分拣/入库） 1-当日   2- 待处理  3 - 历史 
+export function customServiceSortingList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/customServiceSortingList',
+		method: 'get',
+		params
+	})
+}
+// **客户服务（分拣/入库） 1-当日   2- 待处理  3 - 历史 (展开1) 
+export function customServiceSortingTwoList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/customServiceSortingTwoList',
+		method: 'get',
+		params
+	})
+}
+// **客户服务（分拣/入库） 1-当日   2- 待处理  3 - 历史 (展开2) 
+export function customServiceSortingThreeList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/customServiceSortingThreeList',
+		method: 'get',
+		params
+	})
+}
+//**客户服务门店 入库操作（子订单纬度）
+export function childOrderInStore(data) {
+	return request({
+		url: '/bus/apShoppingChildOrder/childOrderInStore',
+		method: 'post',
+		data
+	})
+}
+//**客户服务门店- 分拣完成-操作（主订单纬度）
+export function orderInSortingFinished(data) {
+	return request({
+		url: '/bus/apShoppingChildOrder/orderInSortingFinished',
+		method: 'post',
+		data
+	})
+}
+//**客户服务门店- 核销-操作（主订单纬度） 
+export function orderWriteOff(data) {
+	return request({
+		url: '/bus/apShoppingChildOrder/orderWriteOff',
+		method: 'post',
+		data
+	})
+}
+// **客户服务（入库） 1-当日   2- 待处理  3 - 历史 ******商户列表
+export function customServiceInStoreTwoList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/customServiceInStoreTwoList',
+		method: 'get',
+		params
+	})
+}
+// **客户服务（入库） 1-当日   2- 待处理  3 - 历史 ****** 子订单信息 
+export function customServiceInStoreThreeList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/customServiceInStoreThreeList',
+		method: 'get',
+		params
+	})
+}
+//**客户服务 - 作废操作  
+export function customServiceCance(data) {
+	return request({
+		url: '//bus/apShoppingChildOrder/customServiceCance',
+		method: 'post',
+		data
+	})
+}

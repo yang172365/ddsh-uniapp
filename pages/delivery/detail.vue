@@ -2,7 +2,9 @@
 	<view class="">
 		<view class="tophead">
 			<h2>订单状态:{{info.pickupStatus|fliterOrderState}}</h2>
-			<view class="bu-l" v-if=" checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (info.pickupStatus==1 ||info.pickupStatus==2) " @click.stop="pickupClick" >
+			<view class="bu-l"
+				v-if=" checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (info.pickupStatus==1 ||info.pickupStatus==2) "
+				@click.stop="pickupClick">
 				{{info.pickupStatus==1?'取 货':'到 货'}}
 			</view>
 		</view>
@@ -222,7 +224,8 @@
 															v-if="item.bargainCanBuyQuantity">特价数量:{{item.bargainCanBuyQuantity}}</text>
 													</view>
 												</view>
-												<view class="info-top" v-if="item.merchantCouponMoney || item.couponMerchantPayMoney">
+												<view class="info-top"
+													v-if="item.merchantCouponMoney || item.couponMerchantPayMoney">
 													<view class="topsecond" style="color:#ff7b00;">
 														<text>优惠券优惠:</text>
 														<text style="margin-left: 10rpx;"
@@ -328,7 +331,8 @@
 		</view>
 		<view class="" style="height: 120rpx;" v-if="batchList.length">
 		</view>
-		<view class="listButton" v-if=" checkPermi(['bus:apShoppingChildOrder:deliveryGoodsCance']) && batchList.length" >
+		<view class="listButton"
+			v-if="checkPermi(['bus:apShoppingChildOrder:deliveryGoodsCance']) && batchList.length">
 			<!-- 	<view class="bu-l" @click="cargoClick(null,1,true)">
 				批量理货
 			</view> -->
@@ -428,7 +432,7 @@
 									this.product[commodityId + 'commodityId'].push(item);
 								}
 								if (item.commodityType === 2) {
-									if (!this.semiproduct[commodityId]) {
+									if (!this.semiproduct[commodityId + 'commodityId']) {
 										this.semiproduct[commodityId + 'commodityId'] = [];
 									}
 									this.semiproduct[commodityId + 'commodityId'].push(item);
@@ -485,13 +489,21 @@
 				}
 			},
 			subClick() {
-				let query = {
-					childOrderGoodsId: this.itemQuery.childOrderGoodsId,
-					optPosition: this.optPosition,
-				}
 				let queryList = []
-				queryList.push(query)
-				console.log('queryList', queryList);
+				if (!this.apFlag) {
+					let query = {
+						childOrderId: this.itemQuery.childOrderId,
+						childOrderGoodsId: this.itemQuery.childOrderGoodsId,
+						specsId: this.itemQuery.specsId,
+						optPosition: this.optPosition,
+					}
+					queryList.push(query)
+				} else {
+					this.specsIdList.forEach(item => {
+						item.optPosition = this.optPosition
+					})
+					queryList = this.specsIdList
+				}
 				deliveryGoodsCance(query).then(res => {
 					if (res.code == 200) {
 						uni.showToast({

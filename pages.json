@@ -188,12 +188,27 @@
 		"style": {
 			"navigationBarTitleText": "订单中转(到货)"
 		}
-	},{
+	}, {
+		"path": "pages/customer/choose",
+		"style": {
+			"navigationBarTitleText": "客户服务"
+		}
+	}, {
+		"path": "pages/customer/index",
+		"style": {
+			"navigationBarTitleText": "客户服务"
+		}
+	}, {
+		"path": "pages/customer/detail",
+		"style": {
+			"navigationBarTitleText": "订单详情(客户服务)"
+		}
+	} ,{
 		"path": "pages/semiproducts/index",
 		"style": {
 			"navigationBarTitleText": "平台半成品"
 		}
-	},{
+	}, {
 		"path": "pages/dish/index",
 		"style": {
 			"navigationBarTitleText": "平台商家菜品"

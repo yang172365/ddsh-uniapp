@@ -12,7 +12,7 @@ import {
 
 let timeout = 10000
 let baseUrl = config.baseUrl
-console.log('process.env',process.env);
+console.log('process.env', process.env);
 // const baseUrl = process.env.VUE_APP_API_BASE_URL;
 const request = config => {
 	// 是否需要设置 token
@@ -27,6 +27,9 @@ const request = config => {
 		url = url.slice(0, -1)
 		config.url = url
 	}
+	uni.showLoading({
+		title: '加载中'
+	});
 	return new Promise((resolve, reject) => {
 		// console.log(config.url, 'dssadsda')
 		uni.request({
@@ -46,6 +49,7 @@ const request = config => {
 				const code = res.data.code || 200
 				const msg = errorCode[code] || res.data.msg || errorCode['default']
 				// console.log(error, 'ss', res, Boolean(error), Boolean(res && (res.statusCode === 500 || res.data.code === 500)))
+				uni.hideLoading();
 				if (error) {
 					toast(msg)
 					reject('后端接口连接异常')
@@ -56,8 +60,6 @@ const request = config => {
 					reject(res.data.msg || '后端接口连接异常')
 					return
 				}
-		
-
 				if (code === 401) {
 					showConfirm('登录状态已过期，您可以继续留在该页面，或者重新登录?').then(res => {
 						if (res.confirm) {
@@ -80,6 +82,7 @@ const request = config => {
 			})
 			.catch(error => {
 				// console.log(error, 'request-error')
+				uni.hideLoading();
 				let {
 					message
 				} = error

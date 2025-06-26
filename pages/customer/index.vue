@@ -1,0 +1,1382 @@
+<template>
+	<view class="">
+		<view class="top-bu" v-if="type!=100">
+			<u-button type="warning" text="配送商户筛选" style="width: 30%;margin-top: 30rpx;"
+				@click="fulterClick(1)"></u-button>
+		</view>
+		<scroll-view class="listscroll"
+			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
+			scroll-y="true" :show-scrollbar="false" scroll-with-animation @scrolltolower="scrolltolower">
+			<view style="padding: 20rpx 40rpx;">
+				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
+					<view class="list-item">
+						<view class="" @click="arrClick(index,item)">
+							<view class="itedis">
+								<view class="specsMerchantName" style="width: 80%;">{{item.merchantName}}</view>
+								<view>
+									<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20"
+										color="#000"></u-icon>
+								</view>
+							</view>
+						</view>
+					</view>
+					<scroll-view class="goodscroll" scroll-y="true" :show-scrollbar="false" scroll-with-animation
+						@scrolltolower="goodsscrolltolower(index)"
+						v-if="item.arrFlag && (type == 1 || type == 5 || type == 9)">
+						<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
+							<view class="list-itema" @click="arrClickA(index,indexa,itema)">
+								<view class="itedis">
+									<view class="specsMerchantName">
+										{{itema.specsMerchantName}}
+									</view>
+									<view>
+										<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20"
+											color="#000"></u-icon>
+									</view>
+								</view>
+								<view class="dottedline" v-if="!itema.arrFlag"></view>
+							</view>
+							<scroll-view class="goodscroll" scroll-y="true" :show-scrollbar="false"
+								scroll-with-animation @scrolltolower="goodsscrolltolowerA(index,indexa)" v-if="itema.arrFlag ">
+								<view class="lista-arrived" v-for="(itemd,indexd) in itema.reachList" :key="indexd"
+									@click="todetail(itemd)">
+									<view class="cardtop"></view>
+									<view class="reachboxinsidea">
+										<view class="infoboxa">
+											<view class="info-t">
+												<view class="">
+													子订单
+												</view>
+												<view class="">
+													{{itemd.childOrderCode}}
+												</view>
+											</view>
+											<view class="info-t">
+												<view class="">
+													口袋号
+												</view>
+												<view class="">
+													{{itemd.pocketNumber}}
+												</view>
+											</view>
+											<view class="info-t">
+												<view class="">
+													{{itemd.merchantOrderState|flitermerchantOrderState}}
+												</view>
+												<view class="">
+												</view>
+											</view>
+											<view class="info-t">
+												<view class="">
+													{{itemd.serveType==1?'送货上门':itemd.serveType==2?'门店自提':''}}
+												</view>
+												<view class="">
+												</view>
+											</view>
+											<view class="info-t">
+												<view class="">
+													{{itemd.serveType==2?'自提时间':'送货上门时间'}}
+												</view>
+												<view class="">
+													{{itemd.selDay+' ' +itemd.selArrivalTimeSlot}}
+												</view>
+											</view>
+											<view class="info-t" v-if="itemd.serveType==1 && itemd.communityName">
+												<view class="">
+													小区名称
+												</view>
+												<view class="">
+													{{itemd.communityName}}
+												</view>
+											</view>
+											<view class="info-t"
+												v-if="itemd.serveType==1 && itemd.communityBuildingName">
+												<view class="">
+													楼栋名称
+												</view>
+												<view class="">
+													{{itemd.communityBuildingName}}
+												</view>
+											</view>
+											<view class="info-t" v-if="itemd.serveType==1 && itemd.address">
+												<view class="">
+													详细地址
+												</view>
+												<view class="">
+													{{itemd.address}}
+												</view>
+											</view>
+										</view>
+										<view class="bu-list"
+											v-if="checkPermi(['bus:apShoppingChildOrder:changeOptPosition'])">
+											<view class="bu-l" @click.stop="positionChange(itemd)"
+												:style="{backgroundColor:getBackgroundColorA(itemd) }">
+												{{'入 库'}}
+											</view>
+										</view>
+									</view>
+								</view>
+								<view class="moret" v-if="itema.mFlag">
+									暂无更多
+								</view>
+							</scroll-view>
+						</view>
+						<view class="moret" v-if="item.mFlag">
+							暂无更多
+						</view>
+					</scroll-view>
+					<scroll-view class="goodscroll" scroll-y="true" :show-scrollbar="false" scroll-with-animation
+						@scrolltolower="goodsscrolltolower(index)"
+						v-if="item.arrFlag && (type != 1 && type != 5 && type != 9)">
+						<view class="lista-arrived" v-for="(itemd,indexd) in item.goodsList" :key="indexd"
+							@click="todetail(itemd)">
+							<view class="cardtop"></view>
+							<view class="reachboxinsidea">
+								<view class="infoboxa">
+									<view class="info-t">
+										<view class="">
+											主订单
+										</view>
+										<view class="">
+											{{itemd.orderCode}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											口袋号
+										</view>
+										<view class="">
+											{{itemd.pocketNumber}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											客户名称
+										</view>
+										<view class="">
+											{{itemd.customerName}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											{{itemd.customServiceState|flitercustomServiceState}}
+										</view>
+										<view class="">
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											{{itemd.serveType==1?'送货上门':itemd.serveType==2?'门店自提':''}}
+										</view>
+										<view class="">
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											{{itemd.serveType==2?'自提时间':'送货上门时间'}}
+										</view>
+										<view class="">
+											{{itemd.selDay+' ' +itemd.selArrivalTimeSlot}}
+										</view>
+									</view>
+									<view class="info-t" v-if="itemd.serveType==1 && itemd.communityName">
+										<view class="">
+											小区名称
+										</view>
+										<view class="">
+											{{itemd.communityName}}
+										</view>
+									</view>
+									<view class="info-t" v-if="itemd.serveType==1 && itemd.communityBuildingName">
+										<view class="">
+											楼栋名称
+										</view>
+										<view class="">
+											{{itemd.communityBuildingName}}
+										</view>
+									</view>
+									<view class="info-t" v-if="itemd.serveType==1 && itemd.address">
+										<view class="">
+											详细地址
+										</view>
+										<view class="">
+											{{itemd.address}}
+										</view>
+									</view>
+								</view>
+								<view class="bu-list" v-if="checkPermi(['bus:apShoppingChildOrder:changeOptPosition'])">
+									<view class="bu-l" @click.stop="positionChange(itemd)"
+										:style="{backgroundColor:getBackgroundColor(itemd) }">
+										{{type==2 || type==6 || type==10 ? '分拣完成': type!=1 && type!=5 && type!=9 ? '核 销':'入库' }}
+									</view>
+								</view>
+							</view>
+						</view>
+						<view class="moret" v-if="item.mFlag">
+							暂无更多
+						</view>
+					</scroll-view>
+				</view>
+				<view class="moret" v-if="mFlag">
+					暂无更多
+				</view>
+			</view>
+		</scroll-view>
+		<u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
+			<view class="tidyboxA">
+				<h3>核 销</h3>
+				<u--form labelPosition="left" :model="query" ref="uForm" :rules="rules">
+					<view class="">
+						<u-form-item label="核销码:" borderBottom>
+							<u--input v-model="Writequery.orderNum" disabledColor="#ffffff" placeholder="请输入核销码"
+								border="none" type="number" maxlength="4"></u--input>
+						</u-form-item>
+						<u-form-item label="手机尾号:" borderBottom>
+							<u--input v-model="Writequery.phoneNum" disabledColor="#ffffff" placeholder="请输入手机号码后四位"
+								border="none" type="number" maxlength="4"></u--input>
+						</u-form-item>
+						<u-form-item label="扫码核销:" borderBottom>
+							12344
+						</u-form-item>
+					</view>
+				</u--form>
+				<view class="" style="display: flex;margin-bottom: 20rpx;">
+					<u-button type="primary" text="确 认" style="width: 30%;margin-top: 30rpx;"
+						@click="verification"></u-button>
+				</view>
+			</view>
+		</u-popup>
+		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
+			<view class="tidyboxA">
+				<h3>配送商户筛选</h3>
+				<u--form labelPosition="left" :model="query" ref="uForm">
+					<view class="">
+						<u-form-item label="商户名称:" borderBottom>
+							<u--input v-model="query.deliveryMerchantName" disabledColor="#ffffff"
+								placeholder="请输入配送商户名称" border="none"></u--input>
+						</u-form-item>
+					</view>
+				</u--form>
+				<view class="" style="display: flex;margin-bottom: 20rpx;">
+					<u-button type="primary" text="查 询" style="width: 30%;margin-top: 30rpx;"
+						@click="filterRoute"></u-button>
+					<u-button type="primary" text="重 置" style="width: 30%;margin-top: 30rpx;" @click="reset"></u-button>
+				</view>
+			</view>
+		</u-popup>
+		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
+			<view class="tidyboxB">
+				<h4 style="margin-bottom: 10rpx;">{{tidyshowFlag?'入库：入库位置(可以为空)':'分拣：客户订单位置(可以为空)'}}</h4>
+				<u--textarea style="margin-bottom: 30rpx;" v-model="tidyUp.tidyUpRemarkvalue"
+					placeholder="请输入放置位置"></u--textarea>
+				<view class="subtitle" @click="subClick">
+					提交
+				</view>
+			</view>
+		</u-popup>
+	</view>
+</template>
+
+<script>
+	import {
+		orderTransferMerchantList,
+		orderTransferList,
+		orderTransferTwoList,
+		orderTransferThreeList,
+		changeOptPosition,
+		customServiceSortingList,
+		customServiceSortingTwoList,
+		customServiceInStoreTwoList,
+		customServiceInStoreThreeList,
+		orderInSortingFinished,
+		childOrderInStore,
+		orderWriteOff
+	} from "@/api/system/userOrder"
+	export default {
+		data() {
+			return {
+				list: [],
+				listA: [],
+				checkboxValue: [],
+				tidyshow: false,
+				tidyshowA: false,
+				tidyshowB: false,
+				tidyshowC: false,
+				tidyshowD: false,
+				type: '',
+				query: {
+					deliveryMerchantName: '',
+				},
+				show: false,
+				columns: [],
+				loading: false,
+				allList: [],
+				ddtype: 1,
+				changeFlag: false,
+				qnum: '',
+				orderquery: {
+					pageNum: 1,
+					pageSize: 10,
+				},
+				orderqueryA: {
+					pageNum: 1,
+					pageSize: 10,
+				},
+				orderqueryB: {
+					pageNum: 1,
+					pageSize: 10,
+				},
+				orderqueryC: {
+					pageNum: 1,
+					pageSize: 10,
+				},
+				orderqueryD: {
+					pageNum: 1,
+					pageSize: 10,
+				},
+				orderqueryE: {
+					pageNum: 1,
+					pageSize: 10,
+				},
+				spaceinfo: {
+					specsName: '',
+					unitName: '',
+					bargainVipPrice: '',
+					list: []
+				},
+				ntype: '',
+				tidyUp: {
+					childOrderId: '',
+					specsId: '',
+					tidyUpRemarkvalue: '',
+				},
+				calendarTitle: '日期范围',
+				calendarshow: false,
+				tidyList: [],
+				latitude: '',
+				longitude: '',
+				isPointDelivery: false,
+				selectList: [],
+				selectListmFlag: false,
+				selectIdlist: [],
+				seleFlag: false,
+				childOrderId: '',
+				batchList: [],
+				allTotal: 0,
+				mFlag: false,
+				childquery: {
+					pageNum: 1,
+					pageSize: 10,
+				},
+				shoppingOrderId: '',
+				childOrderId: '',
+				tidyshowFlag: false,
+				Writequery: {
+					shoppingOrderId: '',
+					orderNum: '',
+					phoneNum: '',
+				},
+				rules: {
+					'Writequery.orderNum': [{
+							required: true,
+							message: '请输入核销码',
+							trigger: ['change', 'blur'],
+						},
+						{
+							// 自定义验证函数，见上说明
+							validator: (rule, value, callback) => {
+								if (!value || !/^\d{4}$/.test(value)) {
+									callback(new Error('核销码必须是4位数字'));
+								} else {
+									callback();
+								}
+							},
+							message: '核销码不正确',
+							// 触发器可以同时用blur和change
+							trigger: ['change', 'blur'],
+						}
+					],
+					'Writequery.phoneNum': [{
+							required: true,
+							message: '请输入手机尾号',
+							trigger: ['change', 'blur'],
+						},
+						{
+							// 自定义验证函数，见上说明
+							validator: (rule, value, callback) => {
+								if (!value || !/^\d{4}$/.test(value)) {
+									callback(new Error('手机尾号必须是4位数字'));
+								} else {
+									callback();
+								}
+							},
+							message: '手机尾号不正确',
+							// 触发器可以同时用blur和change
+							trigger: ['change', 'blur'],
+						}
+					]
+				}
+			}
+		},
+		filters: {
+			flitercustomServiceState(val) {
+				let str = ''
+				if (val == 1) {
+					str = '待支付'
+				} else if (val == 2) {
+					str = '待入库'
+				} else if (val == 20) {
+					str = '未全部入库'
+				} else if (val == 21) {
+					str = '全部入库'
+				} else if (val == 3) {
+					str = '待自提'
+				} else if (val == 4) {
+					str = '待到家'
+				} else if (val == 5) {
+					str = '已完成'
+				} else if (val == 10) {
+					str = '已作废'
+				} else if (val == 98) {
+					str = '已关闭'
+				} else if (val == 99) {
+					str = '支付失败'
+				}
+				return str
+			},
+			flitermerchantOrderState(val) {
+				let str = ''
+				if (val == 1) {
+					str = '待支付'
+				} else if (val == 2) {
+					str = '待处理'
+				} else if (val == 3) {
+					str = '待发货'
+				} else if (val == 4) {
+					str = '待取货'
+				} else if (val == 5) {
+					str = '配送中'
+				} else if (val == 30) {
+					str = '已到货'
+				} else if (val == 6) {
+					str = '已入库'
+				} else if (val == 7) {
+					str = '待自提'
+				} else if (val == 8) {
+					str = '待到家'
+				} else if (val == 9) {
+					str = '已完成'
+				} else if (val == 10) {
+					str = '已作废'
+				} else if (val == 98) {
+					str = '已关闭'
+				} else if (val == 99) {
+					str = '支付失败'
+				}
+				return str
+			},
+		},
+		onLoad(op) {
+			const type = op.type;
+			this.type = op.type;
+			let title = '';
+			switch (type) {
+				case '1':
+					title = '入库订单信息';
+					break;
+				case '2':
+					title = '分拣订单信息';
+					break;
+				case '3':
+					title = '到店订单信息';
+					break;
+				case '4':
+					title = '送货到家信息';
+					break;
+				case '5':
+					title = '历史入库信息';
+					break;
+				case '6':
+					title = '历史分拣信息';
+					break;
+				case '7':
+					title = '历史到店订单';
+					break;
+				case '8':
+					title = '历史送货到家';
+					break;
+				case '9':
+					title = '入库';
+					break;
+				case '10':
+					title = '分拣';
+					break;
+				case '11':
+					title = '到店核销';
+					break;
+				case '12':
+					title = '送货到家';
+					break;
+				default:
+					title = '默认标题';
+					break;
+			}
+			const result = this.judgeType(type);
+			if (type >= 1 && type <= 4) {
+				this.orderquery.orderType = 2;
+				this.orderqueryA.orderType = 2;
+			} else if (type >= 5 && type <= 8) {
+				this.orderquery.orderType = 3;
+				this.orderqueryA.orderType = 3;
+			} else if (type >= 9 && type <= 12) {
+				this.orderquery.orderType = 1;
+				this.orderqueryA.orderType = 1;
+			}
+			if (this.type != 1 && this.type != 5 && this.type != 9) {
+				this.orderquery.operateType = result.operateType || '';
+				this.orderquery.serveType = result.serveType || '';
+				this.orderqueryA.operateType = result.operateType || '';
+				this.orderqueryA.serveType = result.serveType || '';
+			}
+			uni.setNavigationBarTitle({
+				title
+			});
+			console.log('this.orderquery', this.orderquery);
+			this.fncapShoppingChildOrderList()
+		},
+		methods: {
+			judgeType(num) {
+				let result = {};
+				if (num % 2 === 0) {
+					if (Math.ceil(num / 2) % 2 === 0) {
+						result.serveType = 1;
+					} else {
+						result.operateType = 1;
+					}
+				} else { // 奇数
+					if (Math.ceil(num / 2) % 2 === 0) {
+						result.serveType = 2;
+					} else {
+						result.operateType = 2;
+					}
+				}
+				return result;
+			},
+			getBackgroundColor(itemd) {
+				if ((this.type == 2 || this.type == 6 || this.type == 10) && itemd.customServiceState != 21) {
+					return '#ccc';
+				} else if (![1, 5, 9].includes(this.type) && [3, 4].includes(itemd.customServiceState)) {
+					return '#ccc';
+				}
+				return '';
+			},
+			getBackgroundColorA(itemd) {
+				if (itemd.merchantOrderState != 4 && itemd.merchantOrderState != 30) {
+					return '#ccc';
+				}
+				return '';
+			},
+			isClickable(itemd) {
+				return this.type == 1 || this.type == 5 || this.type == 9 ? this.getBackgroundColorA(itemd) == '#ccc' :
+					this.getBackgroundColor(itemd) == '#ccc';
+			},
+			fncapShoppingChildOrderList() {
+				this.orderquery.pageNum = 1
+				let query = {
+					...this.orderquery,
+					...this.query
+				}
+				customServiceSortingList(query).then(res => {
+					if (res.code == 200) {
+						this.list = res.rows
+						this.allTotal = res.total
+					}
+				})
+			},
+			arrClick(index, item) {
+				if (!this.list[index]['arrFlag']) {
+					this.orderqueryA.merchantId = item.merchantId
+					this.orderqueryA.pageNum = 1
+					let query = {
+						...this.orderqueryA,
+						...this.query
+					}
+					let api = this.type == 1 || this.type == 5 || this.type == 9 ? customServiceInStoreTwoList :
+						customServiceSortingTwoList
+					api(query).then(res => {
+						if (res.code == 200) {
+							this.$set(this.list[index], 'goodsList', res.rows)
+							this.$set(this.list[index], 'allTotal', res.total)
+						}
+					})
+				}
+				this.$set(this.list[index], 'arrFlag', !this.list[index]['arrFlag'])
+			},
+			arrClickA(index, indexA, item) {
+				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
+					this.orderqueryB.merchantId = item.merchantId
+					this.orderqueryB.specsMerchantId = item.specsMerchantId
+					let query = {
+						...this.orderqueryB,
+						...this.query
+					}
+					customServiceInStoreThreeList(query).then(res => {
+						if (res.code == 200) {
+							// this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
+							this.$set(this.list[index]['goodsList'][indexA], 'reachList', res.rows)
+							this.$set(this.list[index]['goodsList'][indexA], 'allTotal', res.total)
+						}
+					})
+				}
+				this.$set(this.list[index]['goodsList'][indexA], 'arrFlag', !this.list[index]['goodsList'][
+					indexA
+				][
+					'arrFlag'
+				])
+			},
+			arrClickB(index, indexA, indexB, item) {
+				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
+					this.orderqueryC.oneId = item.oneId
+					this.orderqueryC.twoId = item.twoId
+					this.orderqueryC.pickUpMerchantId = item.merchantLineId
+					let query = {
+						...this.orderqueryC,
+						...this.query
+					}
+					orderTransferThreeList(query).then(res => {
+						if (res.code == 200) {
+							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'reachLista', res
+								.rows)
+						}
+					})
+				}
+				this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'arrFlag', !this.list[index][
+					'goodsList'
+				][
+					indexA
+				]['reachList'][indexB][
+					'arrFlag'
+				])
+			},
+			todetail(item) {
+				if (this.type == 1 || this.type == 5 || this.type == 9) {
+					this.$tab.navigateTo(
+						'/pages/customer/detail?shoppingOrderId=' + item.shoppingOrderId + '&childOrderId=' + item
+						.childOrderId
+					);
+				} else {
+					this.$tab.navigateTo(
+						'/pages/customer/detail?shoppingOrderId=' + item.shoppingOrderId
+					);
+				}
+			},
+			tidyclose() {
+				this.tidyshow = false
+			},
+			tidycloseA() {
+				this.show = false
+				this.tidyshowA = false
+			},
+			tidycloseB() {
+				this.tidyshowB = false
+				this.tidyUp.tidyUpRemarkvalue = ''
+			},
+			tidycloseC() {
+				this.tidyshowC = false
+				this.seleFlag = false
+			},
+			tidycloseD() {
+				this.tidyshowD = false
+			},
+			tidyopen() {},
+			tidyopenA() {},
+			tidyopenB() {},
+			tidyopenC() {},
+			tidyopenD() {},
+			fulterClick(ddtype) {
+				this.ddtype = ddtype
+				this.qnum = ''
+				this.tidyshowC = true
+			},
+			subClick() {
+				let api = this.type == 1 || this.type == 5 || this.type == 9 ? childOrderInStore : orderInSortingFinished
+				let query;
+				if (this.type == 1 || this.type == 5 || this.type == 9) {
+					query = [{
+						// childOrderId: this.childOrderId,
+						// optPosition: this.tidyUp.tidyUpRemarkvalue
+					}]
+				} else {
+					query = {
+						shoppingOrderId: this.shoppingOrderId,
+						optPosition: this.tidyUp.tidyUpRemarkvalue
+					}
+				}
+				api(query).then(res => {
+					if (res.code == 200) {
+						console.log('触发了');
+						uni.showToast({
+							title: this.type == 1 || this.type == 5 || this.type == 9 ? '入库完成' : '分拣成功',
+							icon: "none",
+							duration:3000
+						})
+						this.tidyshowB = false
+						this.tidyUp.tidyUpRemarkvalue = ''
+						this.list = []
+						this.orderquery.pageNum = 1
+						this.orderqueryA.pageNum = 1
+						this.orderqueryB.pageNum = 1
+						this.fncapShoppingChildOrderList()
+					} else {
+						this.tidyshowB = false
+						this.tidyUp.tidyUpRemarkvalue = ''
+					}
+				}).catch(rev => {
+					this.tidyshowB = false
+					this.tidyUp.tidyUpRemarkvalue = ''
+				})
+			},
+			reset() {
+				this.query.deliveryMerchantName = ''
+				this.tidyshowC = false
+				this.list = []
+				this.orderquery.pageNum = 1
+				this.orderqueryA.pageNum = 1
+				this.orderqueryB.pageNum = 1
+				this.orderqueryC.pageNum = 1
+				this.orderqueryD.pageNum = 1
+				this.fncapShoppingChildOrderList()
+			},
+			filterRoute() {
+				this.tidyshowC = false
+				this.list = []
+				this.orderquery.pageNum = 1
+				this.orderqueryA.pageNum = 1
+				this.orderqueryB.pageNum = 1
+				this.orderqueryC.pageNum = 1
+				this.orderqueryD.pageNum = 1
+				this.fncapShoppingChildOrderList()
+				// this.tidyshowC = false
+				// this.tidyshowA = true
+			},
+			handlePhone(val) {
+				if (!val.deliveryMerchantPhone) {
+					uni.showToast({
+						title: '该商户暂无联系方式',
+						icon: 'none'
+					})
+					return
+				}
+				uni.makePhoneCall({
+					phoneNumber: val.deliveryMerchantPhone,
+					success(res) {
+						console.log(res, 's')
+					},
+				})
+			},
+			handlenavigation(val) {
+				console.log(val);
+				if (!val.deliveryMerchantLat || !val.deliveryMerchantLng) {
+					uni.showToast({
+						title: '该商户暂无地址导航',
+						icon: 'none'
+					})
+					return
+				}
+				uni.openLocation({
+					latitude: val.deliveryMerchantLat * 1,
+					longitude: val.deliveryMerchantLng * 1,
+					scale: 18,
+					name: val.merchantName,
+					address: val.deliveryMerchantAddress,
+					success: () => {
+						console.log('地图导航已打开');
+					},
+					fail: (error) => {
+						console.error('打开地图导航失败', error);
+					}
+				});
+			},
+			scrolltolower() {
+				if (this.type != 100) {
+					if (this.list.length < this.allTotal) {
+						this.orderquery.pageNum++
+						let api = this.type == 4 ? arriveList : awaitingPickupList
+						api(this.orderquery).then(res => {
+							if (res.code == 200) {
+								this.list = this.list.concat(res.rows)
+							}
+						})
+					} else {
+						this.mFlag = true
+					}
+				} else {
+					if (this.listA.length < this.allTotal) {
+						this.childquery.pageNum++
+						arriveFiveList(this.childquery).then(res => {
+							if (res.code == 200) {
+								this.listA = this.listA.concat(res.rows)
+							}
+						})
+					} else {
+						this.mFlag = true
+					}
+				}
+			},
+			goodsscrolltolower(index) {
+				let debounce
+				if (debounce) {
+					clearTimeout(debounce);
+				}
+				debounce = setTimeout(() => {
+					if (this.list[index].goodsList.length < this.list[index].allTotal) {
+						this.orderqueryA.pageNum++
+						let apiquery = {
+							...this.query,
+							...this.orderqueryA
+						};
+						customServiceSortingTwoList(apiquery).then(res => {
+							if (res.code == 200) {
+								this.$set(this.list[index], 'goodsList', this.list[index].goodsList.concat(
+									res.rows));
+							}
+						})
+					} else {
+						this.$set(this.list[index], 'mFlag', true)
+					}
+				}, 200);
+			},
+			goodsscrolltolowerA(index) {
+				let debounce
+				if (debounce) {
+					clearTimeout(debounce);
+				}
+				debounce = setTimeout(() => {
+					if (this.list[index]['goodsList'][indexA].reachList.length < this.list[index]['goodsList'][
+							indexA
+						]
+						.allTotal) {
+						this.orderqueryB.pageNum++
+						let apiquery = {
+							...this.query,
+							...this.orderqueryB
+						};
+						customServiceInStoreThreeList(apiquery).then(res => {
+							if (res.code == 200) {
+								this.$set(this.list[index]['goodsList'][indexA], 'reachList', this.list[
+									index][
+									'goodsList'
+								][indexA].reachList.concat(res.rows));
+							}
+						})
+					} else {
+						this.$set(this.list[index]['goodsList'][indexA], 'mFlag', true)
+					}
+				}, 200);
+			},
+			positionChange(itemd) {
+				if (!this.isClickable(itemd)) {
+					if (this.type == 2 || this.type == 6 || this.type == 10) {
+						this.tidyshowB = true
+						this.shoppingOrderId = itemd.id
+						this.tidyshowFlag = false
+					} else if (this.type == 1 || this.type == 5 || this.type == 9) {
+						this.tidyshowB = true
+						this.childOrderId = itemd.childOrderId
+						this.tidyshowFlag = true
+					} else {
+						this.tidyshowA = true
+						this.shoppingOrderId = itemd.id
+					}
+				} else {
+					console.log('盒子不可点击');
+				}
+			},
+			verification() {
+				orderWriteOff(this.Writequery).then(res => {
+
+				})
+			},
+			hxscanCode() {
+				let that = this
+				console.log('stype', stype);
+				uni.scanCode({
+					scanType: ['qrCode'],
+					onlyFromCamera: true, // 只允许从相机扫码
+					success: (res) => {
+						console.log("条码类型：", res.scanType);
+						console.log("条码内容：", res.result);
+						let resultmerchantLineId = JSON.parse(res.result).childOrderId
+						that.$tab.navigateTo(
+							'/pages/delivery/index?type=' + 100 + '&latitude=' +
+							that.latitude + '&longitude=' +
+							that.longitude + '&childOrderId=' +
+							resultmerchantLineId + '&stype=' +
+							stype
+						);
+					},
+					fail: (err) => {
+						uni.showToast({
+							title: "取消扫码",
+							icon: "none",
+						});
+					},
+				});
+			}
+		}
+	}
+</script>
+
+<style lang="scss" scoped>
+	.listscroll {
+		margin-top: 20rpx;
+		height: calc(100vh - 350rpx);
+		overflow: auto;
+	}
+
+	.goodscroll {
+		max-height: calc(80vh);
+		overflow: auto;
+	}
+
+	.top-bu {
+		padding: 0 30rpx;
+		display: flex;
+		flex-flow: row wrap;
+		justify-content: space-between;
+		align-items: baseline;
+
+		.topscan {
+			display: flex;
+			align-items: center;
+
+			image {
+				width: 50rpx;
+				height: 50rpx;
+			}
+		}
+	}
+
+	.list-item {
+		width: 100%;
+		min-height: 70rpx;
+		// height: auto;
+		background-color: #F5F5F5;
+		// border-radius: 20rpx;
+		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+		padding: 20rpx 25rpx;
+		color: black;
+		font-weight: 600;
+		font-size: 30rpx;
+
+		.itedis {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding-top: 25rpx;
+
+			.specsMerchantName {
+				width: 70%;
+				// white-space: nowrap;
+				// overflow: hidden;
+				// text-overflow: ellipsis;
+			}
+
+			.contact {
+				color: white;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: linear-gradient(45deg, #ff9500, #ffd700);
+				border-radius: 30rpx;
+			}
+
+			.navig {
+				margin-left: 20rpx;
+				color: #383838;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: #F5F5F5;
+				border-radius: 30rpx;
+			}
+		}
+	}
+
+	.lista-arrived {
+		background-color: #fff;
+		width: 100%;
+		min-height: 70rpx;
+		height: auto;
+		color: #000;
+		font-weight: 500;
+		font-size: 26rpx;
+		padding: 20rpx 20rpx;
+
+		.cardtop {
+			width: 100%;
+			height: 8rpx;
+			background-color: #e2a42b;
+		}
+
+		.reachboxinsidea {
+			background-color: #F5F5F5;
+			padding: 20rpx 10rpx;
+
+			.infoboxa {
+				color: #999;
+				font-size: 26rpx;
+				font-weight: 500;
+
+				.info-t {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					height: 50rpx;
+
+					view {
+						height: 50rpx;
+						line-height: 50rpx;
+					}
+				}
+			}
+
+			.bu-list {
+				padding: 0 25rpx;
+				display: flex;
+				justify-content: space-between;
+
+				.bu-l {
+					// text-align: center;
+					color: white;
+					font-size: 26rpx;
+					font-size: 500;
+					padding: 15rpx 30rpx;
+					background-color: #e52309;
+					border-radius: 20rpx;
+				}
+			}
+		}
+
+	}
+
+	.list-itema {
+		background-color: #fff;
+		width: 100%;
+		min-height: 70rpx;
+		height: auto;
+		font-weight: 600;
+		font-size: 28rpx;
+		padding: 20rpx 34rpx;
+
+		.itedis {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding: 20rpx 0;
+
+			.specsMerchantName {
+				width: 60%;
+				// white-space: nowrap;
+				// overflow: hidden;
+				// text-overflow: ellipsis;
+			}
+
+			.contact {
+				color: white;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: linear-gradient(45deg, #ff9500, #ffd700);
+				border-radius: 30rpx;
+			}
+
+			.navig {
+				margin-left: 20rpx;
+				color: #383838;
+				text-align: center;
+				height: 60rpx;
+				line-height: 60rpx;
+				width: 150rpx;
+				background: #F5F5F5;
+				border-radius: 30rpx;
+			}
+
+		}
+
+		.dottedline {
+			border-top: 1px solid #ccc;
+			width: 100%;
+			height: 0;
+		}
+	}
+
+	.reachbox {
+		width: 100%;
+		min-height: 40rpx;
+		height: auto;
+		background-color: #fff;
+		color: #696969;
+		font-weight: 6 00;
+		font-size: 26rpx;
+		padding: 10rpx 34rpx;
+
+		.reachboxinside {
+			background-color: #F5F5F5;
+			padding: 20rpx 25rpx;
+			border-top: 1px dashed #cbcbcb;
+
+			.itedis {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 20rpx 0;
+
+			}
+		}
+
+
+	}
+
+	.list-arrived {
+		background-color: #fff;
+		width: 100%;
+		min-height: 70rpx;
+		height: auto;
+		color: #000;
+		font-weight: 500;
+		font-size: 26rpx;
+		padding: 20rpx 50rpx;
+
+		.reachboxinside {
+			background-color: #F5F5F5;
+			padding: 20rpx 25rpx;
+			border-top: 1px dashed #cbcbcb;
+
+			.itedis {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 20rpx 0;
+
+				.specsMerchantName {
+					width: 53%;
+					// white-space: nowrap;
+					// overflow: hidden;
+					// text-overflow: ellipsis;
+				}
+
+				.contact {
+					color: white;
+					text-align: center;
+					height: 60rpx;
+					line-height: 60rpx;
+					width: 150rpx;
+					background: linear-gradient(45deg, #ff9500, #ffd700);
+					border-radius: 30rpx;
+				}
+
+				.navig {
+					margin-left: 20rpx;
+					color: #383838;
+					text-align: center;
+					height: 60rpx;
+					line-height: 60rpx;
+					width: 150rpx;
+					background: #F5F5F5;
+					border-radius: 30rpx;
+				}
+			}
+		}
+
+	}
+
+
+	.listB {
+		background-color: #e4b835;
+		margin-top: 20rpx;
+		border-radius: 20rpx;
+	}
+
+	.list-itemb {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		width: 100%;
+		min-height: 70rpx;
+		height: auto;
+		font-size: 26rpx;
+		padding: 15rpx 45rpx;
+
+		.itemb-img {
+			image {
+				width: 170rpx;
+				height: 170rpx;
+				border-radius: 20rpx;
+				margin: 0 15rpx;
+				margin-right: 80rpx;
+			}
+		}
+
+		.itemb-title {
+			width: 80%;
+			display: flex;
+			flex-flow: row wrap;
+			justify-content: space-between;
+
+			.titlew {
+				margin-top: 10rpx;
+				width: 210rpx;
+			}
+		}
+	}
+
+	.list-itemb-bu {
+		.itemb-title {
+			width: 100%;
+			padding: 0 30rpx;
+			display: flex;
+			flex-flow: row wrap;
+			justify-content: space-between;
+
+			.titlew {
+				margin-top: 10rpx;
+				width: 210rpx;
+			}
+		}
+
+
+		.bu-list {
+			display: flex;
+
+			.bu-l {
+				// text-align: center;
+				color: white;
+				font-size: 26rpx;
+				font-size: 500;
+				padding: 15rpx 30rpx;
+				background-color: #e52309;
+				border-radius: 20rpx;
+				margin-right: 20rpx;
+			}
+		}
+	}
+
+	.moret {
+		text-align: center;
+		color: #ccc;
+		padding-bottom: 20rpx;
+		padding-top: 20rpx;
+		font-size: 24rpx;
+	}
+
+	.listButton {
+		position: fixed;
+		bottom: 0;
+		left: 0;
+		width: 100vw;
+		height: 120rpx;
+		background-color: #fff;
+		padding: 0 60rpx;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+
+		.bu-l {
+			color: white;
+			font-size: 26rpx;
+			font-size: 500;
+			background-color: #e52309;
+			border-radius: 30rpx;
+			margin-right: 20rpx;
+			text-align: center;
+			height: 80rpx;
+			width: 150rpx;
+			line-height: 80rpx;
+		}
+	}
+
+	.tidybox {
+		height: 90vh;
+		width: 90vw;
+		overflow-y: auto;
+
+	}
+
+	.tidyboxA {
+		height: auto;
+		max-height: 80vh;
+		width: 85vw;
+		overflow-y: auto;
+		padding: 40rpx 50rpx;
+		box-sizing: border-box;
+
+		.moret {
+			text-align: center;
+			color: #ccc;
+			padding-bottom: 20rpx;
+			padding-top: 20rpx;
+			font-size: 24rpx;
+		}
+
+		.routeList {
+			margin-top: 20rpx;
+			background-color: #fff;
+			border-radius: 20rpx;
+			box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+			padding: 20rpx 25rpx;
+			box-sizing: border-box;
+		}
+
+		.scrlistselectList {
+			max-height: 50vh;
+			height: auto;
+			overflow-y: auto;
+			padding: 0 10rpx;
+			box-sizing: border-box;
+
+			.selectbox {
+				padding: 15rpx 20rpx;
+				margin-bottom: 20rpx;
+				min-height: 240rpx;
+				height: auto;
+				width: 100%;
+				background-color: #f9f9f9;
+				box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+				border-radius: 8rpx;
+
+				.vtitle {
+					margin: 15rpx 0;
+				}
+			}
+		}
+	}
+
+	.tidyboxB {
+		padding: 20rpx 30rpx;
+		box-sizing: border-box;
+		width: 80vw;
+		height: 400rpx;
+
+		.subtitle {
+			text-align: center;
+			width: 70%;
+			height: 70rpx;
+			background-color: #ff5918;
+			border-radius: 30rpx;
+			margin-top: 20rpx;
+			color: white;
+			font-size: 34rpx;
+			line-height: 68rpx;
+			font-weight: 600;
+			margin: auto;
+		}
+	}
+
+	::v-deep .u-form-item__body__left {
+		width: auto !important;
+	}
+</style>

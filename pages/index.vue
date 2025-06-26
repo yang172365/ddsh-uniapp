@@ -451,7 +451,8 @@ export default {
 							<text class="text">订单管理</text>
 						</view>
 					</uni-grid-item>
-					<uni-grid-item v-if="checkPermi(['bus:apShoppingChildOrder:awaitingPickupList','bus:apShoppingChildOrder:arriveList'])">
+					<uni-grid-item
+						v-if="checkPermi(['bus:apShoppingChildOrder:awaitingPickupList','bus:apShoppingChildOrder:arriveList'])">
 						<view class="grid-item-box" @click="handlePage(3)">
 							<!-- <uni-icons type="color" size="30"></uni-icons> -->
 							<image src="/static/images/ddps.png" mode=""></image>
@@ -656,6 +657,10 @@ export default {
 				} else if (this.valId == 2) {
 					this.$tab.navigateTo(
 						'/pages/transfer/choose'
+					);
+				} else if (this.valId == 4) {
+					this.$tab.navigateTo(
+						'/pages/customer/choose'
 					);
 				}
 				// console.log('val', val);

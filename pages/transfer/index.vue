@@ -371,6 +371,7 @@
 		},
 		methods: {
 			fncapShoppingChildOrderList() {
+				this.orderquery.pageNum = 1
 				let query = {
 					...this.orderquery,
 					...this.query
@@ -384,6 +385,7 @@
 			},
 			arrClick(index, item) {
 				if (!this.list[index]['arrFlag']) {
+					this.orderqueryA.pageNum = 1
 					this.orderqueryA.oneId = item.orderMerchantId
 					let query = {
 						...this.orderqueryA,
@@ -399,7 +401,7 @@
 			},
 			arrClickA(index, indexA, item) {
 				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
-					console.log('item', item);
+					this.orderqueryB.pageNum = 1
 					this.orderqueryB.oneId = item.oneId
 					this.orderqueryB.twoId = item.deliveryMerchantId
 					let query = {
@@ -421,6 +423,7 @@
 			},
 			arrClickB(index, indexA, indexB, item) {
 				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
+					this.orderqueryC.pageNum = 1
 					this.orderqueryC.oneId = item.oneId
 					this.orderqueryC.twoId = item.twoId
 					this.orderqueryC.pickUpMerchantId = item.merchantLineId
@@ -555,30 +558,36 @@
 				});
 			},
 			scrolltolower() {
-				if (this.type != 100) {
-					if (this.list.length < this.allTotal) {
-						this.orderquery.pageNum++
-						let api = this.type == 4 ? arriveList : awaitingPickupList
-						api(this.orderquery).then(res => {
-							if (res.code == 200) {
-								this.list = this.list.concat(res.rows)
-							}
-						})
-					} else {
-						this.mFlag = true
-					}
-				} else {
-					if (this.listA.length < this.allTotal) {
-						this.childquery.pageNum++
-						arriveFiveList(this.childquery).then(res => {
-							if (res.code == 200) {
-								this.listA = this.listA.concat(res.rows)
-							}
-						})
-					} else {
-						this.mFlag = true
-					}
+				let debounce
+				if (debounce) {
+					clearTimeout(debounce);
 				}
+				debounce = setTimeout(() => {
+					if (this.type != 100) {
+						if (this.list.length < this.allTotal) {
+							this.orderquery.pageNum++
+							let api = this.type == 4 ? arriveList : awaitingPickupList
+							api(this.orderquery).then(res => {
+								if (res.code == 200) {
+									this.list = this.list.concat(res.rows)
+								}
+							})
+						} else {
+							this.mFlag = true
+						}
+					} else {
+						if (this.listA.length < this.allTotal) {
+							this.childquery.pageNum++
+							arriveFiveList(this.childquery).then(res => {
+								if (res.code == 200) {
+									this.listA = this.listA.concat(res.rows)
+								}
+							})
+						} else {
+							this.mFlag = true
+						}
+					}
+				}, 200);
 			},
 			positionChange(itemd) {
 				this.tidyUp.tidyUpRemarkvalue = itemd.optPosition

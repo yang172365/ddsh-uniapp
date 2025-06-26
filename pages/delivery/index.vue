@@ -50,7 +50,6 @@
 								<view class="contact" @click.stop="handlePhone(itema)">
 									联系商家
 								</view>
-
 							</view>
 							<view class="itedis">
 								<view class="specsMerchantName">
@@ -66,7 +65,6 @@
 							</view>
 							<view class="dottedline" v-if="!itema.arrFlag"></view>
 						</view>
-
 						<view class="" v-for="(itemb,indexb) in itema.reachList" v-if="itema.arrFlag" :key="indexb">
 							<view class="reachbox">
 								<view class="reachboxinside" @click.stop="arrClickB(index,indexa,indexb,itemb)">
@@ -182,8 +180,8 @@
 												</view>
 											</view>
 										</view>
-										<view class="bu-list" v-if="checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (itemd.pickupStatus==1 || itemd.pickupStatus==2)"
-											>
+										<view class="bu-list"
+											v-if="checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (itemd.pickupStatus==1 || itemd.pickupStatus==2)">
 											<!-- <view class="bu-list"> -->
 											<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
 												@change="checkboxChange">
@@ -258,7 +256,8 @@
 								</view>
 							</view>
 						</view>
-						<view class="bu-list" v-if="checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (itemd.pickupStatus==1 || itemd.pickupStatus==2)">
+						<view class="bu-list"
+							v-if="checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (itemd.pickupStatus==1 || itemd.pickupStatus==2)">
 							<u-checkbox-group v-model="itemd.checkboxValue" placement="column" @change="checkboxChange">
 								<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
 								</u-checkbox>
@@ -717,6 +716,7 @@
 		},
 		methods: {
 			fncapShoppingChildOrderList() {
+				this.orderquery.pageNum = 1
 				let api = this.type == 4 ? arriveList : awaitingPickupList
 				api(this.orderquery).then(res => {
 					if (res.code == 200) {
@@ -727,6 +727,7 @@
 			},
 			fncarriveFiveList() {
 				this.childquery.childOrderId = this.childOrderId
+				this.childquery.pageNum = 1
 				let api = this.stype == 2 ? arriveFiveList : awaitingPickupFiveList
 				api(this.childquery).then(res => {
 					if (res.code == 200) {
@@ -742,6 +743,7 @@
 			},
 			arrClick(index, item) {
 				if (!this.list[index]['arrFlag']) {
+					this.orderqueryA.pageNum = 1
 					if (this.type == 4) {
 						this.orderqueryA.endNodeId = item.endNodeId
 					} else {
@@ -759,6 +761,7 @@
 			},
 			arrClickA(index, indexA, item) {
 				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
+					this.orderqueryB.pageNum = 1
 					if (this.type == 4) {
 						this.orderqueryB.endNodeId = item.endNodeId
 						this.orderqueryB.endMerchantId = item.endMerchantId
@@ -766,7 +769,6 @@
 						this.orderqueryB.startNodeId = item.startNodeId
 						this.orderqueryB.startMerchantId = item.merchantId
 					}
-
 					let api = this.type == 4 ? arriveThreeList : awaitingPickupThreeList
 					api(this.orderqueryB).then(res => {
 						if (res.code == 200) {
@@ -783,6 +785,7 @@
 			},
 			arrClickB(index, indexA, indexB, item) {
 				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
+					this.orderqueryC.pageNum = 1
 					if (this.type == 4) {
 						this.orderqueryC.endNodeId = item.endNodeId
 						this.orderqueryC.endMerchantId = item.endMerchantId
@@ -795,9 +798,6 @@
 					let api = this.type == 4 ? arriveFourList : awaitingPickupFourList
 					api(this.orderqueryC).then(res => {
 						if (res.code == 200) {
-							console.log('ressss', res);
-							// this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
-							// this.$set(this.list[index]['goodsList'][indexA], 'reachList', res.rows)
 							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'reachLista', res
 								.rows)
 						}
@@ -813,6 +813,7 @@
 			},
 			listbClick(index, indexA, indexB, indexC, item) {
 				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['reachLista'][indexC]['arrFlag']) {
+					this.orderqueryD.pageNum = 1
 					this.orderqueryD.startNodeId = item.startNodeId
 					this.orderqueryD.startMerchantId = item.merchantId
 					this.orderqueryD.endNodeId = item.endNodeId
@@ -1430,30 +1431,36 @@
 				})
 			},
 			scrolltolower() {
-				if (this.type != 100) {
-					if (this.list.length < this.allTotal) {
-						this.orderquery.pageNum++
-						let api = this.type == 4 ? arriveList : awaitingPickupList
-						api(this.orderquery).then(res => {
-							if (res.code == 200) {
-								this.list = this.list.concat(res.rows)
-							}
-						})
-					} else {
-						this.mFlag = true
-					}
-				} else {
-					if (this.listA.length < this.allTotal) {
-						this.childquery.pageNum++
-						arriveFiveList(this.childquery).then(res => {
-							if (res.code == 200) {
-								this.listA = this.listA.concat(res.rows)
-							}
-						})
-					} else {
-						this.mFlag = true
-					}
+				let debounce;
+				if (debounce) {
+					clearTimeout(debounce);
 				}
+				debounce = setTimeout(() => {
+					if (this.type != 100) {
+						if (this.list.length < this.allTotal) {
+							this.orderquery.pageNum++
+							let api = this.type == 4 ? arriveList : awaitingPickupList
+							api(this.orderquery).then(res => {
+								if (res.code == 200) {
+									this.list = this.list.concat(res.rows)
+								}
+							})
+						} else {
+							this.mFlag = true
+						}
+					} else {
+						if (this.listA.length < this.allTotal) {
+							this.childquery.pageNum++
+							arriveFiveList(this.childquery).then(res => {
+								if (res.code == 200) {
+									this.listA = this.listA.concat(res.rows)
+								}
+							})
+						} else {
+							this.mFlag = true
+						}
+					}
+				}, 200);
 			}
 		}
 	}
