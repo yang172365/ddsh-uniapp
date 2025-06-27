@@ -459,7 +459,8 @@ export default {
 							<text class="text">订单配送</text>
 						</view>
 					</uni-grid-item>
-					<uni-grid-item>
+					<uni-grid-item
+						v-if="checkPermi(['bus:apShoppingChildOrder:customServiceSortingList'])">
 						<view class="grid-item-box" @click="handlePage(4)">
 							<!-- <uni-icons type="settings-filled" size="30"></uni-icons> -->
 							<image src="/static/images/khfw.png" mode=""></image>

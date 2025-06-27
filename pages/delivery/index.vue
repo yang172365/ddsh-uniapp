@@ -17,12 +17,12 @@
 			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
 			scroll-y="true" :show-scrollbar="false" scroll-with-animation @scrolltolower="scrolltolower">
 			<view style="padding: 20rpx 40rpx;">
-				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;" v-if="type!=100">
+				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 					<view class="list-item">
-						<view class="" @click="arrClick(index,item)">
+						<view class="" @click="type != 100 && arrClick(index,item)">
 							<view class="itedis">
 								<view class="specsMerchantName">{{item.startNodeName}}</view>
-								<view class="" style="color: #9B9B9B;">
+								<view class="" style="color: #9B9B9B;" v-if="item.orderCount">
 									共{{item.orderCount}}单
 								</view>
 								<view>
@@ -32,22 +32,23 @@
 							</view>
 							<view class="itedis">
 								{{item.nodeAddress}}
-								<view class="contact" @click.stop="handlenavigation(item)">
+								<view class="contact"
+									@click.stop="handlenavigation(item.lat,item.lng,item.startNodeName,item.nodeAddress)">
 									导航
 								</view>
 							</view>
 						</view>
 					</view>
 					<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
-						<view class="list-itema" @click="arrClickA(index,indexa,itema)">
+						<view class="list-itema" @click="type != 100 && arrClickA(index,indexa,itema)">
 							<view class="itedis">
 								<view class="specsMerchantName">
 									{{itema.merchantName}}
 								</view>
-								<view class="" style="color: #9B9B9B;">
+								<view class="" style="color: #9B9B9B;" v-if="itema.orderCount">
 									共{{itema.orderCount}}单
 								</view>
-								<view class="contact" @click.stop="handlePhone(itema)">
+								<view class="contact" @click.stop="handlePhone(itema.merchantPhone)">
 									联系商家
 								</view>
 							</view>
@@ -55,7 +56,8 @@
 								<view class="specsMerchantName">
 									{{itema.merchantAddress}}
 								</view>
-								<view class="contact" @click.stop="handlenavigation(itema)">
+								<view class="contact"
+									@click.stop="handlenavigation(itema.merchantLat,itema.merchantLng,itema.merchantName,itema.merchantAddress)">
 									导航
 								</view>
 								<view>
@@ -67,7 +69,8 @@
 						</view>
 						<view class="" v-for="(itemb,indexb) in itema.reachList" v-if="itema.arrFlag" :key="indexb">
 							<view class="reachbox">
-								<view class="reachboxinside" @click.stop="arrClickB(index,indexa,indexb,itemb)">
+								<view class="reachboxinside"
+									@click.stop="type != 100 && arrClickB(index,indexa,indexb,itemb)">
 									<view class="itedis">
 										<view class="" style="color: #000;font-size: 27rpx;margin-bottom: 10rpx;">
 											{{itemb.endNodeName}}
@@ -84,20 +87,20 @@
 										<view class="">
 											时长:{{itemb.useTimeMinutes}}分钟
 										</view>
-										<view class="">
+										<view class="" v-if="itemb.orderCount">
 											共{{itemb.orderCount}}单
 										</view>
 									</view>
 								</view>
 							</view>
 							<view class="list-arrived" v-for="(itemc,indexc) in itemb.reachLista" v-if="itemb.arrFlag"
-								:key="indexc" @click.stop="listbClick(index,indexa,indexb,indexc,itemc)">
+								:key="indexc" @click.stop="type != 100 && listbClick(index,indexa,indexb,indexc,itemc)">
 								<view class="reachboxinside">
 									<view class="itedis">
 										<view class="specsMerchantName" style="width: 70%;">
 											{{itemc.endMerchantName}}
 										</view>
-										<view class="" style="color: #9B9B9B;">
+										<view class="" style="color: #9B9B9B;" v-if="itemc.orderCount">
 											共{{itemc.orderCount}}单
 										</view>
 										<view>
@@ -112,10 +115,11 @@
 
 									</view>
 									<view class="itedis">
-										<view class="contact" @click.stop="handlePhone(itemc)">
+										<view class="contact" @click.stop="handlePhone(itemc.endMerchantPhone)">
 											联系商家
 										</view>
-										<view class="contact" @click.stop="handlenavigation(itemc)">
+										<view class="contact"
+											@click.stop="handlenavigation(itemc.endMerchantLat,itemc.endMerchantLng,itemc.endMerchantName,itemc.endMerchantAddress)">
 											导航
 										</view>
 										<!-- 	<view class="contact" @click.stop="pickupClick(itemc)">
@@ -181,10 +185,10 @@
 											</view>
 										</view>
 										<view class="bu-list"
-											v-if="checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (itemd.pickupStatus==1 || itemd.pickupStatus==2)">
+											v-if=" checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (type==100?stype==itemd.pickupStatus: (itemd.pickupStatus==1 || itemd.pickupStatus==2))">
 											<!-- <view class="bu-list"> -->
 											<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
-												@change="checkboxChange">
+												v-if="type!=100" @change="checkboxChange">
 												<u-checkbox activeColor="#e52309"
 													:disabled="type==4 && itemd.pickupStatus!=2"
 													:customStyle="{marginBottom: '8px'}">
@@ -203,7 +207,7 @@
 						</view>
 					</view>
 				</view>
-				<view class="lista-arrived" v-for="(itemd,index) in listA" :key="index" style="margin-bottom:30rpx ;"
+				<!-- 	<view class="lista-arrived" v-for="(itemd,index) in listA" :key="index" style="margin-bottom:30rpx ;"
 					v-if="type==100" @click.stop="todetail(itemd)">
 					<view class="cardtop"></view>
 					<view class="reachboxinsidea" style="padding: 20rpx 25rpx;">
@@ -271,6 +275,7 @@
 						</view>
 					</view>
 				</view>
+				 -->
 				<view class="moret" v-if="mFlag">
 					暂无更多
 				</view>
@@ -730,8 +735,43 @@
 				this.childquery.pageNum = 1
 				let api = this.stype == 2 ? arriveFiveList : awaitingPickupFiveList
 				api(this.childquery).then(res => {
+					console.log('res123444', res);
 					if (res.code == 200) {
-						this.listA = res.rows
+						let data = res.rows[0]
+						let list = [{
+							startNodeName: data.startNodeName,
+							arrFlag: true,
+							lat: data.lat,
+							lng: data.lng,
+							startNodeName: data.startNodeName,
+							nodeAddress: data.nodeAddress,
+							goodsList: [{
+								arrFlag: true,
+								merchantName: data.merchantName,
+								merchantPhone: data.merchantPhone,
+								merchantLat: data.merchantLat,
+								merchantLng: data.merchantLng,
+								merchantAddress: data.merchantAddress,
+								reachList: [{
+									arrFlag: true,
+									endNodeName: data.endNodeName,
+									endNodeAddress: data.endNodeAddress,
+									useTimeMinutes: data.useTimeMinutes,
+									reachLista: [{
+										arrFlag: true,
+										endMerchantName: data.endMerchantName,
+										endMerchantAddress: data
+											.endMerchantAddress,
+										endMerchantPhone: data.endMerchantPhone,
+										endMerchantLat: data.endMerchantLat,
+										endMerchantLng: data.endMerchantLng,
+										reachListaa: [data]
+									}]
+								}]
+							}]
+						}]
+						console.log('lilistlistst', list);
+						this.list = list
 						this.allTotal = res.total
 					}
 				})
@@ -1154,7 +1194,7 @@
 						this.orderqueryB.pageNum = 1
 						this.orderqueryC.pageNum = 1
 						this.orderqueryD.pageNum = 1
-						this.batchList=[]
+						this.batchList = []
 						this.fncapShoppingChildOrderList()
 					}
 				})
@@ -1186,8 +1226,8 @@
 				// this.tidyshowC = false
 				// this.tidyshowA = true
 			},
-			handlePhone(val) {
-				if (!val.merchantPhone) {
+			handlePhone(Phone) {
+				if (!Phone) {
 					uni.showToast({
 						title: '该商户暂无联系方式',
 						icon: 'none'
@@ -1195,15 +1235,14 @@
 					return
 				}
 				uni.makePhoneCall({
-					phoneNumber: val.merchantPhone,
+					phoneNumber: Phone,
 					success(res) {
 						console.log(res, 's')
 					},
 				})
 			},
-			handlenavigation(val) {
-				console.log(val);
-				if (!val.lat || !val.lng) {
+			handlenavigation(lat, lng, name, address) {
+				if (!lat || !lng) {
 					uni.showToast({
 						title: '该商户暂无地址导航',
 						icon: 'none'
@@ -1211,11 +1250,11 @@
 					return
 				}
 				uni.openLocation({
-					latitude: val.lat * 1,
-					longitude: val.lng * 1,
+					latitude: lat * 1,
+					longitude: lng * 1,
 					scale: 18,
-					name: val.merchantName,
-					address: val.merchantAddress,
+					name,
+					address,
 					success: () => {
 						console.log('地图导航已打开');
 					},
@@ -1308,7 +1347,7 @@
 					merchantLineIdList.push(item.merchantLineId)
 				}
 				this.merchantLineIdList = merchantLineIdList
-				if (this.type == 4) {
+				if (this.type == 4 || (this.type == 100 && this.stype == 2)) {
 					this.tidyshowB = true
 					this.tidyUp.tidyUpRemarkvalue = ''
 					return
@@ -1401,34 +1440,24 @@
 				this.$nextTick(() => {
 					this.batchList = []
 					let type = this.type
-					if (type != 100) {
-						this.list.forEach(item => {
-							item.goodsList && item.goodsList.forEach(itema => {
-								itema.reachList && itema.reachList.forEach(itemb => {
-									itemb.reachLista && itemb.reachLista.forEach(itemc => {
-										itemc.reachListaa && itemc.reachListaa
-											.forEach(itemd => {
-												if (itemd.checkboxValue
-													?.length) {
-													this.batchList.push({
-														merchantLineId: itemd
-															.merchantLineId,
-													})
-												}
-											})
-									})
+					this.list.forEach(item => {
+						item.goodsList && item.goodsList.forEach(itema => {
+							itema.reachList && itema.reachList.forEach(itemb => {
+								itemb.reachLista && itemb.reachLista.forEach(itemc => {
+									itemc.reachListaa && itemc.reachListaa
+										.forEach(itemd => {
+											if (itemd.checkboxValue
+												?.length) {
+												this.batchList.push({
+													merchantLineId: itemd
+														.merchantLineId,
+												})
+											}
+										})
 								})
 							})
 						})
-					} else {
-						this.listA.forEach(item => {
-							if (item.checkboxValue?.length) {
-								this.batchList.push({
-									merchantLineId: item.merchantLineId,
-								})
-							}
-						})
-					}
+					})
 					console.log('this.batchList', this.batchList);
 				})
 			},

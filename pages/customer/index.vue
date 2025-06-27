@@ -5,8 +5,9 @@
 				@click="fulterClick(1)"></u-button>
 			<u-button v-if="[4, 8, 12].includes(type*1)" type="warning" text="小区筛选"
 				style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)"></u-button>
-			<u-button v-if="[3, 4, 7, 8, 11, 12].includes(type*1)" type="warning" text="核 销"
-				style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"></u-button>
+			<u-button
+				v-if="checkPermi(['bus:apShoppingChildOrder:childOrderInStore']) && [3, 4, 7, 8, 11, 12].includes(type*1)"
+				type="warning" text="核 销" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"></u-button>
 		</view>
 		<scroll-view class="listscroll"
 			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
@@ -113,7 +114,7 @@
 											</view>
 										</view>
 										<view class="bu-list"
-											v-if="checkPermi(['bus:apShoppingChildOrder:changeOptPosition'])">
+											v-if="checkPermi(['bus:apShoppingChildOrder:childOrderInStore'])">
 											<view class="bu-l" @click.stop="positionChange(itemd)"
 												:style="{backgroundColor:getBackgroundColorA(itemd) }">
 												{{'入 库'}}
@@ -209,7 +210,8 @@
 										</view>
 									</view>
 								</view>
-								<view class="bu-list" v-if="checkPermi(['bus:apShoppingChildOrder:changeOptPosition'])">
+								<view class="bu-list"
+									v-if="checkPermi([type==2 || type==6 || type==10 ?'bus:apShoppingChildOrder:orderInSortingFinished':type!=1 && type!=5 && type!=9 ? 'bus:apShoppingChildOrder:orderWriteOff':'bus:apShoppingChildOrder:childOrderInStore'])">
 									<view class="bu-l" @click.stop="positionChange(itemd)"
 										:style="{backgroundColor:getBackgroundColor(itemd) }">
 										{{type==2 || type==6 || type==10 ? '分拣完成': type!=1 && type!=5 && type!=9 ? '核 销':'入库' }}
@@ -230,13 +232,13 @@
 		<u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
 			<view class="tidyboxA">
 				<h3>核 销</h3>
-				<u--form labelPosition="left" :model="query" ref="uForm" :rules="rules">
+				<u--form labelPosition="left" :model="Writequery" ref="scanForm" :rules="rules">
 					<view class="">
-						<u-form-item label="核销码:" borderBottom>
-							<u--input v-model="Writequery.orderNum" disabledColor="#ffffff" placeholder="请输入核销码"
-								border="none" type="number" maxlength="4"></u--input>
+						<u-form-item label="核销码:" prop="orderNum" borderBottom>
+							<u--input v-model="Writequery.orderNum" prop="orderNum" disabledColor="#ffffff"
+								placeholder="请输入核销码" border="none" type="number" maxlength="4"></u--input>
 						</u-form-item>
-						<u-form-item label="手机尾号:" borderBottom>
+						<u-form-item label="手机尾号:" prop="phoneNum" borderBottom>
 							<u--input v-model="Writequery.phoneNum" disabledColor="#ffffff" placeholder="请输入手机号码后四位"
 								border="none" type="number" maxlength="4"></u--input>
 						</u-form-item>
@@ -391,13 +393,12 @@
 					phoneNum: '',
 				},
 				rules: {
-					'Writequery.orderNum': [{
+					orderNum: [{
 							required: true,
 							message: '请输入核销码',
-							trigger: ['change', 'blur'],
+							trigger: ['change', 'blur']
 						},
 						{
-							// 自定义验证函数，见上说明
 							validator: (rule, value, callback) => {
 								if (!value || !/^\d{4}$/.test(value)) {
 									callback(new Error('核销码必须是4位数字'));
@@ -405,18 +406,16 @@
 									callback();
 								}
 							},
-							message: '核销码不正确',
-							// 触发器可以同时用blur和change
-							trigger: ['change', 'blur'],
+							message: '核销码必须是4位数字',
+							trigger: ['change', 'blur']
 						}
 					],
-					'Writequery.phoneNum': [{
+					phoneNum: [{
 							required: true,
 							message: '请输入手机尾号',
-							trigger: ['change', 'blur'],
+							trigger: ['change', 'blur']
 						},
 						{
-							// 自定义验证函数，见上说明
 							validator: (rule, value, callback) => {
 								if (!value || !/^\d{4}$/.test(value)) {
 									callback(new Error('手机尾号必须是4位数字'));
@@ -424,11 +423,10 @@
 									callback();
 								}
 							},
-							message: '手机尾号不正确',
-							// 触发器可以同时用blur和change
-							trigger: ['change', 'blur'],
+							message: '手机尾号必须是4位数字',
+							trigger: ['change', 'blur']
 						}
-					]
+					],
 				}
 			}
 		},
@@ -570,7 +568,7 @@
 					} else {
 						result.operateType = 1;
 					}
-				} else { // 奇数
+				} else {
 					if (Math.ceil(num / 2) % 2 === 0) {
 						result.serveType = 2;
 					} else {
@@ -582,7 +580,7 @@
 			getBackgroundColor(itemd) {
 				if ((this.type == 2 || this.type == 6 || this.type == 10) && itemd.customServiceState != 21) {
 					return '#ccc';
-				} else if (![1, 5, 9].includes(this.type) && [3, 4].includes(itemd.customServiceState)) {
+				} else if (![1, 2, 5, 6, 9, 10].includes(this.type * 1) && ![3, 4].includes(itemd.customServiceState)) {
 					return '#ccc';
 				}
 				return '';
@@ -867,7 +865,7 @@
 					}
 				}, 200);
 			},
-			goodsscrolltolowerA(index,indexA) {
+			goodsscrolltolowerA(index, indexA) {
 				let debounce
 				if (debounce) {
 					clearTimeout(debounce);
@@ -907,16 +905,35 @@
 						this.tidyshowFlag = true
 					} else {
 						this.tidyshowA = true
-						this.shoppingOrderId = itemd.id
+						this.Writequery.shoppingOrderId = itemd.id
+						this.Writequery.orderNum = ''
+						this.Writequery.phoneNum = ''
 					}
 				} else {
 					console.log('盒子不可点击');
 				}
 			},
 			verification() {
-				orderWriteOff(this.Writequery).then(res => {
-
+				this.$refs.scanForm.validate().then(res => {
+					orderWriteOff(this.Writequery).then(res => {
+						if (res.code == 200) {
+							this.tidyshowA = false
+							this.Writequery = {
+								shoppingOrderId: '',
+								orderNum: '',
+								phoneNum: '',
+							}
+							this.list = []
+							this.orderquery.pageNum = 1
+							this.orderqueryA.pageNum = 1
+							this.orderqueryB.pageNum = 1
+							this.fncapShoppingChildOrderList()
+						}
+					})
+				}).catch(errors => {
+					console.log('失败', errors);
 				})
+
 			},
 			hxscanCode() {
 				let that = this

@@ -79,7 +79,7 @@
 										<view class="">
 											{{info.merchantOrderState|flitermerchantOrderState}}
 										</view>
-									
+
 									</view>
 									<view class="info-t">
 										<view class="">
@@ -104,7 +104,7 @@
 										查看配送信息
 									</view>
 									<view class="bu-l" @click.stop="positionChange(info)"
-										v-if="checkPermi(['bus:apShoppingChildOrder:delivery']) &&  (info.merchantOrderState==4 || info.merchantOrderState==30)">
+										v-if="checkPermi(['bus:apShoppingChildOrder:childOrderInStore']) &&  (info.merchantOrderState==4 || info.merchantOrderState==30)">
 										入 库
 									</view>
 								</view>
@@ -145,7 +145,7 @@
 										<view class="" v-for="(item, index) in group" :key="index">
 											<view class="commoditybox">
 												<view class=""
-													v-if="checkPermi(['bus:apShoppingChildOrder:compute','bus:apShoppingChildOrder:delivery','bus:apShoppingChildOrder:cance'])">
+													v-if="checkPermi(['bus:apShoppingChildOrder:customServiceCance'])">
 													<u-checkbox-group v-model="item.checkboxValue" placement="column"
 														@change="checkboxChange">
 														<u-checkbox activeColor="#e52309" :disabled="orderType==7"
@@ -272,13 +272,6 @@
 														</view>
 													</view>
 												</view>
-												<!-- 		<view class="bu-list" v-if="orderType!=7">
-												<view class="bu-l"
-													v-if="checkPermi(['bus:apShoppingChildOrder:compute']) && item.tidyUpStatus==1 && !item.cancelOrderTime"
-													@click.stop="cargoClick(item,1)">
-													理 货
-												</view>
-											</view> -->
 											</view>
 										</view>
 									</view>
@@ -292,9 +285,6 @@
 		<view class="" style="height: 120rpx;" v-if="batchList.length">
 		</view>
 		<view class="listButton" v-if="checkPermi(['bus:apShoppingChildOrder:customServiceCance']) && batchList.length">
-			<!-- 			<view class="bu-l" @click="cargoClick(null,1,true)" v-if="checkPermi(['bus:apShoppingChildOrder:compute'])">
-				批量理货
-			</view> -->
 			<view class="bu-l" @click="cargoClick(null,2,true)">
 				批量作废
 			</view>
