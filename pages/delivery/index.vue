@@ -130,152 +130,89 @@
 									</view> -->
 									</view>
 								</view>
-								<view class="lista-arrived" v-if="itemc.arrFlag"
-									v-for="(itemd,indexd) in itemc.reachListaa" :key="indexd"
-									@click.stop="todetail(itemd)">
-									<view class="cardtop"></view>
-									<view class="reachboxinsidea">
-										<view class="infoboxa">
-											<view class="info-t">
-												<view class="">
-													订单号
+								<scroll-view class="reachListaascroll" v-if="itemc.arrFlag" scroll-y="true"
+									:show-scrollbar="false" scroll-with-animation
+									@scrolltolower="scrolltolowerreachListaa(index,indexa,indexb,indexc)">
+									<view class="lista-arrived" v-for="(itemd,indexd) in itemc.reachListaa"
+										:key="indexd" @click.stop="todetail(itemd)">
+										<view class="cardtop"></view>
+										<view class="reachboxinsidea">
+											<view class="infoboxa">
+												<view class="info-t">
+													<view class="">
+														订单号
+													</view>
+													<view class="">
+														{{itemd.childOrderCode}}
+													</view>
 												</view>
-												<view class="">
-													{{itemd.childOrderCode}}
+												<view class="info-t">
+													<view class="">
+														口袋号
+													</view>
+													<view class="">
+														{{itemd.childPocketNumber}}
+													</view>
+												</view>
+												<view class="info-t">
+													<view class="">
+														位置
+													</view>
+													<view class="">
+														{{itemd.optPosition}}
+													</view>
+												</view>
+												<view class="info-t">
+													<view class="">
+														{{itemd.pickupStatus==1?'待取货':itemd.pickupStatus==2?'待到货':itemd.pickupStatus==0?'配送中':itemd.pickupStatus==-1?'未发货':'配送完成'}}
+													</view>
+													<view class="">
+													</view>
+												</view>
+												<view class="info-t">
+													<view class="">
+														发货时间
+													</view>
+													<view class="">
+														{{itemd.realDeliveryTime}}
+													</view>
+												</view>
+												<view class="info-t">
+													<view class="">
+														到货时间
+													</view>
+													<view class="">
+														{{itemd.realArriveTime}}
+													</view>
 												</view>
 											</view>
-											<view class="info-t">
-												<view class="">
-													口袋号
+											<view class="bu-list"
+												v-if=" checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (type==100?stype==itemd.pickupStatus: (itemd.pickupStatus==1 || itemd.pickupStatus==2))">
+												<!-- <view class="bu-list"> -->
+												<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
+													v-if="type!=100" @change="checkboxChange">
+													<u-checkbox activeColor="#e52309"
+														:disabled="type==4 && itemd.pickupStatus!=2"
+														:customStyle="{marginBottom: '8px'}">
+													</u-checkbox>
+												</u-checkbox-group>
+												<view class="bu-l"
+													@click.stop="type==4 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
+													:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}"
+													v-if="checkPermi([type==4?'bus:apShoppingChildOrder:arriveGoods':type==3?'bus:apShoppingChildOrder:pickUpGoods':itemd.pickupStatus==1 ?'bus:apShoppingChildOrder:pickUpGoods':'bus:apShoppingChildOrder:arriveGoods'])">
+													{{type==4?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
 												</view>
-												<view class="">
-													{{itemd.childPocketNumber}}
-												</view>
-											</view>
-											<view class="info-t">
-												<view class="">
-													位置
-												</view>
-												<view class="">
-													{{itemd.optPosition}}
-												</view>
-											</view>
-											<view class="info-t">
-												<view class="">
-													{{itemd.pickupStatus==1?'待取货':itemd.pickupStatus==2?'待到货':itemd.pickupStatus==0?'配送中':itemd.pickupStatus==-1?'未发货':'配送完成'}}
-												</view>
-												<view class="">
-												</view>
-											</view>
-											<view class="info-t">
-												<view class="">
-													发货时间
-												</view>
-												<view class="">
-													{{itemd.realDeliveryTime}}
-												</view>
-											</view>
-											<view class="info-t">
-												<view class="">
-													到货时间
-												</view>
-												<view class="">
-													{{itemd.realArriveTime}}
-												</view>
-											</view>
-										</view>
-										<view class="bu-list"
-											v-if=" checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (type==100?stype==itemd.pickupStatus: (itemd.pickupStatus==1 || itemd.pickupStatus==2))">
-											<!-- <view class="bu-list"> -->
-											<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
-												v-if="type!=100" @change="checkboxChange">
-												<u-checkbox activeColor="#e52309"
-													:disabled="type==4 && itemd.pickupStatus!=2"
-													:customStyle="{marginBottom: '8px'}">
-												</u-checkbox>
-											</u-checkbox-group>
-											<view class="bu-l"
-												@click.stop="type==4 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
-												:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}"
-												v-if="checkPermi([type==4?'bus:apShoppingChildOrder:arriveGoods':type==3?'bus:apShoppingChildOrder:pickUpGoods':itemd.pickupStatus==1 ?'bus:apShoppingChildOrder:pickUpGoods':'bus:apShoppingChildOrder:arriveGoods'])">
-												{{type==4?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
 											</view>
 										</view>
 									</view>
-								</view>
+									<view class="moret" v-if="itemc.mFlag">
+										暂无更多
+									</view>
+								</scroll-view>
 							</view>
 						</view>
 					</view>
 				</view>
-				<!-- 	<view class="lista-arrived" v-for="(itemd,index) in listA" :key="index" style="margin-bottom:30rpx ;"
-					v-if="type==100" @click.stop="todetail(itemd)">
-					<view class="cardtop"></view>
-					<view class="reachboxinsidea" style="padding: 20rpx 25rpx;">
-						<view class="infoboxa">
-							<view class="info-t">
-								<view class="">
-									订单号
-								</view>
-								<view class="">
-									{{itemd.childOrderCode}}
-								</view>
-							</view>
-							<view class="info-t">
-								<view class="">
-									口袋号
-								</view>
-								<view class="">
-									{{itemd.childPocketNumber}}
-								</view>
-							</view>
-							<view class="info-t">
-								<view class="">
-									位置
-								</view>
-								<view class="">
-									{{itemd.optPosition}}
-								</view>
-							</view>
-							<view class="info-t">
-								<view class="">
-									{{itemd.pickupStatus==1?'待取货':itemd.pickupStatus==2?'待到货':itemd.pickupStatus==0?'配送中':itemd.pickupStatus==-1?'未发货':'配送完成'}}
-								</view>
-								<view class="">
-								</view>
-							</view>
-							<view class="info-t">
-								<view class="">
-									发货时间
-								</view>
-								<view class="">
-									{{itemd.realDeliveryTime}}
-								</view>
-							</view>
-							<view class="info-t">
-								<view class="">
-									到货时间
-								</view>
-								<view class="">
-									{{itemd.realArriveTime}}
-								</view>
-							</view>
-						</view>
-						<view class="bu-list"
-							v-if="checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (itemd.pickupStatus==1 || itemd.pickupStatus==2)">
-							<u-checkbox-group v-model="itemd.checkboxValue" placement="column" @change="checkboxChange">
-								<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
-								</u-checkbox>
-							</u-checkbox-group>
-							<view class="bu-l"
-								@click.stop="stype==2 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
-								:style="{backgroundColor:stype==2 && itemd.pickupStatus!=2?'#ccc':''}"
-								v-if="checkPermi([itemd.pickupStatus==1 ?'bus:apShoppingChildOrder:pickUpGoods':'bus:apShoppingChildOrder:arriveGoods'])">
-								{{itemd.pickupStatus==1 ?'取 货':'到 货'}}
-							</view>
-						</view>
-					</view>
-				</view>
-				 -->
 				<view class="moret" v-if="mFlag">
 					暂无更多
 				</view>
@@ -735,7 +672,6 @@
 				this.childquery.pageNum = 1
 				let api = this.stype == 2 ? arriveFiveList : awaitingPickupFiveList
 				api(this.childquery).then(res => {
-					console.log('res123444', res);
 					if (res.code == 200) {
 						let data = res.rows[0]
 						let list = [{
@@ -875,6 +811,10 @@
 									indexC
 								], 'reachListaa', res
 								.rows)
+							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB]['reachLista'][
+									indexC
+								], 'allTotal', res
+								.total)
 						}
 					})
 				}
@@ -1467,29 +1407,48 @@
 					clearTimeout(debounce);
 				}
 				debounce = setTimeout(() => {
-					if (this.type != 100) {
-						if (this.list.length < this.allTotal) {
-							this.orderquery.pageNum++
-							let api = this.type == 4 ? arriveList : awaitingPickupList
-							api(this.orderquery).then(res => {
-								if (res.code == 200) {
-									this.list = this.list.concat(res.rows)
-								}
-							})
-						} else {
-							this.mFlag = true
-						}
+					if (this.list.length < this.allTotal) {
+						this.orderquery.pageNum++
+						let api = this.type == 4 ? arriveList : awaitingPickupList
+						api(this.orderquery).then(res => {
+							if (res.code == 200) {
+								this.list = this.list.concat(res.rows)
+							}
+						})
 					} else {
-						if (this.listA.length < this.allTotal) {
-							this.childquery.pageNum++
-							arriveFiveList(this.childquery).then(res => {
-								if (res.code == 200) {
-									this.listA = this.listA.concat(res.rows)
-								}
-							})
-						} else {
-							this.mFlag = true
-						}
+						this.mFlag = true
+					}
+
+				}, 200);
+			},
+			scrolltolowerreachListaa(index, indexA, indexB, indexC) {
+				console.log(445555);
+				let debounce;
+				if (debounce) {
+					clearTimeout(debounce);
+				}
+				debounce = setTimeout(() => {
+					if (this.list[index]['goodsList'][indexA]['reachList'][indexB]['reachLista'][indexC][
+							'reachListaa'
+						].length < this.list[index]['goodsList'][indexA]['reachList'][indexB]['reachLista'][indexC]
+						.allTotal) {
+						this.orderqueryD.pageNum++
+						let api = this.type == 4 ? arriveFiveList : awaitingPickupFiveList
+						api(this.orderquery).then(res => {
+							if (res.code == 200) {
+								// this.list = this.list.concat(res.rows)
+								this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB][
+									'reachLista'
+								][indexC], 'reachListaa', this.list[index]['goodsList'][indexA][
+									'reachList'
+								][indexB]['reachLista'][indexC].reachListaa.concat(res.rows));
+							}
+						})
+					} else {
+						// this.mFlag = true
+						this.$set(this.list[index]['goodsList'][indexA][
+							'reachList'
+						][indexB]['reachLista'][indexC], 'mFlag', true)
 					}
 				}, 200);
 			}
@@ -1501,6 +1460,11 @@
 	.listscroll {
 		margin-top: 20rpx;
 		height: calc(100vh - 350rpx);
+		overflow: auto;
+	}
+
+	.reachListaascroll {
+		height: 80vh;
 		overflow: auto;
 	}
 

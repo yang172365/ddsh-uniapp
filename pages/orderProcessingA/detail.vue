@@ -12,7 +12,7 @@
 							<view class="vtitle" style="width: 490rpx;">
 								客户信息
 							</view>
-							<view class="contact" v-if="info.questionState==1">
+							<view class="contact" v-if="info.questionState==2">
 								问题单子
 							</view>
 						</view>

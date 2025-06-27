@@ -216,6 +216,10 @@
 										:style="{backgroundColor:getBackgroundColor(itemd) }">
 										{{type==2 || type==6 || type==10 ? '分拣完成': type!=1 && type!=5 && type!=9 ? '核 销':'入库' }}
 									</view>
+									<view class="bu-l" @click.stop="printMain(itemd)"
+										v-if="checkPermi(['bus:print:printMainOrderNoChildOrder'])">
+										打印主订单
+									</view>
 								</view>
 							</view>
 						</view>
@@ -305,7 +309,8 @@
 		customServiceInStoreThreeList,
 		orderInSortingFinished,
 		childOrderInStore,
-		orderWriteOff
+		orderWriteOff,
+		printMainOrderNoChildOrder
 	} from "@/api/system/userOrder"
 	export default {
 		data() {
@@ -959,6 +964,18 @@
 							icon: "none",
 						});
 					},
+				});
+			},
+			printMain(row) {
+				printMainOrderNoChildOrder({
+					shoppingOrderId: row.id,
+				}).then((res) => {
+					if (res.code == 200) {
+						uni.showToast({
+							title: "打印成功",
+							icon: "none",
+						})
+					}
 				});
 			}
 		}

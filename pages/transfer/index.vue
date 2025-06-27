@@ -10,13 +10,13 @@
 			<view style="padding: 20rpx 40rpx;">
 				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 					<view class="list-item">
-						<view class="" @click="arrClick(index,item)">
+						<view class="" @click="type!=100 && arrClick(index,item)">
 							<view class="itedis">
 								<view class="specsMerchantName" style="width: 50%;">{{item.orderMerchantName}}</view>
-								<view class="" style="color: #9B9B9B;">
+								<view class="" style="color: #9B9B9B;" v-if="item.orderCount"> 
 									共{{item.orderCount}}单
 								</view>
-								<view class="contact" @click.stop="handlePhone(item)">
+								<view class="contact" @click.stop="handlePhone(item.orderMerchantPhone)">
 									联系商家
 								</view>
 								<view>
@@ -29,7 +29,8 @@
 
 									{{item.orderMerchantAddress}}
 								</view>
-								<view class="contact" @click.stop="handlenavigation(item)">
+								<view class="contact"
+									@click.stop="handlenavigation(item.orderMerchantLat,item.orderMerchantLng,item.orderMerchantName,item.orderMerchantAddress)">
 									导航
 								</view>
 
@@ -37,15 +38,15 @@
 						</view>
 					</view>
 					<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
-						<view class="list-itema" @click="arrClickA(index,indexa,itema)">
+						<view class="list-itema" @click="type!=100 && arrClickA(index,indexa,itema)">
 							<view class="itedis">
 								<view class="specsMerchantName">
 									{{itema.deliveryMerchantName}}
 								</view>
-								<view class="" style="color: #9B9B9B;">
+								<view class="" style="color: #9B9B9B;" v-if="itema.orderCount">
 									共{{itema.orderCount}}单
 								</view>
-								<view class="contact" @click.stop="handlePhone(itema)">
+								<view class="contact" @click.stop="handlePhone(itema.deliveryMerchantPhone)">
 									联系商家
 								</view>
 
@@ -54,7 +55,8 @@
 								<view class="specsMerchantName">
 									{{itema.deliveryMerchantAddress}}
 								</view>
-								<view class="contact" @click.stop="handlenavigation(itema)">
+								<view class="contact"
+									@click.stop="handlenavigation(itema.deliveryMerchantLat,itema.deliveryMerchantLng,itema.deliveryMerchantName,itema.deliveryMerchantAddress)">
 									导航
 								</view>
 								<view>
@@ -65,13 +67,13 @@
 							<view class="dottedline" v-if="!itema.arrFlag"></view>
 						</view>
 						<view class="list-arrived" v-for="(itemc,indexc) in itema.reachList" v-if="itema.arrFlag"
-							:key="indexc" @click.stop="arrClickB(index,indexa,indexc,itemc)">
+							:key="indexc" @click.stop="type!=100 && arrClickB(index,indexa,indexc,itemc)">
 							<view class="reachboxinside">
 								<view class="itedis">
 									<view class="specsMerchantName" style="width: 70%;">
-										{{itemc.deliveryMerchantName}}
+										{{itemc.deliveryMerchantName || itemc.pickUpMerchantName}}
 									</view>
-									<view class="" style="color: #9B9B9B;">
+									<view class="" style="color: #9B9B9B;" v-if="itemc.orderCount">
 										共{{itemc.orderCount}}单
 									</view>
 									<view>
@@ -81,14 +83,15 @@
 								</view>
 								<view class="itedis">
 									<view class="specsMerchantName" style="width: 100%;">
-										{{itemc.deliveryMerchantAddress}}
+										{{itemc.deliveryMerchantAddress || itemc.pickUpMerchantAddress}}
 									</view>
 								</view>
 								<view class="itedis">
-									<view class="contact" @click.stop="handlePhone(itemc)">
+									<view class="contact" @click.stop="handlePhone(itemc.pickUpMerchantPhone)">
 										联系商家
 									</view>
-									<view class="contact" @click.stop="handlenavigation(itemc)">
+									<view class="contact"
+										@click.stop="handlenavigation(itemc.pickUpMerchantLat,itemc.pickUpMerchantLng,itemc.pickUpMerchantName,itemc.pickUpMerchantAddress)">
 										导航
 									</view>
 									<!-- 	<view class="contact" @click.stop="pickupClick(itemc)">
@@ -99,76 +102,83 @@
 									</view> -->
 								</view>
 							</view>
-							<view class="lista-arrived" v-if="itemc.arrFlag" v-for="(itemd,indexd) in itemc.reachLista"
-								:key="indexd">
-								<view class="cardtop"></view>
-								<view class="reachboxinsidea">
-									<view class="infoboxa">
-										<view class="info-t">
-											<view class="">
-												商家商户名称
+							<scroll-view class="reachListaascroll" scroll-y="true" :show-scrollbar="false"
+								scroll-with-animation v-if="itemc.arrFlag"
+								@scrolltolower="scrolltolowerreachListaa(index,indexa,indexc)">
+								<view class="lista-arrived" v-for="(itemd,indexd) in itemc.reachLista" :key="indexd"
+									@click.stop="todetail(itemd)">
+									<view class="cardtop"></view>
+									<view class="reachboxinsidea">
+										<view class="infoboxa">
+											<view class="info-t">
+												<view class="">
+													商家商户名称
+												</view>
+												<view class="">
+													{{itemd.merchantName}}
+												</view>
 											</view>
-											<view class="">
-												{{itemd.merchantName}}
+											<view class="info-t">
+												<view class="">
+													订单号
+												</view>
+												<view class="">
+													{{itemd.childOrderCode}}
+												</view>
+											</view>
+											<view class="info-t">
+												<view class="">
+													口袋号
+												</view>
+												<view class="">
+													{{itemd.childPocketNumber}}
+												</view>
+											</view>
+											<view class="info-t">
+												<view class="">
+													位置
+												</view>
+												<view class="">
+													{{itemd.optPosition}}
+												</view>
+											</view>
+											<view class="info-t">
+												<view class="">
+													{{itemd.pickupStatus==1?'待取货':itemd.pickupStatus==2?'待到货':itemd.pickupStatus==4?'单条线路配送完成':''}}
+												</view>
+												<view class="">
+												</view>
+											</view>
+											<view class="info-t">
+												<view class="">
+													发货时间
+												</view>
+												<view class="">
+													{{itemd.deliveryTime}}
+												</view>
+											</view>
+											<view class="info-t">
+												<view class="">
+													到货时间
+												</view>
+												<view class="">
+													{{itemd.arriveTime}}
+												</view>
 											</view>
 										</view>
-										<view class="info-t">
-											<view class="">
-												订单号
+										<view class="bu-list"
+											v-if="checkPermi(['bus:apShoppingChildOrder:changeOptPosition'])">
+											<!-- <view class="bu-list"> -->
+											<view class="bu-l" @click.stop="positionChange(itemd)">
+												位置切换
 											</view>
-											<view class="">
-												{{itemd.childOrderCode}}
-											</view>
-										</view>
-										<view class="info-t">
-											<view class="">
-												口袋号
-											</view>
-											<view class="">
-												{{itemd.childPocketNumber}}
-											</view>
-										</view>
-										<view class="info-t">
-											<view class="">
-												位置
-											</view>
-											<view class="">
-												{{itemd.optPosition}}
-											</view>
-										</view>
-										<view class="info-t">
-											<view class="">
-												{{itemd.pickupStatus==1?'待取货':itemd.pickupStatus==2?'待到货':itemd.pickupStatus==4?'单条线路配送完成':''}}
-											</view>
-											<view class="">
-											</view>
-										</view>
-										<view class="info-t">
-											<view class="">
-												发货时间
-											</view>
-											<view class="">
-												{{itemd.deliveryTime}}
-											</view>
-										</view>
-										<view class="info-t">
-											<view class="">
-												到货时间
-											</view>
-											<view class="">
-												{{itemd.arriveTime}}
-											</view>
-										</view>
-									</view>
-									<view class="bu-list"
-										v-if="checkPermi(['bus:apShoppingChildOrder:changeOptPosition'])">
-										<!-- <view class="bu-list"> -->
-										<view class="bu-l" @click.stop="positionChange(itemd)">
-											位置切换
 										</view>
 									</view>
 								</view>
-							</view>
+								<view class="moret" v-if="itemc.mFlag">
+									暂无更多
+								</view>
+							</scroll-view>
 						</view>
 
 					</view>
@@ -273,6 +283,10 @@
 					lat: '',
 					lng: '',
 				},
+				childquery: {
+					pageNum: 1,
+					pageSize: 10,
+				},
 				orderqueryD: {
 					pageNum: 1,
 					pageSize: 10,
@@ -341,6 +355,9 @@
 				case '3':
 					title = '订单中转(到货)';
 					break;
+				case '100':
+					title = '中转信息';
+					break;
 				default:
 					title = '默认标题';
 					break;
@@ -367,7 +384,12 @@
 			uni.setNavigationBarTitle({
 				title
 			});
-			this.fncapShoppingChildOrderList()
+			if (this.type == 100) {
+				this.childOrderId = op.childOrderId
+				this.fncarriveFiveList()
+			} else {
+				this.fncapShoppingChildOrderList()
+			}
 		},
 		methods: {
 			fncapShoppingChildOrderList() {
@@ -379,6 +401,42 @@
 				orderTransferMerchantList(query).then(res => {
 					if (res.code == 200) {
 						this.list = res.rows
+						this.allTotal = res.total
+					}
+				})
+			},
+			fncarriveFiveList() {
+				this.childquery.childOrderId = this.childOrderId
+				this.childquery.pageNum = 1
+				orderTransferThreeList(this.childquery).then(res => {
+					if (res.code == 200) {
+						let data = res.rows[0]
+						let list = [{
+							orderMerchantName: data.orderMerchantName,
+							arrFlag: true,
+							orderMerchantLat: data.orderMerchantLat,
+							orderMerchantLng: data.orderMerchantLng,
+							orderMerchantAddress: data.orderMerchantAddress,
+							orderMerchantPhone: data.orderMerchantPhone,
+							goodsList: [{
+								arrFlag: true,
+								deliveryMerchantName: data.deliveryMerchantName,
+								deliveryMerchantPhone: data.deliveryMerchantPhone,
+								deliveryMerchantLat: data.deliveryMerchantLat,
+								deliveryMerchantLng: data.deliveryMerchantLng,
+								deliveryMerchantAddress: data.deliveryMerchantAddress,
+								reachList: [{
+									arrFlag: true,
+									pickUpMerchantName: data.pickUpMerchantName,
+									pickUpMerchantPhone: data.pickUpMerchantPhone,
+									pickUpMerchantLat: data.pickUpMerchantLat,
+									pickUpMerchantLng: data.pickUpMerchantLng,
+									pickUpMerchantAddress: data.pickUpMerchantAddress,
+									reachLista: [data]
+								}]
+							}]
+						}]
+						this.list = list
 						this.allTotal = res.total
 					}
 				})
@@ -435,6 +493,8 @@
 						if (res.code == 200) {
 							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'reachLista', res
 								.rows)
+							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'allTotal', res
+								.total)
 						}
 					})
 				}
@@ -445,6 +505,11 @@
 				]['reachList'][indexB][
 					'arrFlag'
 				])
+			},
+			todetail(item) {
+				this.$tab.navigateTo(
+					'/pages/orderProcessingA/detail?childOrderId=' + item.childOrderId + '&orderType=1'
+				);
 			},
 			tidyclose() {
 				this.tidyshow = false
@@ -519,8 +584,8 @@
 				// this.tidyshowC = false
 				// this.tidyshowA = true
 			},
-			handlePhone(val) {
-				if (!val.deliveryMerchantPhone) {
+			handlePhone(Phone) {
+				if (!Phone) {
 					uni.showToast({
 						title: '该商户暂无联系方式',
 						icon: 'none'
@@ -528,15 +593,14 @@
 					return
 				}
 				uni.makePhoneCall({
-					phoneNumber: val.deliveryMerchantPhone,
+					phoneNumber: Phone,
 					success(res) {
 						console.log(res, 's')
 					},
 				})
 			},
-			handlenavigation(val) {
-				console.log(val);
-				if (!val.deliveryMerchantLat || !val.deliveryMerchantLng) {
+			handlenavigation(lat, lng, name, address) {
+				if (!lat || !lng) {
 					uni.showToast({
 						title: '该商户暂无地址导航',
 						icon: 'none'
@@ -544,11 +608,11 @@
 					return
 				}
 				uni.openLocation({
-					latitude: val.deliveryMerchantLat * 1,
-					longitude: val.deliveryMerchantLng * 1,
+					latitude: lat * 1,
+					longitude: lng * 1,
 					scale: 18,
-					name: val.merchantName,
-					address: val.deliveryMerchantAddress,
+					name,
+					address,
 					success: () => {
 						console.log('地图导航已打开');
 					},
@@ -563,29 +627,49 @@
 					clearTimeout(debounce);
 				}
 				debounce = setTimeout(() => {
-					if (this.type != 100) {
-						if (this.list.length < this.allTotal) {
-							this.orderquery.pageNum++
-							let api = this.type == 4 ? arriveList : awaitingPickupList
-							api(this.orderquery).then(res => {
-								if (res.code == 200) {
-									this.list = this.list.concat(res.rows)
-								}
-							})
-						} else {
-							this.mFlag = true
-						}
+					if (this.list.length < this.allTotal) {
+						this.orderquery.pageNum++
+						let api = this.type == 4 ? arriveList : awaitingPickupList
+						api(this.orderquery).then(res => {
+							if (res.code == 200) {
+								this.list = this.list.concat(res.rows)
+							}
+						})
 					} else {
-						if (this.listA.length < this.allTotal) {
-							this.childquery.pageNum++
-							arriveFiveList(this.childquery).then(res => {
-								if (res.code == 200) {
-									this.listA = this.listA.concat(res.rows)
-								}
-							})
-						} else {
-							this.mFlag = true
+						this.mFlag = true
+					}
+
+				}, 200);
+			},
+			scrolltolowerreachListaa(index, indexA, indexB) {
+				let debounce;
+				if (debounce) {
+					clearTimeout(debounce);
+				}
+				debounce = setTimeout(() => {
+					if (this.list[index]['goodsList'][indexA]['reachList'][indexB][
+							'reachLista'
+						].length < this.list[index]['goodsList'][indexA]['reachList'][indexB]
+						.allTotal) {
+						this.orderqueryC.pageNum++
+						let query = {
+							...this.orderqueryC,
+							...this.query
 						}
+						orderTransferThreeList(query).then(res => {
+							if (res.code == 200) {
+								// this.list = this.list.concat(res.rows)
+								this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB],
+									'reachLista', this.list[index]['goodsList'][indexA][
+										'reachList'
+									][indexB].reachLista.concat(res.rows));
+							}
+						})
+					} else {
+						// this.mFlag = true
+						this.$set(this.list[index]['goodsList'][indexA][
+							'reachList'
+						][indexB], 'mFlag', true)
 					}
 				}, 200);
 			},
@@ -602,6 +686,11 @@
 	.listscroll {
 		margin-top: 20rpx;
 		height: calc(100vh - 350rpx);
+		overflow: auto;
+	}
+
+	.reachListaascroll {
+		height: 80vh;
 		overflow: auto;
 	}
 
