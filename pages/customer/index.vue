@@ -233,32 +233,7 @@
 				</view>
 			</view>
 		</scroll-view>
-		<u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
-			<view class="tidyboxA">
-				<h3>核 销</h3>
-				<u--form labelPosition="left" :model="Writequery" ref="scanForm" :rules="rules">
-					<view class="">
-						<u-form-item label="核销码:" prop="orderNum" borderBottom>
-							<u--input v-model="Writequery.orderNum" prop="orderNum" disabledColor="#ffffff"
-								placeholder="请输入核销码" border="none" type="number" maxlength="4"></u--input>
-						</u-form-item>
-						<u-form-item label="手机尾号:" prop="phoneNum" borderBottom>
-							<u--input v-model="Writequery.phoneNum" disabledColor="#ffffff" placeholder="请输入手机号码后四位"
-								border="none" type="number" maxlength="4"></u--input>
-						</u-form-item>
-						<u-form-item label="扫码核销:" borderBottom>
-							<view class="scanImg">
-								<image src="/static/images/scanImg.png" mode="" @click.stop="hxscanCode()"></image>
-							</view>
-						</u-form-item>
-					</view>
-				</u--form>
-				<view class="" style="display: flex;margin-bottom: 20rpx;">
-					<u-button type="primary" text="确 认" style="width: 30%;margin-top: 30rpx;"
-						@click="verification"></u-button>
-				</view>
-			</view>
-		</u-popup>
+
 		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
 			<view class="tidyboxA">
 				<h3>{{ddtype==1?'商户筛选':'小区筛选'}}</h3>
@@ -293,6 +268,7 @@
 				</view>
 			</view>
 		</u-popup>
+		<writeQrDialogVue ref="write" @writesuccress="writesuccress" />
 	</view>
 </template>
 
@@ -312,7 +288,16 @@
 		orderWriteOff,
 		printMainOrderNoChildOrder
 	} from "@/api/system/userOrder"
+	import writeQrDialogVue from "./writeQrDialog.vue"
+	const d = new Date()
+	const year = d.getFullYear()
+	let month = d.getMonth() + 1
+	month = month < 10 ? `0${month}` : month
+	const date = d.getDate()
 	export default {
+		components: {
+			writeQrDialogVue
+		},
 		data() {
 			return {
 				list: [],
@@ -372,7 +357,6 @@
 					tidyUpRemarkvalue: '',
 				},
 				calendarTitle: '日期范围',
-				calendarshow: false,
 				tidyList: [],
 				latitude: '',
 				longitude: '',
@@ -392,47 +376,7 @@
 				shoppingOrderId: '',
 				childOrderId: '',
 				tidyshowFlag: false,
-				Writequery: {
-					shoppingOrderId: '',
-					orderNum: '',
-					phoneNum: '',
-				},
-				rules: {
-					orderNum: [{
-							required: true,
-							message: '请输入核销码',
-							trigger: ['change', 'blur']
-						},
-						{
-							validator: (rule, value, callback) => {
-								if (!value || !/^\d{4}$/.test(value)) {
-									callback(new Error('核销码必须是4位数字'));
-								} else {
-									callback();
-								}
-							},
-							message: '核销码必须是4位数字',
-							trigger: ['change', 'blur']
-						}
-					],
-					phoneNum: [{
-							required: true,
-							message: '请输入手机尾号',
-							trigger: ['change', 'blur']
-						},
-						{
-							validator: (rule, value, callback) => {
-								if (!value || !/^\d{4}$/.test(value)) {
-									callback(new Error('手机尾号必须是4位数字'));
-								} else {
-									callback();
-								}
-							},
-							message: '手机尾号必须是4位数字',
-							trigger: ['change', 'blur']
-						}
-					],
-				}
+
 			}
 		},
 		filters: {
@@ -682,11 +626,15 @@
 				if (this.type == 1 || this.type == 5 || this.type == 9) {
 					this.$tab.navigateTo(
 						'/pages/customer/detail?shoppingOrderId=' + item.shoppingOrderId + '&childOrderId=' + item
-						.childOrderId
+						.childOrderId + '&selDay=' + item
+						.selDay + '&pocketNumber=' + item
+						.pocketNumber
 					);
 				} else {
 					this.$tab.navigateTo(
-						'/pages/customer/detail?shoppingOrderId=' + item.shoppingOrderId
+						'/pages/customer/detail?shoppingOrderId=' + item.shoppingOrderId + '&selDay=' + item
+						.selDay + '&pocketNumber=' + item
+						.pocketNumber
 					);
 				}
 			},
@@ -719,7 +667,8 @@
 					this.qnum = ''
 					this.tidyshowC = true
 				} else {
-					this.tidyshowA = true
+					// this.tidyshowA = true
+					this.$refs.write.init()
 				}
 			},
 			subClick() {
@@ -909,62 +858,34 @@
 						this.childOrderId = itemd.childOrderId
 						this.tidyshowFlag = true
 					} else {
-						this.tidyshowA = true
-						this.Writequery.shoppingOrderId = itemd.id
-						this.Writequery.orderNum = ''
-						this.Writequery.phoneNum = ''
+						this.$refs.write.init(itemd)
+						// this.tidyshowA = true
+						// this.Writequery.shoppingOrderId = itemd.id
+						// this.Writequery.pocketNumber = itemd.pocketNumber
+						// this.Writequery.selDay = itemd.selDay
+						// this.defaultDateMultiple = [itemd.selDay]
+						// this.Writequery.orderNum = ''
+						// this.Writequery.phoneNum = ''
 					}
 				} else {
 					console.log('盒子不可点击');
 				}
 			},
-			verification() {
-				this.$refs.scanForm.validate().then(res => {
-					orderWriteOff(this.Writequery).then(res => {
-						if (res.code == 200) {
-							this.tidyshowA = false
-							this.Writequery = {
-								shoppingOrderId: '',
-								orderNum: '',
-								phoneNum: '',
-							}
-							this.list = []
-							this.orderquery.pageNum = 1
-							this.orderqueryA.pageNum = 1
-							this.orderqueryB.pageNum = 1
-							this.fncapShoppingChildOrderList()
-						}
-					})
-				}).catch(errors => {
-					console.log('失败', errors);
-				})
-
-			},
-			hxscanCode() {
-				let that = this
-				console.log('stype', stype);
-				uni.scanCode({
-					scanType: ['qrCode'],
-					onlyFromCamera: true, // 只允许从相机扫码
-					success: (res) => {
-						console.log("条码类型：", res.scanType);
-						console.log("条码内容：", res.result);
-						let resultmerchantLineId = JSON.parse(res.result).childOrderId
-						that.$tab.navigateTo(
-							'/pages/delivery/index?type=' + 100 + '&latitude=' +
-							that.latitude + '&longitude=' +
-							that.longitude + '&childOrderId=' +
-							resultmerchantLineId + '&stype=' +
-							stype
-						);
-					},
-					fail: (err) => {
+			writesuccress(data) {
+				console.log('data', data);
+				orderWriteOff(data).then(res => {
+					if (res.code == 200) {
 						uni.showToast({
-							title: "取消扫码",
+							title: "核销完成",
 							icon: "none",
 						});
-					},
-				});
+						this.list = []
+						this.orderquery.pageNum = 1
+						this.orderqueryA.pageNum = 1
+						this.orderqueryB.pageNum = 1
+						this.fncapShoppingChildOrderList()
+					}
+				})
 			},
 			printMain(row) {
 				printMainOrderNoChildOrder({
@@ -977,7 +898,8 @@
 						})
 					}
 				});
-			}
+			},
+
 		}
 	}
 </script>

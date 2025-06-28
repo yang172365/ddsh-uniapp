@@ -6,7 +6,7 @@
 					:id="'item-' + info.childOrderId"
 					:class="{ 'highlight-border': info.childOrderId == op.childOrderId }">
 					<view class="" style="padding: 10rpx 15rpx;">
-						<h2>订单状态:{{info.commodityInfo[0].orderStatus|flitercustomServiceState}}</h2>
+						<h2>订单状态:{{info.orderStatus|flitercustomServiceState}}</h2>
 					</view>
 					<view class="" style="padding: 10rpx 15rpx;">
 						<view class="cardbox">
@@ -103,7 +103,7 @@
 										v-if="checkPermi(['bus:print:printChildOrderLineInfo'])">
 										查看配送信息
 									</view>
-									<view class="bu-l" @click.stop="positionChange(info)"
+									<view class="bu-l" @click.stop="positionChange(info,1)"
 										v-if="checkPermi(['bus:apShoppingChildOrder:childOrderInStore']) &&  (info.merchantOrderState==4 || info.merchantOrderState==30)">
 										入 库
 									</view>
@@ -282,16 +282,28 @@
 				</view>
 			</scroll-view>
 		</view>
-		<view class="" style="height: 120rpx;" v-if="batchList.length">
+
+		<view class="" style="height: 120rpx;"
+			v-if="batchList.length || ( [3, 4,21].includes(infoList.length && infoList[0].orderStatus))">
 		</view>
 		<view class="listButton" v-if="checkPermi(['bus:apShoppingChildOrder:customServiceCance']) && batchList.length">
 			<view class="bu-l" @click="cargoClick(null,2,true)">
 				批量作废
 			</view>
 		</view>
+		<view class="listButton" v-if="[3, 4,21].includes(infoList.length && infoList[0].orderStatus)">
+			<view class="bu-l" @click="positionChange( infoList[0],2)"
+				v-if="[21].includes(infoList.length && infoList[0].orderStatus) && checkPermi(['bus:apShoppingChildOrder:orderInSortingFinished'])">
+				分拣完成
+			</view>
+			<view class="bu-l" @click="positionChange( infoList[0],3)"
+				v-if="[3,4].includes(infoList.length && infoList[0].orderStatus) && checkPermi(['bus:apShoppingChildOrder:orderWriteOff'])">
+				核 销
+			</view>
+		</view>
 		<u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
 			<view class="tidyboxB">
-				<h4 style="margin-bottom: 10rpx;">入库：入库位置(可以为空)</h4>
+				<h4 style="margin-bottom: 10rpx;">{{tidyshowFlag?'入库：入库位置(可以为空)':'分拣：客户订单位置(可以为空)'}}</h4>
 				<u--textarea style="margin-bottom: 30rpx;" v-model="optPositionA" placeholder="请输入放置位置"></u--textarea>
 				<view class="subtitle" @click="subClickA">
 					提交
@@ -320,6 +332,7 @@
 				</view>
 			</view>
 		</u-popup>
+		<writeQrDialogVue ref="write" @writesuccress="writesuccress" />
 	</view>
 </template>
 
@@ -332,10 +345,17 @@
 		getMerchantLineDetail,
 		printChildOrderLineInfo,
 		customServiceSortingThreeList,
-		customServiceCance
+		customServiceCance,
+		orderWriteOff,
+		childOrderInStore,
+		orderInSortingFinished
 	} from "@/api/system/userOrder"
 	import config from '@/config'
+	import writeQrDialogVue from "./writeQrDialog.vue"
 	export default {
+		components: {
+			writeQrDialogVue
+		},
 		data() {
 			return {
 				info: {},
@@ -356,7 +376,9 @@
 				orderType: '',
 				infoList: [],
 				scrollIntoView: '',
-				childOrderId: ''
+				childOrderId: '',
+				tidyshowFlag: true,
+
 			}
 		},
 		filters: {
@@ -419,8 +441,6 @@
 		},
 		onLoad(op) {
 			this.op = op
-			console.log('op', op);
-
 			this.fncapShoppingorderDetail({
 				shoppingOrderId: op.shoppingOrderId,
 				pageNum: 1,
@@ -430,12 +450,26 @@
 
 		},
 		methods: {
+			writesuccress(data) {
+				orderWriteOff(data).then(res => {
+					if (res.code == 200) {
+						uni.showToast({
+							title: "核销完成",
+							icon: "none",
+						});
+						this.fncapShoppingorderDetail({
+							shoppingOrderId: this.op.shoppingOrderId,
+							pageNum: 1,
+							pageSize: 30,
+						})
+					}
+				})
+			},
 			scrollToItem(childOrderId) {
-				console.log('1111', childOrderId);
-				this.scrollIntoView = 'item-' + childOrderId; // 设置 scroll-into-view 的值
+				this.scrollIntoView = 'item-' + childOrderId;
 				setTimeout(() => {
-					this.scrollIntoView = ''; // 重置 scroll-into-view 的值
-				}, 300); // 等待滚动动画完成
+					this.scrollIntoView = '';
+				}, 300);
 			},
 			fncapShoppingorderDetail(op) {
 				this.product = {}
@@ -495,25 +529,48 @@
 					console.log('this.infoList', this.infoList);
 				})
 			},
-			positionChange(item) {
-				this.optPositionA = ''
-				this.childOrderId = item.childOrderId
-				this.tidyshowA = true
+			positionChange(item, type) {
+				if (type == 1) {
+					this.optPositionA = ''
+					this.tidyshowFlag = true
+					this.childOrderId = item.childOrderId
+					this.tidyshowA = true
+				} else if (type == 2) {
+					this.optPositionA = ''
+					this.tidyshowFlag = false
+					this.tidyshowA = true
+				} else {
+					this.op.id = this.op.shoppingOrderId
+					this.$refs.write.init(this.op)
+				}
 			},
 			subClickA() {
-				let query = [{
-					childOrderId: this.childOrderId,
-					optPosition: this.optPositionA
-				}]
-				childOrderInStore(query).then(res => {
+				let query;
+				if (this.tidyshowFlag) {
+					query = [{
+						childOrderId: this.childOrderId,
+						optPosition: this.optPositionA
+					}]
+				} else {
+					query = {
+						shoppingOrderId: this.op.shoppingOrderId,
+						optPosition: this.optPositionA
+					}
+				}
+				let api = this.tidyshowFlag ? childOrderInStore : orderInSortingFinished
+				api(query).then(res => {
 					if (res.code == 200) {
 						uni.showToast({
-							title: '入库完成',
+							title: this.tidyshowFlag ? '入库完成' : '分拣完成',
 							icon: "none",
 							duration: 3000
 						})
 						this.tidyshowA = false
-						this.fncapShoppingorderDetail(this.op)
+						this.fncapShoppingorderDetail({
+							shoppingOrderId: this.op.shoppingOrderId,
+							pageNum: 1,
+							pageSize: 30,
+						})
 					} else {
 						this.tidyshowB = false
 						this.tidyUp.tidyUpRemarkvalue = ''
@@ -667,7 +724,7 @@
 						this.tidyshowC = false
 					}
 				})
-			}
+			},
 		}
 	}
 </script>

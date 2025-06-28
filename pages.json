@@ -181,7 +181,8 @@
 	}, {
 		"path": "pages/transfer/choose",
 		"style": {
-			"navigationBarTitleText": "订单中转"
+			"navigationBarTitleText": "订单中转",
+			"navigationStyle": "custom"
 		}
 	}, {
 		"path": "pages/transfer/index",
@@ -191,7 +192,8 @@
 	}, {
 		"path": "pages/customer/choose",
 		"style": {
-			"navigationBarTitleText": "客户服务"
+			"navigationBarTitleText": "客户服务",
+			"navigationStyle": "custom"
 		}
 	}, {
 		"path": "pages/customer/index",

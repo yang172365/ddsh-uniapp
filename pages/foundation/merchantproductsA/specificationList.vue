@@ -6,7 +6,8 @@
 		<view class="pagebox">
 			<view class="linbox">
 				<h3>基础规格</h3>
-				<view class="bu-l" @click="add(1)" v-if="!baseSpecs.length" v-hasPermi="['bus:commodityMerchantSpecs:addSpecsOne']">
+				<view class="bu-l" @click="add(1)"
+					v-if="!baseSpecs.length && checkPermi(['bus:commodityMerchantSpecs:addSpecsOne'])">
 					新增规格
 				</view>
 			</view>
@@ -64,32 +65,42 @@
 					</view>
 				</view>
 				<view class="bottbu">
-					<view class="bu-l" @click="editFoundation(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateBaseSpecs']"> 
+					<view class="bu-l" @click="editFoundation(item)"
+						v-if="checkPermi(['bus:commodityMerchantSpecs:updateBaseSpecs'])">
 						基础信息
 					</view>
-					<view class="bu-l" @click="editServe(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateSpecsInfo']">
+					<view class="bu-l" @click="editServe(item)"
+						v-if="checkPermi(['bus:commodityMerchantSpecs:updateSpecsInfo'])">
 						规格信息
 					</view>
-					<view class="bu-l" v-if="item.shareStock != 1" @click="editIdea(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateSpecsSaleType']">
+					<view class="bu-l"
+						v-if="item.shareStock != 1 && checkPermi(['bus:commodityMerchantSpecs:updateSpecsSaleType'])"
+						@click="editIdea(item)">
 						销售方式
 					</view>
-					<view class="bu-l" v-if="item.shareStock != 1" @click="setUpStock(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateStock']">
+					<view class="bu-l"
+						v-if="item.shareStock != 1 && checkPermi(['bus:commodityMerchantSpecs:updateStock'])"
+						@click="setUpStock(item)">
 						设置库存
 					</view>
-					<view class="bu-l" @click="setUpBargain(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateSpecialPrice']">
+					<view class="bu-l" @click="setUpBargain(item)"
+						v-if="checkPermi(['bus:commodityMerchantSpecs:updateSpecialPrice'])">
 						设置特价
 					</view>
-					<view class="bu-l" v-if="item.bargain != 0" @click="changeBargain(item)" v-hasPermi="['bus:commodityMerchantSpecs:closeSpecialPrice']">
+					<view class="bu-l"
+						v-if="item.bargain != 0 && checkPermi(['bus:commodityMerchantSpecs:closeSpecialPrice'])"
+						@click="changeBargain(item)">
 						关闭特价
 					</view>
-					<view class="bu-l" @click="deleteSpecs(item)"  v-hasPermi="['bus:commodityMerchantSpecs:removeSpecsOne']">
+					<view class="bu-l" @click="deleteSpecs(item)"
+						v-if="checkPermi(['bus:commodityMerchantSpecs:removeSpecsOne'])">
 						删 除
 					</view>
 				</view>
 			</view>
 			<view class="linbox">
 				<h3>销售规格</h3>
-				<view class="bu-l" @click="add(2)" v-hasPermi="['bus:commodityMerchantSpecs:addSpecsOne']">
+				<view class="bu-l" @click="add(2)" v-if="checkPermi(['bus:commodityMerchantSpecs:addSpecsOne'])">
 					新增规格
 				</view>
 			</view>
@@ -142,43 +153,53 @@
 						<h3><span style="color:#ff7f00">已购未发货:</span>{{item.stockBuyUnshipped}}</h3>
 					</view>
 					<view class="textd">
-					<h3><span style="color:#ff7f00">预售库存:</span>{{item.stockPresale}}</h3>
-					<h3><span style="color:#ff7f00">已购:</span>{{item.stockPresaleBuy}}</h3>
+						<h3><span style="color:#ff7f00">预售库存:</span>{{item.stockPresale}}</h3>
+						<h3><span style="color:#ff7f00">已购:</span>{{item.stockPresaleBuy}}</h3>
 					</view>
 					<view class="textd">
-				<h3 v-if="item.saleType == 1 && item.inventorySetting.includes('2')">
-					<span style="color:#ff7f00">下单截止时间:</span>{{item.orderOneEndTime}}
-				</h3>
-				<h3 v-if="item.saleType==2"><span style="color:#ff7f00">下单截止时间:</span>{{item.orderTwoEndTime}}
-				</h3>
-				<h3 v-if="item.saleType==3"><span style="color:#ff7f00">下单截止时间:</span>{{item.orderThreeEndTime}}
-				</h3>
-				<h3 v-if="(item.saleType == 1 || item.saleType == 2) && item.inventorySetting.includes('2')">
-					<span style="color:#ff7f00">备货时长:</span>{{item.stockTime}}
-				</h3>
-				<h3 v-if="item.saleType == 3"><span style="color:#ff7f00">备货天数:</span>{{item.tallyDays}}</h3>
+						<h3 v-if="item.saleType == 1 && item.inventorySetting.includes('2')">
+							<span style="color:#ff7f00">下单截止时间:</span>{{item.orderOneEndTime}}
+						</h3>
+						<h3 v-if="item.saleType==2"><span style="color:#ff7f00">下单截止时间:</span>{{item.orderTwoEndTime}}
+						</h3>
+						<h3 v-if="item.saleType==3"><span style="color:#ff7f00">下单截止时间:</span>{{item.orderThreeEndTime}}
+						</h3>
+						<h3 v-if="(item.saleType == 1 || item.saleType == 2) && item.inventorySetting.includes('2')">
+							<span style="color:#ff7f00">备货时长:</span>{{item.stockTime}}
+						</h3>
+						<h3 v-if="item.saleType == 3"><span style="color:#ff7f00">备货天数:</span>{{item.tallyDays}}</h3>
 					</view>
 				</view>
 				<view class="bottbu">
-					<view class="bu-l" @click="editFoundation(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateBaseSpecs']">
+					<view class="bu-l" @click="editFoundation(item)"
+						v-if="checkPermi(['bus:commodityMerchantSpecs:updateBaseSpecs'])">
 						基础信息
 					</view>
-					<view class="bu-l" @click="editServe(item)"  v-hasPermi="['bus:commodityMerchantSpecs:updateSpecsInfo']">
+					<view class="bu-l" @click="editServe(item)"
+						v-if="checkPermi(['bus:commodityMerchantSpecs:updateSpecsInfo'])">
 						规格信息
 					</view>
-					<view class="bu-l" v-if="item.shareStock != 1" @click="editIdea(item)" v-hasPermi="['bus:commodityMerchantSpecs:updateSpecsSaleType']">
+					<view class="bu-l"
+						v-if="item.shareStock != 1 && checkPermi(['bus:commodityMerchantSpecs:updateSpecsSaleType'])"
+						@click="editIdea(item)">
 						销售方式
 					</view>
-					<view class="bu-l" v-if="item.shareStock != 1" @click="setUpStock(item)"  v-hasPermi="['bus:commodityMerchantSpecs:updateStock']">
+					<view class="bu-l"
+						v-if="item.shareStock != 1 && checkPermi(['bus:commodityMerchantSpecs:updateStock'])"
+						@click="setUpStock(item)">
 						设置库存
 					</view>
-					<view class="bu-l" @click="setUpBargain(item)"  v-hasPermi="['bus:commodityMerchantSpecs:updateSpecialPrice']">
+					<view class="bu-l" @click="setUpBargain(item)"
+						v-if="checkPermi(['bus:commodityMerchantSpecs:updateSpecialPrice'])">
 						设置特价
 					</view>
-					<view class="bu-l" v-if="item.bargain != 0" @click="changeBargain(item)"  v-hasPermi="['bus:commodityMerchantSpecs:closeSpecialPrice']">
+					<view class="bu-l"
+						v-if="item.bargain != 0 && checkPermi(['bus:commodityMerchantSpecs:closeSpecialPrice'])"
+						@click="changeBargain(item)">
 						关闭特价
 					</view>
-					<view class="bu-l" @click="deleteSpecs(item)" v-hasPermi="['bus:commodityMerchantSpecs:removeSpecsOne']">
+					<view class="bu-l" @click="deleteSpecs(item)"
+						v-if="checkPermi(['bus:commodityMerchantSpecs:removeSpecsOne'])">
 						删 除
 					</view>
 				</view>
@@ -443,7 +464,7 @@
 				);
 			},
 			stateClick(item) {
-				this.$refs.state.init(item,false)
+				this.$refs.state.init(item, false)
 			}
 		}
 	}

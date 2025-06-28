@@ -1,12 +1,11 @@
 <template>
 	<view class="order">
-		<view class="item" v-for="item in dataList" :key="item.id" @click="handlePage(item)">
+		<view class="item"
+			v-for="item in dataList.filter(item => ![...((index != 10) ? [1, 2, 3] : [4, 5, 6])].includes(item.id))"
+			:key="item.id" @click="handlePage(item)">
 			<image :src="item.image" class="cu-avatar xl" mode="widthFix" />
 			<text>{{ item.text }}</text>
 		</view>
-<!-- 		<view class="" v-hasPermi="['bus:foodSite:shelves1']">
-			1234
-		</view> -->
 	</view>
 </template>
 
@@ -57,7 +56,14 @@
 						title: "平台",
 					},
 				],
+				index: ''
 			};
+		},
+		onLoad(op) {
+			this.index = op.index
+			uni.setNavigationBarTitle({
+				title:this.index==10?'基础数据':'商户运维'
+			});
 		},
 		methods: {
 			handlePage(item) {
@@ -65,19 +71,19 @@
 					id
 				} = item
 				console.log(id);
-				if (id == 3 || id==6) {
+				if (id == 3 || id == 6) {
 					this.$tab.navigateTo(
-						'/pages/foundation/merchantproductsA/index?id='+id
+						'/pages/foundation/merchantproductsA/index?id=' + id
 					);
 				} else if (id == 1 || id == 4) {
 					this.$tab.navigateTo(
-						'/pages/semiproducts/index?id='+id
+						'/pages/semiproducts/index?id=' + id
 					);
 				} else if (id == 2 || id == 5) {
 					this.$tab.navigateTo(
-						'/pages/dish/index?id='+id
+						'/pages/dish/index?id=' + id
 					);
-				} 
+				}
 			}
 		}
 	}
@@ -90,6 +96,7 @@
 		align-items: center;
 		padding: 10rpx 30rpx;
 		flex-flow: row wrap;
+
 		.item {
 			display: flex;
 			flex-direction: column;

@@ -2,7 +2,7 @@
 	<view class="mine-container" :style="{height: `${windowHeight}px`}">
 		<view class="mine-header" v-if="userClassVos && userClassVos.length > 0">
 			<view class="mine-data" :class="item.classId === classId ? 'mine-checked' : ''" v-for="item in userClassVos"
-				:key="item.classId" @click="changeUserClass(item.classId)">职位名称：{{item.postName}}</view>
+				:key="item.classId" @click="changeUserClass(item.classId)">职位：{{item.postName}}</view>
 		</view>
 		<view class="mine-header" v-else>
 			<view class="mine-data">暂无职位</view>
@@ -96,6 +96,7 @@
 			console.log(user, 'uuu');
 			if (user.userClass && user.userClass.length > 0) {
 				this.userClassVos = user.userClass
+				console.log('this.userClassVos',this.userClassVos);
 			}
 			if (user.roleId) {
 				this.classId = user.roleId
@@ -238,17 +239,22 @@
 
 		.mine-header {
 			display: flex;
-			height: 80rpx;
-
+			flex-wrap: wrap;
+			// min-height: 80rpx;
+			// height: auto;
 			.mine-data {
+				padding: 5px 10px;
+				box-sizing: border-box;
+				height: 80rpx;
 				display: flex;
-				justify-content: center;
+				// justify-content: center;
 				align-items: center;
 				min-width: 33.3%;
 				color: #000;
 				border-bottom: 2rpx solid #ccc;
 				flex: 1;
 				font-size: 30rpx;
+				
 			}
 
 			.mine-checked {

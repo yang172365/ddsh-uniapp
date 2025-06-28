@@ -1,7 +1,7 @@
 <template>
 	<view class="work-container">
 		<!-- 轮播图 -->
-<!-- 		<uni-swiper-dot class="uni-swiper-dot-box" :info="data" :current="current" field="content">
+		<!-- 		<uni-swiper-dot class="uni-swiper-dot-box" :info="data" :current="current" field="content">
 			<swiper class="swiper-box" :current="swiperDotIndex" @change="changeSwiper">
 				<swiper-item v-for="(item, index) in data" :key="index">
 					<view class="swiper-item" @click="clickBannerItem(item)">
@@ -75,6 +75,12 @@
 						<text class="text">基础数据</text>
 					</view>
 				</uni-grid-item>
+				<uni-grid-item :index="11">
+					<view class="grid-item-box">
+						<uni-icons type="smallcircle-filled" size="30"></uni-icons>
+						<text class="text">商户运维</text>
+					</view>
+				</uni-grid-item>
 			</uni-grid>
 		</view>
 	</view>
@@ -109,9 +115,9 @@
 				let {
 					index
 				} = e.detail
-				if (index == 10) {
+				if (index == 10 || index == 11) {
 					this.$tab.navigateTo(
-						'/pages/foundation/index'
+						'/pages/foundation/index?index=' + index
 					);
 				} else {
 					this.$modal.showToast('模块建设中~')
