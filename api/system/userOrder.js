@@ -473,3 +473,11 @@ export function customServiceCance(data) {
 		data
 	})
 }
+//**客户服务门店- 核销核验-操作（主订单纬度）(记得加权限)
+export function orderNumCheck(data) {
+  return request({
+    url: "/bus/apShoppingChildOrder/orderNumCheck",
+    method: "post",
+    data,
+  });
+}

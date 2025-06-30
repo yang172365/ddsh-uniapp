@@ -1,6 +1,5 @@
 <template>
 	<view class="">
-
 		<u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
 			<view class="tidyboxA">
 				<h3>核 销</h3>
@@ -14,8 +13,8 @@
 							<u--input v-model="Writequery.pocketNumber" disabledColor="#ffffff" placeholder="请输入核销码"
 								border="none" type="number" maxlength="10"></u--input>
 						</u-form-item>
-						<u-form-item label="日期:" prop="selDay" borderBottom @click="dataClick">
-							<u--input v-model="Writequery.selDay" disabled disabledColor="#ffffff" placeholder="请选择日期"
+						<u-form-item label="取货日期:" prop="selDay" borderBottom @click="dataClick">
+							<u--input v-model="Writequery.selDay" disabled disabledColor="#ffffff" placeholder="请选择取货日期"
 								border="none"></u--input>
 							<u-icon slot="right" name="arrow-right"></u-icon>
 						</u-form-item>
@@ -27,11 +26,44 @@
 					</view>
 				</u--form>
 				<view class="" style="display: flex;margin-bottom: 20rpx;">
-					<u-button type="primary" text="确 认" style="width: 30%;margin-top: 30rpx;"
+					<u-button type="primary" text="核 验" style="width: 30%;margin-top: 30rpx;"
 						@click="verification"></u-button>
+				</view>
+				<view class="bubox" v-if="errFlag">
+					提示：{{errMes}}
+				</view>
+				<view class="tidyboxB" v-if="tidyboxBFlag">
+					<h4 style="margin-bottom: 20rpx;">
+						{{ serveType==1? '送货地址':'订单位置'}}
+					</h4>
+					<u--textarea style="margin-bottom: 30rpx;" disabled disabledColor="#ffffff" v-model="optPosition"
+						:placeholder="''"></u--textarea>
+					<view class="subtitlebu">
+						<u-button type="primary" text="确认核销" style="width: 35%;margin-top: 10rpx;"
+							@click="subClick"></u-button>
+						<u-button type="primary" text="订单详情" style="width: 35%;margin-top: 10rpx;"
+							@click="subClickA" v-if="dFlag"></u-button>
+					</view>
 				</view>
 			</view>
 		</u-popup>
+		<!-- 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
+			<view class="tidyboxB">
+				<h4 style="margin-bottom: 10rpx;">
+					{{ serveType==1? '送货上门':'门店自提'}}
+				</h4>
+				<u--textarea style="margin-bottom: 30rpx;" disabled disabledColor="#ffffff" v-model="optPosition"
+					:placeholder="''"></u--textarea>
+				<view class="subtitlebu">
+					<view class="subtitle" @click="subClick">
+						确认核销
+					</view>
+					<view class="subtitle" @click="subClickA">
+						订单详情
+					</view>
+				</view>
+			</view>
+		</u-popup> -->
 		<u-calendar :show="calendarShow" :defaultDate="defaultDateMultiple" :maxDate="maxDate" :minDate="minDate"
 			:mode="mode" @confirm="calendarconfirm" @close="calendarclose" :closeOnClickOverlay="true"></u-calendar>
 	</view>
@@ -43,10 +75,14 @@
 	let month = d.getMonth() + 1
 	month = month < 10 ? `0${month}` : month
 	const date = d.getDate()
+	import {
+		orderNumCheck
+	} from "@/api/system/userOrder"
 	export default {
 		data() {
 			return {
 				tidyshowA: false,
+				tidyshowB: false,
 				Writequery: {
 					shoppingOrderId: '',
 					orderNum: '',
@@ -95,7 +131,7 @@
 					}],
 					selDay: [{
 						required: true,
-						message: '请选择日期',
+						message: '请选择取货日期',
 						trigger: ['change', 'blur']
 					}],
 				},
@@ -104,13 +140,18 @@
 				defaultDateMultiple: [],
 				minDate: `${year}-${month *1 - 1}-${1}`,
 				maxDate: `${year}-${month *1 + 2}-${1}`,
-
+				optPosition: '',
+				serveType: '',
+				errMes: '',
+				errFlag: false,
+				tidyboxBFlag: false,
+				dFlag: true
 			}
 		},
 		methods: {
-			init(row) {
-				console.log('row', row);
+			init(row, flag = true) {
 				this.tidyshowA = true
+				this.dFlag = flag
 				if (row) {
 					this.Writequery.shoppingOrderId = row.id
 					this.Writequery.pocketNumber = row.pocketNumber
@@ -121,8 +162,23 @@
 			},
 			tidycloseA() {
 				this.tidyshowA = false
+				this.Writequery = {
+					shoppingOrderId: '',
+					orderNum: '',
+					pocketNumber: '',
+					selDay: ''
+				}
+				this.errFlag = false
+				this.tidyboxBFlag = false
+			},
+			tidycloseB() {
+				this.tidyshowB = false
+				this.tidyshowA = true
 			},
 			tidyopenA() {
+
+			},
+			tidyopenB() {
 
 			},
 			dataClick() {
@@ -147,17 +203,58 @@
 						});
 						return
 					}
-					this.$emit('writesuccress', this.Writequery)
-					this.tidyshowA = false
-					this.Writequery = {
-						shoppingOrderId: '',
-						orderNum: '',
-						pocketNumber: '',
-						selDay: ''
-					}
+					console.log('writesuccress', this.Writequery);
+					orderNumCheck({
+						selDay: this.Writequery.selDay,
+						orderNum: this.Writequery.orderNum,
+						pocketNumber: this.Writequery.pocketNumber,
+					}).then(res => {
+						console.log('res', res);
+						let {
+							data
+						} = res
+						console.log('datadata', data);
+						if (data.status == 1) {
+							this.errFlag = false
+							this.tidyboxBFlag = true
+							// this.tidyshowB = true
+							// this.tidyshowA = false
+							this.serveType = data.serveType
+							if (data.serveType == 2) {
+								this.optPosition = data.optPosition
+							} else {
+								this.optPosition = data.communityName + data.communityBuildingName + data
+									.address
+							}
+							if (!this.optPosition) this.optPosition = '暂无详细位置'
+						} else {
+							this.errFlag = true
+							this.errMes = data.message
+
+						}
+					})
+
 				}).catch(errors => {
 					console.log('失败', errors);
 				})
+			},
+			subClick() {
+				this.$emit('writesuccress', this.Writequery)
+				this.tidyshowA = false
+				this.Writequery = {
+					shoppingOrderId: '',
+					orderNum: '',
+					pocketNumber: '',
+					selDay: ''
+				}
+			},
+			subClickA() {
+				this.$tab.navigateTo(
+					'/pages/customer/detail?shoppingOrderId=' + this.Writequery.shoppingOrderId + '&selDay=' + this
+					.Writequery
+					.selDay + '&pocketNumber=' + this.Writequery
+					.pocketNumber
+				);
 			},
 			hxscanCode() {
 				let that = this
@@ -206,5 +303,45 @@
 				height: 70rpx;
 			}
 		}
+
+		.bubox {
+			color: #ff5918;
+			font-size: 32rpx;
+			text-align: center;
+			box-sizing: border-box;
+			padding: 10rpx 20rpx;
+		}
+	}
+
+	.tidyboxB {
+		padding: 10rpx;
+		box-sizing: border-box;
+		width: 100%;
+		height: 400rpx;
+
+		.subtitlebu {
+			display: flex;
+			padding: 0 30rpx;
+			justify-content: space-between;
+
+			.subtitle {
+				text-align: center;
+				width: 200rpx;
+				height: 70rpx;
+				background-color: #ff5918;
+				border-radius: 30rpx;
+				margin-top: 20rpx;
+				color: white;
+				font-size: 34rpx;
+				line-height: 68rpx;
+				font-weight: 600;
+				margin: auto;
+			}
+		}
+
+	}
+
+	::v-deep .u-form-item__body__left {
+		width: auto !important;
 	}
 </style>

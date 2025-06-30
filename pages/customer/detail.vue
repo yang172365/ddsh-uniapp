@@ -398,6 +398,8 @@
 					str = '待到家'
 				} else if (val == 5) {
 					str = '已完成'
+				} else if (val == 6) {
+					str = '核销待确认'
 				} else if (val == 10) {
 					str = '已作废'
 				} else if (val == 98) {
@@ -541,7 +543,7 @@
 					this.tidyshowA = true
 				} else {
 					this.op.id = this.op.shoppingOrderId
-					this.$refs.write.init(this.op)
+					this.$refs.write.init(this.op,false)
 				}
 			},
 			subClickA() {

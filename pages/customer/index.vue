@@ -396,6 +396,8 @@
 					str = '待到家'
 				} else if (val == 5) {
 					str = '已完成'
+				} else if (val == 6) {
+					str = '核销待确认'
 				} else if (val == 10) {
 					str = '已作废'
 				} else if (val == 98) {
@@ -482,7 +484,6 @@
 					title = '默认标题';
 					break;
 			}
-			const result = this.judgeType(type);
 			if (type >= 1 && type <= 4) {
 				this.orderquery.orderType = 2;
 				this.orderqueryA.orderType = 2;
@@ -496,12 +497,28 @@
 				this.orderqueryA.orderType = 1;
 				this.orderqueryB.orderType = 1
 			}
-			this.orderquery.operateType = result.operateType || '';
-			this.orderquery.serveType = result.serveType || '';
-			this.orderqueryA.operateType = result.operateType || '';
-			this.orderqueryA.serveType = result.serveType || '';
-			this.orderqueryB.operateType = result.operateType || '';
-			this.orderqueryB.serveType = result.serveType || '';
+			if ([1, 5, 9].includes(type * 1)) {
+				this.orderquery.operateType = 2
+				this.orderqueryA.operateType = 2
+				this.orderqueryB.operateType = 2
+			} else if ([2, 6, 10].includes(type * 1)) {
+				this.orderquery.operateType = 1
+				this.orderqueryA.operateType = 1
+				this.orderqueryB.operateType = 1
+			} else if ([3, 4, 7, 8, 11, 12].includes(type * 1)) {
+				this.orderquery.operateType = 3
+				this.orderqueryA.operateType = 3
+				this.orderqueryB.operateType = 3
+			}
+			if ([4, 8, 12].includes(type * 1)) {
+				this.orderquery.serveType = 1
+				this.orderqueryA.serveType = 1
+				this.orderqueryB.serveType = 1
+			} else if ([3, 7, 11].includes(type * 1)) {
+				this.orderquery.serveType = 2
+				this.orderqueryA.serveType = 2
+				this.orderqueryB.serveType = 2
+			}
 			uni.setNavigationBarTitle({
 				title
 			});
@@ -509,23 +526,6 @@
 			this.fncapShoppingChildOrderList()
 		},
 		methods: {
-			judgeType(num) {
-				let result = {};
-				if (num % 2 === 0) {
-					if (Math.ceil(num / 2) % 2 === 0) {
-						result.serveType = 1;
-					} else {
-						result.operateType = 1;
-					}
-				} else {
-					if (Math.ceil(num / 2) % 2 === 0) {
-						result.serveType = 2;
-					} else {
-						result.operateType = 2;
-					}
-				}
-				return result;
-			},
 			getBackgroundColor(itemd) {
 				if ((this.type == 2 || this.type == 6 || this.type == 10) && itemd.customServiceState != 21) {
 					return '#ccc';

@@ -380,6 +380,12 @@
 				this.orderqueryB.orderType = 3
 				this.orderqueryC.orderType = 3
 				this.orderqueryD.orderType = 3
+			}else if (type == 4) {
+				this.orderquery.orderType = 4
+				this.orderqueryA.orderType = 4
+				this.orderqueryB.orderType = 4
+				this.orderqueryC.orderType = 4
+				this.orderqueryD.orderType = 4
 			}
 			uni.setNavigationBarTitle({
 				title
