@@ -19,9 +19,11 @@
 			<view style="padding: 20rpx 40rpx;">
 				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 					<view class="list-item">
-						<view class="" @click="type != 100 && arrClick(index,item)">
+						<view class="" @click=" arrClick(index,item)">
 							<view class="itedis">
-								<view class="specsMerchantName">{{item.startNodeName}}</view>
+								<view class="specsMerchantName">
+									{{ type!=100? (type!=4? item.startNodeName:item.endNodeName):(stype==1? item.startNodeName:item.endNodeName)}}
+								</view>
 								<view class="" style="color: #9B9B9B;" v-if="item.orderCount">
 									共{{item.orderCount}}单
 								</view>
@@ -33,31 +35,32 @@
 							<view class="itedis">
 								{{item.nodeAddress}}
 								<view class="contact"
-									@click.stop="handlenavigation(item.lat,item.lng,item.startNodeName,item.nodeAddress)">
+									@click.stop="handlenavigation(item.lat,item.lng,type!=100? (type!=4? item.startNodeName:item.endNodeName):(stype==1? item.startNodeName:item.endNodeName),item.nodeAddress)">
 									导航
 								</view>
 							</view>
 						</view>
 					</view>
 					<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
-						<view class="list-itema" @click="type != 100 && arrClickA(index,indexa,itema)">
+						<view class="list-itema" @click=" arrClickA(index,indexa,itema)">
 							<view class="itedis">
 								<view class="specsMerchantName">
-									{{itema.merchantName}}
+									{{type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName)}}
 								</view>
 								<view class="" style="color: #9B9B9B;" v-if="itema.orderCount">
 									共{{itema.orderCount}}单
 								</view>
-								<view class="contact" @click.stop="handlePhone(itema.merchantPhone)">
+								<view class="contact"
+									@click.stop="handlePhone(type!=100? (type!=4? itema.merchantPhone:itema.endMerchantPhone):(stype==1? itema.merchantPhone:itema.endMerchantPhone))">
 									联系商家
 								</view>
 							</view>
 							<view class="itedis">
 								<view class="specsMerchantName">
-									{{itema.merchantAddress}}
+									{{type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress)}}
 								</view>
 								<view class="contact"
-									@click.stop="handlenavigation(itema.merchantLat,itema.merchantLng,itema.merchantName,itema.merchantAddress)">
+									@click.stop="handlenavigation(type!=100? (type!=4? itema.merchantLat:itema.endMerchantLat):(stype==1? itema.merchantLat:itema.endMerchantLat),type!=100? (type!=4? itema.merchantLng:itema.endMerchantLng):(stype==1? itema.merchantLng:itema.endMerchantLng),type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName),type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress))">
 									导航
 								</view>
 								<view>
@@ -69,11 +72,10 @@
 						</view>
 						<view class="" v-for="(itemb,indexb) in itema.reachList" v-if="itema.arrFlag" :key="indexb">
 							<view class="reachbox">
-								<view class="reachboxinside"
-									@click.stop="type != 100 && arrClickB(index,indexa,indexb,itemb)">
+								<view class="reachboxinside" @click.stop=" arrClickB(index,indexa,indexb,itemb)">
 									<view class="itedis">
 										<view class="" style="color: #000;font-size: 27rpx;margin-bottom: 10rpx;">
-											{{itemb.endNodeName}}
+											{{type!=100? (type!=4? itemb.endNodeName:itemb.startNodeName):(stype==1? itemb.endNodeName:itemb.startNodeName)}}
 										</view>
 										<view>
 											<u-icon :name="!itemb.arrFlag?'arrow-down':'arrow-up'" size="20"
@@ -81,7 +83,7 @@
 										</view>
 									</view>
 									<view class="">
-										{{itemb.endNodeAddress}}
+										{{type!=100? (type!=4? itemb.endNodeAddress:itemb.nodeAddress):(stype==1? itemb.endNodeAddress:itemb.nodeAddress)}}
 									</view>
 									<view style="display: flex;justify-content: space-between;margin: 10rpx 0;">
 										<view class="">
@@ -94,11 +96,11 @@
 								</view>
 							</view>
 							<view class="list-arrived" v-for="(itemc,indexc) in itemb.reachLista" v-if="itemb.arrFlag"
-								:key="indexc" @click.stop="type != 100 && listbClick(index,indexa,indexb,indexc,itemc)">
+								:key="indexc" @click.stop=" listbClick(index,indexa,indexb,indexc,itemc)">
 								<view class="reachboxinside">
 									<view class="itedis">
 										<view class="specsMerchantName" style="width: 70%;">
-											{{itemc.endMerchantName}}
+											{{type!=100? (type!=4? itemc.endMerchantName:itemc.merchantName):(stype==1? itemc.endMerchantName:itemc.merchantName)}}
 										</view>
 										<view class="" style="color: #9B9B9B;" v-if="itemc.orderCount">
 											共{{itemc.orderCount}}单
@@ -110,16 +112,17 @@
 									</view>
 									<view class="itedis">
 										<view class="specsMerchantName" style="width: 100%;">
-											{{itemc.endMerchantAddress}}
+											{{type!=100? (type!=4? itemc.endMerchantAddress:itemc.merchantAddress):(stype==1? itemc.endMerchantAddress:itemc.merchantAddress)}}
 										</view>
 
 									</view>
 									<view class="itedis">
-										<view class="contact" @click.stop="handlePhone(itemc.endMerchantPhone)">
+										<view class="contact"
+											@click.stop="handlePhone(type!=100? (type!=4? itemc.endMerchantPhone:itemc.merchantPhone):(stype==1? itemc.endMerchantPhone:itemc.merchantPhone))">
 											联系商家
 										</view>
 										<view class="contact"
-											@click.stop="handlenavigation(itemc.endMerchantLat,itemc.endMerchantLng,itemc.endMerchantName,itemc.endMerchantAddress)">
+											@click.stop="handlenavigation(type!=100? (type!=4? itemc.endMerchantLat:itemc.merchantLat):(stype==1? itemc.endMerchantLat:itemc.merchantLat),type!=100? (type!=4? itemc.endMerchantLng:itemc.merchantLng):(stype==1? itemc.endMerchantLng:itemc.merchantLng),type!=100? (type!=4? itemc.endMerchantName:itemc.merchantName):(stype==1? itemc.endMerchantName:itemc.merchantName),type!=100? (type!=4? itemc.endMerchantAddress:itemc.merchantAddress):(stype==1? itemc.endMerchantAddress:itemc.merchantAddress))">
 											导航
 										</view>
 										<!-- 	<view class="contact" @click.stop="pickupClick(itemc)">
@@ -545,14 +548,13 @@
 				mFlag: false,
 				childquery: {
 					pageNum: 1,
-					pageSize: 10,
+					pageSize: 20,
 				},
 				stype: '',
 				merchantLineIdList: []
 			}
 		},
 		onLoad(op) {
-			console.log('o45566p', op);
 			const type = op.type;
 			this.type = op.type;
 			let title = '';
@@ -673,40 +675,63 @@
 				let api = this.stype == 2 ? arriveFiveList : awaitingPickupFiveList
 				api(this.childquery).then(res => {
 					if (res.code == 200) {
-						let data = res.rows[0]
-						let list = [{
-							startNodeName: data.startNodeName,
-							arrFlag: true,
-							lat: data.lat,
-							lng: data.lng,
-							startNodeName: data.startNodeName,
-							nodeAddress: data.nodeAddress,
-							goodsList: [{
+						let list = []
+						this.allTotal = res.total
+						res.rows.forEach(item => {
+							list.push({
 								arrFlag: true,
-								merchantName: data.merchantName,
-								merchantPhone: data.merchantPhone,
-								merchantLat: data.merchantLat,
-								merchantLng: data.merchantLng,
-								merchantAddress: data.merchantAddress,
-								reachList: [{
+								lat: item.lat,
+								lng: item.lng,
+								startNodeName: item.startNodeName,
+								endNodeName: item.endNodeName,
+								nodeAddress: item.nodeAddress,
+								goodsList: [{
 									arrFlag: true,
-									endNodeName: data.endNodeName,
-									endNodeAddress: data.endNodeAddress,
-									useTimeMinutes: data.useTimeMinutes,
-									reachLista: [{
+									merchantName: item.merchantName,
+									merchantPhone: item.merchantPhone,
+									merchantLat: item.merchantLat,
+									merchantLng: item.merchantLng,
+									merchantAddress: item.merchantAddress,
+									endMerchantName: item
+										.endMerchantName,
+									endMerchantAddress: item
+										.endMerchantAddress,
+									endMerchantPhone: item
+										.endMerchantPhone,
+									endMerchantLat: item
+										.endMerchantLat,
+									endMerchantLng: item
+										.endMerchantLng,
+									reachList: [{
 										arrFlag: true,
-										endMerchantName: data.endMerchantName,
-										endMerchantAddress: data
-											.endMerchantAddress,
-										endMerchantPhone: data.endMerchantPhone,
-										endMerchantLat: data.endMerchantLat,
-										endMerchantLng: data.endMerchantLng,
-										reachListaa: [data]
+										endNodeName: item.endNodeName,
+										startNodeName: item.startNodeName,
+										endNodeAddress: item.endNodeAddress,
+										startNodeAddress: item.startNodeAddress,
+										useTimeMinutes: item.useTimeMinutes,
+										reachLista: [{
+											arrFlag: true,
+											merchantName: item.merchantName,
+											merchantPhone: item.merchantPhone,
+											merchantLat: item.merchantLat,
+											merchantLng: item.merchantLng,
+											merchantAddress: item.merchantAddress,
+											endMerchantName: item
+												.endMerchantName,
+											endMerchantAddress: item
+												.endMerchantAddress,
+											endMerchantPhone: item
+												.endMerchantPhone,
+											endMerchantLat: item
+												.endMerchantLat,
+											endMerchantLng: item
+												.endMerchantLng,
+											reachListaa: [item]
+										}]
 									}]
 								}]
-							}]
-						}]
-						console.log('lilistlistst', list);
+							})
+						})
 						this.list = list
 						this.allTotal = res.total
 					}
@@ -718,7 +743,7 @@
 				);
 			},
 			arrClick(index, item) {
-				if (!this.list[index]['arrFlag']) {
+				if (this.type != 100 && !this.list[index]['arrFlag']) {
 					this.orderqueryA.pageNum = 1
 					if (this.type == 4) {
 						this.orderqueryA.endNodeId = item.endNodeId
@@ -736,7 +761,7 @@
 
 			},
 			arrClickA(index, indexA, item) {
-				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
+				if (this.type != 100 && !this.list[index]['goodsList'][indexA]['arrFlag']) {
 					this.orderqueryB.pageNum = 1
 					if (this.type == 4) {
 						this.orderqueryB.endNodeId = item.endNodeId
@@ -760,7 +785,7 @@
 				])
 			},
 			arrClickB(index, indexA, indexB, item) {
-				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
+				if (this.type != 100 && !this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
 					this.orderqueryC.pageNum = 1
 					if (this.type == 4) {
 						this.orderqueryC.endNodeId = item.endNodeId
@@ -788,7 +813,9 @@
 				])
 			},
 			listbClick(index, indexA, indexB, indexC, item) {
-				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['reachLista'][indexC]['arrFlag']) {
+				if (this.type != 100 && !this.list[index]['goodsList'][indexA]['reachList'][indexB]['reachLista'][indexC][
+						'arrFlag'
+					]) {
 					this.orderqueryD.pageNum = 1
 					this.orderqueryD.startNodeId = item.startNodeId
 					this.orderqueryD.startMerchantId = item.merchantId
@@ -1339,34 +1366,41 @@
 					scanType: ['qrCode'],
 					onlyFromCamera: true, // 只允许从相机扫码
 					success: (res) => {
-						console.log("条码类型：", res.scanType);
-						console.log("条码内容：", res.result);
 						let resultmerchantLineId = JSON.parse(res.result).childOrderId
-						pickUpGoods({
-							childOrderId: resultmerchantLineId,
-						}).then(res => {
-							if (res.code == 200) {
+						const firstKey = Object.keys(JSON.parse(res.result))[0];
+						if (firstKey == 'childOrderId') {
+							pickUpGoods({
+								childOrderId: resultmerchantLineId,
+							}).then(res => {
+								if (res.code == 200) {
+									uni.showToast({
+										title: that.type == 4 ? '到货成功' : '取货成功',
+										icon: "none",
+										duration: 3000
+									})
+									that.tidyshow = false
+									that.list = []
+									that.orderquery.pageNum = 1
+									that.orderqueryA.pageNum = 1
+									that.orderqueryB.pageNum = 1
+									that.orderqueryC.pageNum = 1
+									that.orderqueryD.pageNum = 1
+									that.fncapShoppingChildOrderList()
+								}
+							}).catch(rev => {
 								uni.showToast({
-									title: that.type == 4 ? '到货成功' : '取货成功',
-									icon: "none",
-									duration: 3000
+									title: rev,
+									icon: "none"
 								})
-								that.tidyshow = false
-								that.list = []
-								that.orderquery.pageNum = 1
-								that.orderqueryA.pageNum = 1
-								that.orderqueryB.pageNum = 1
-								that.orderqueryC.pageNum = 1
-								that.orderqueryD.pageNum = 1
-								that.fncapShoppingChildOrderList()
-							}
-						}).catch(rev => {
-							uni.showToast({
-								title: rev,
-								icon: "none"
 							})
-						})
-						// 可以根据扫码结果进行后续操作，例如跳转页面
+							// 可以根据扫码结果进行后续操作，例如跳转页面
+						} else {
+							uni.showToast({
+								title: '该订单不支持当前操作',
+								icon: 'none'
+							})
+						}
+
 					},
 					fail: (err) => {
 						uni.showToast({
@@ -1402,53 +1436,63 @@
 				})
 			},
 			scrolltolower() {
+				console.log('456123', 789);
 				let debounce;
 				if (debounce) {
 					clearTimeout(debounce);
 				}
 				debounce = setTimeout(() => {
-					if (this.list.length < this.allTotal) {
-						this.orderquery.pageNum++
-						let api = this.type == 4 ? arriveList : awaitingPickupList
-						api(this.orderquery).then(res => {
-							if (res.code == 200) {
-								this.list = this.list.concat(res.rows)
-							}
-						})
+					if (this.type != 100) {
+						if (this.list.length < this.allTotal) {
+							this.orderquery.pageNum++
+							let api = this.type == 4 ? arriveList : awaitingPickupList
+							api(this.orderquery).then(res => {
+								if (res.code == 200) {
+									this.list = this.list.concat(res.rows)
+								}
+							})
+						} else {
+							this.mFlag = true
+						}
 					} else {
-						this.mFlag = true
+						console.log('灌灌灌灌', this.list.length);
+						console.log('灌灌灌灌', this.allTotal);
 					}
 
 				}, 200);
 			},
 			scrolltolowerreachListaa(index, indexA, indexB, indexC) {
-				console.log(445555);
 				let debounce;
 				if (debounce) {
 					clearTimeout(debounce);
 				}
 				debounce = setTimeout(() => {
-					if (this.list[index]['goodsList'][indexA]['reachList'][indexB]['reachLista'][indexC][
-							'reachListaa'
-						].length < this.list[index]['goodsList'][indexA]['reachList'][indexB]['reachLista'][indexC]
-						.allTotal) {
-						this.orderqueryD.pageNum++
-						let api = this.type == 4 ? arriveFiveList : awaitingPickupFiveList
-						api(this.orderquery).then(res => {
-							if (res.code == 200) {
-								// this.list = this.list.concat(res.rows)
-								this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB][
-									'reachLista'
-								][indexC], 'reachListaa', this.list[index]['goodsList'][indexA][
-									'reachList'
-								][indexB]['reachLista'][indexC].reachListaa.concat(res.rows));
-							}
-						})
-					} else {
-						// this.mFlag = true
-						this.$set(this.list[index]['goodsList'][indexA][
-							'reachList'
-						][indexB]['reachLista'][indexC], 'mFlag', true)
+					if (this.type != 100) {
+						if (this.list[index]['goodsList'][indexA]['reachList'][indexB]['reachLista'][indexC][
+								'reachListaa'
+							].length < this.list[index]['goodsList'][indexA]['reachList'][indexB]['reachLista'][
+								indexC
+							]
+							.allTotal) {
+							this.orderqueryD.pageNum++
+							let api = this.type == 4 ? arriveFiveList : awaitingPickupFiveList
+							api(this.orderquery).then(res => {
+								if (res.code == 200) {
+									// this.list = this.list.concat(res.rows)
+									this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB][
+											'reachLista'
+										][indexC], 'reachListaa', this.list[index]['goodsList'][indexA]
+										[
+											'reachList'
+										][indexB]['reachLista'][indexC].reachListaa.concat(res.rows));
+								}
+							})
+						} else {
+							// this.mFlag = true
+							this.$set(this.list[index]['goodsList'][indexA][
+								'reachList'
+							][indexB]['reachLista'][indexC], 'mFlag', true)
+						}
 					}
 				}, 200);
 			}
@@ -1464,7 +1508,7 @@
 	}
 
 	.reachListaascroll {
-		height: 80vh;
+		max-height: 80vh;
 		overflow: auto;
 	}
 

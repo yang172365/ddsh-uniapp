@@ -6,7 +6,7 @@
 			<u-button v-if="[4, 8, 12].includes(type*1)" type="warning" text="小区筛选"
 				style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)"></u-button>
 			<u-button
-				v-if="checkPermi(['bus:apShoppingChildOrder:childOrderInStore']) && [3, 4, 7, 8, 11, 12].includes(type*1)"
+				v-if="checkPermi(['bus:apShoppingChildOrder:orderNumCheck']) && [3, 4, 7, 8, 11, 12].includes(type*1)"
 				type="warning" text="核 销" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"></u-button>
 		</view>
 		<scroll-view class="listscroll"
@@ -114,7 +114,7 @@
 											</view>
 										</view>
 										<view class="bu-list"
-											v-if="checkPermi(['bus:apShoppingChildOrder:childOrderInStore'])">
+											v-if="checkPermi(['bus:apShoppingChildOrder:orderNumCheck'])">
 											<view class="bu-l" @click.stop="positionChange(itemd)"
 												:style="{backgroundColor:getBackgroundColorA(itemd) }">
 												{{'入 库'}}
@@ -211,7 +211,7 @@
 									</view>
 								</view>
 								<view class="bu-list"
-									v-if="checkPermi([type==2 || type==6 || type==10 ?'bus:apShoppingChildOrder:orderInSortingFinished':type!=1 && type!=5 && type!=9 ? 'bus:apShoppingChildOrder:orderWriteOff':'bus:apShoppingChildOrder:childOrderInStore'])">
+									v-if="checkPermi([type==2 || type==6 || type==10 ?'bus:apShoppingChildOrder:orderInSortingFinished':type!=1 && type!=5 && type!=9 ? 'bus:apShoppingChildOrder:orderWriteOff':'bus:apShoppingChildOrder:orderNumCheck'])">
 									<view class="bu-l" @click.stop="positionChange(itemd)"
 										:style="{backgroundColor:getBackgroundColor(itemd) }">
 										{{type==2 || type==6 || type==10 ? '分拣完成': type!=1 && type!=5 && type!=9 ? '核 销':'入库' }}

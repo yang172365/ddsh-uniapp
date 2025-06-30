@@ -23,12 +23,12 @@
 	export default {
 		data() {
 			return {
-				merchantId:''
+				merchantId: ''
 			}
 		},
 		onLoad(op) {
-			console.log('op',op);
-			this.merchantId=op.merchantId
+			console.log('op', op);
+			this.merchantId = op.merchantId
 		},
 		methods: {
 			leftClick() {
@@ -42,14 +42,19 @@
 					scanType: ['qrCode'],
 					onlyFromCamera: true, // 只允许从相机扫码
 					success: (res) => {
-						console.log("条码类型：", res.scanType);
-						console.log("条码内容：", res.result);
 						let resultmerchantLineId = JSON.parse(res.result).childOrderId
-						console.log('resultmerchantLineId4',resultmerchantLineId);
-						that.$tab.navigateTo(
-							'/pages/transfer/index?childOrderId=' + resultmerchantLineId +
-							'&type=100'
-						);
+						const firstKey = Object.keys(JSON.parse(res.result))[0];
+						if (firstKey == 'childOrderId') {
+							that.$tab.navigateTo(
+								'/pages/transfer/index?childOrderId=' + resultmerchantLineId +
+								'&type=100'
+							);
+						} else {
+							uni.showToast({
+								title: '该订单不支持当前操作',
+								icon: 'none'
+							})
+						}
 					},
 					fail: (err) => {
 						uni.showToast({
@@ -61,7 +66,7 @@
 			},
 			but(num) {
 				this.$tab.navigateTo(
-					'/pages/transfer/index?type=' + num 
+					'/pages/transfer/index?type=' + num
 				);
 			}
 		}
@@ -75,16 +80,18 @@
 		flex-flow: row wrap;
 		justify-content: space-between;
 	}
+
 	.u-nav-right {
 		image {
 			width: 50rpx;
 			height: 50rpx;
 		}
 	}
-	
+
 	::v-deep .u-navbar--fixed {
 		position: relative;
 	}
+
 	::v-deep .u-navbar__content__title {
 		font-size: 16px;
 		font-weight: 700;

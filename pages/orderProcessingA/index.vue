@@ -54,8 +54,8 @@
 						</view>
 						<view style="background-color: #ccc;">
 							<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
-								@scrolltolower="scrolltolowerRightA(index,indexa)">
-								<view class="listB" v-for="(itemb,indexb) in itema.detailList" v-if="itema.arrFlag"
+								@scrolltolower="scrolltolowerRightA(index,indexa)" v-if="itema.arrFlag">
+								<view class="listB" v-for="(itemb,indexb) in itema.detailList" 
 									:key="indexb" @click.stop="listbClick(itemb)" style="padding: 10rpx 20rpx;">
 									<view class="commoditybox">
 										<view class=""
@@ -174,6 +174,14 @@
 													{{itemb.cancelOrderTime}}
 												</view>
 											</view>
+											<view class="info-t" v-if="itemb.optPosition">
+												<view class="">
+													位置
+												</view>
+												<view class="">
+													{{itemb.optPosition}}
+												</view>
+											</view>
 										</view>
 										<view class="bu-list">
 											<view class="bu-l" @click.stop="cargoClick(itemb,1)"
@@ -222,6 +230,9 @@
 									</view>
 									<view class="titlew" style="width: 100%;" v-if="itema.cancelOrderTime">
 										作废时间:{{itema.cancelOrderTime}}
+									</view>
+									<view class="titlew" style="width: 100%;" v-if="itema.optPosition">
+										位置:{{itema.optPosition}}
 									</view>
 								</view>
 								<view
@@ -381,6 +392,14 @@
 								</view>
 								<view class="">
 									{{item.cancelOrderTime}}
+								</view>
+							</view>
+							<view class="info-t" v-if="item.optPosition">
+								<view class="">
+									位置
+								</view>
+								<view class="">
+									{{item.optPosition}}
 								</view>
 							</view>
 							<view class="info-t" v-if="item.specsRemarkList.length"
@@ -1313,6 +1332,8 @@
 					clearTimeout(debounce);
 				}
 				debounce = setTimeout(() => {
+					console.log(this.list[index]['goodsList'][indexA].detailList);
+					console.log(this.list[index]['goodsList'][indexA].allTotal);
 					if (this.list[index]['goodsList'][indexA].detailList.length < this.list[index]['goodsList'][
 							indexA
 						]

@@ -58,16 +58,22 @@
 					scanType: ['qrCode'],
 					onlyFromCamera: true, // 只允许从相机扫码
 					success: (res) => {
-						console.log("条码类型：", res.scanType);
-						console.log("条码内容：", res.result);
 						let resultmerchantLineId = JSON.parse(res.result).childOrderId
-						that.$tab.navigateTo(
-							'/pages/delivery/index?type=' + 100 + '&latitude=' +
-							that.latitude + '&longitude=' +
-							that.longitude + '&childOrderId=' +
-							resultmerchantLineId + '&stype=' +
-							stype
-						);
+						const firstKey = Object.keys(JSON.parse(res.result))[0];
+						if (firstKey == 'childOrderId') {
+							that.$tab.navigateTo(
+								'/pages/delivery/index?type=' + 100 + '&latitude=' +
+								that.latitude + '&longitude=' +
+								that.longitude + '&childOrderId=' +
+								resultmerchantLineId + '&stype=' +
+								stype
+							);
+						} else {
+							uni.showToast({
+								title: '该订单不支持当前操作',
+								icon: 'none'
+							})
+						}
 					},
 					fail: (err) => {
 						uni.showToast({

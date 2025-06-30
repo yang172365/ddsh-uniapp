@@ -105,7 +105,7 @@
 								{{info.childPocketNumber}}
 							</view>
 						</view>
-						<view class="info-t">
+						<view class="info-t" v-if="info.optPosition">
 							<view class="">
 								位置
 							</view>
@@ -444,10 +444,15 @@
 				this.semiproduct = {}
 				this.batchList = []
 				this.specsIdList = []
+				console.log(111,{
+					childOrderId: op.childOrderId,
+					orderType: op.orderType,
+				});
 				apShoppingorderDetail({
 					childOrderId: op.childOrderId,
 					orderType: op.orderType,
 				}).then(res => {
+					console.log('res',res);
 					if (res.code == 200) {
 						const groupedOrders = {};
 						const groupedOrdersA = {};

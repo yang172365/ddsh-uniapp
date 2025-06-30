@@ -10,7 +10,7 @@
 								border="none" type="number" maxlength="4"></u--input>
 						</u-form-item>
 						<u-form-item label="口袋号:" prop="pocketNumber" borderBottom>
-							<u--input v-model="Writequery.pocketNumber" disabledColor="#ffffff" placeholder="请输入核销码"
+							<u--input v-model="Writequery.pocketNumber" disabledColor="#ffffff" placeholder="请输入口袋号"
 								border="none" type="number" maxlength="10"></u--input>
 						</u-form-item>
 						<u-form-item label="取货日期:" prop="selDay" borderBottom @click="dataClick">
@@ -40,9 +40,9 @@
 						:placeholder="''"></u--textarea>
 					<view class="subtitlebu">
 						<u-button type="primary" text="确认核销" style="width: 35%;margin-top: 10rpx;"
-							@click="subClick"></u-button>
-						<u-button type="primary" text="订单详情" style="width: 35%;margin-top: 10rpx;"
-							@click="subClickA" v-if="dFlag"></u-button>
+							@click="subClick" v-if="checkPermi(['bus:apShoppingChildOrder:orderWriteOff'])"></u-button>
+						<u-button type="primary" text="订单详情" style="width: 35%;margin-top: 10rpx;" @click="subClickA"
+							v-if="dFlag"></u-button>
 					</view>
 				</view>
 			</view>
@@ -230,7 +230,6 @@
 						} else {
 							this.errFlag = true
 							this.errMes = data.message
-
 						}
 					})
 
@@ -263,7 +262,15 @@
 					onlyFromCamera: true, // 只允许从相机扫码
 					success: (res) => {
 						let resultmerchantLineId = JSON.parse(res.result).shoppingOrderId
-						that.Writequery.shoppingOrderId = resultmerchantLineId
+						const firstKey = Object.keys(JSON.parse(res.result))[0];
+						if (firstKey == 'shoppingOrderId') {
+							that.Writequery.shoppingOrderId = resultmerchantLineId
+						} else {
+							uni.showToast({
+								title: '该订单不支持当前操作',
+								icon: 'none'
+							})
+						}
 						// that.$tab.navigateTo(
 						// 	'/pages/delivery/index?type=' + 100 + '&latitude=' +
 						// 	that.latitude + '&longitude=' +

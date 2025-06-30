@@ -10,10 +10,10 @@
 			<view style="padding: 20rpx 40rpx;">
 				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 					<view class="list-item">
-						<view class="" @click="type!=100 && arrClick(index,item)">
+						<view class="" @click=" arrClick(index,item)">
 							<view class="itedis">
 								<view class="specsMerchantName" style="width: 50%;">{{item.orderMerchantName}}</view>
-								<view class="" style="color: #9B9B9B;" v-if="item.orderCount"> 
+								<view class="" style="color: #9B9B9B;" v-if="item.orderCount">
 									共{{item.orderCount}}单
 								</view>
 								<view class="contact" @click.stop="handlePhone(item.orderMerchantPhone)">
@@ -38,7 +38,7 @@
 						</view>
 					</view>
 					<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
-						<view class="list-itema" @click="type!=100 && arrClickA(index,indexa,itema)">
+						<view class="list-itema" @click=" arrClickA(index,indexa,itema)">
 							<view class="itedis">
 								<view class="specsMerchantName">
 									{{itema.deliveryMerchantName}}
@@ -67,7 +67,7 @@
 							<view class="dottedline" v-if="!itema.arrFlag"></view>
 						</view>
 						<view class="list-arrived" v-for="(itemc,indexc) in itema.reachList" v-if="itema.arrFlag"
-							:key="indexc" @click.stop="type!=100 && arrClickB(index,indexa,indexc,itemc)">
+							:key="indexc" @click.stop=" arrClickB(index,indexa,indexc,itemc)">
 							<view class="reachboxinside">
 								<view class="itedis">
 									<view class="specsMerchantName" style="width: 70%;">
@@ -334,7 +334,7 @@
 				mFlag: false,
 				childquery: {
 					pageNum: 1,
-					pageSize: 10,
+					pageSize: 20,
 				},
 				stype: '',
 				merchantLineIdList: [],
@@ -380,7 +380,7 @@
 				this.orderqueryB.orderType = 3
 				this.orderqueryC.orderType = 3
 				this.orderqueryD.orderType = 3
-			}else if (type == 4) {
+			} else if (type == 4) {
 				this.orderquery.orderType = 4
 				this.orderqueryA.orderType = 4
 				this.orderqueryB.orderType = 4
@@ -416,39 +416,45 @@
 				this.childquery.pageNum = 1
 				orderTransferThreeList(this.childquery).then(res => {
 					if (res.code == 200) {
-						let data = res.rows[0]
-						let list = [{
-							orderMerchantName: data.orderMerchantName,
-							arrFlag: true,
-							orderMerchantLat: data.orderMerchantLat,
-							orderMerchantLng: data.orderMerchantLng,
-							orderMerchantAddress: data.orderMerchantAddress,
-							orderMerchantPhone: data.orderMerchantPhone,
-							goodsList: [{
+						// let data = res.rows[0]
+						let list = []
+						res.rows.forEach(item => {
+							list.push({
+								orderMerchantName: item.orderMerchantName,
 								arrFlag: true,
-								deliveryMerchantName: data.deliveryMerchantName,
-								deliveryMerchantPhone: data.deliveryMerchantPhone,
-								deliveryMerchantLat: data.deliveryMerchantLat,
-								deliveryMerchantLng: data.deliveryMerchantLng,
-								deliveryMerchantAddress: data.deliveryMerchantAddress,
-								reachList: [{
+								orderMerchantLat: item.orderMerchantLat,
+								orderMerchantLng: item.orderMerchantLng,
+								orderMerchantAddress: item.orderMerchantAddress,
+								orderMerchantPhone: item.orderMerchantPhone,
+								goodsList: [{
 									arrFlag: true,
-									pickUpMerchantName: data.pickUpMerchantName,
-									pickUpMerchantPhone: data.pickUpMerchantPhone,
-									pickUpMerchantLat: data.pickUpMerchantLat,
-									pickUpMerchantLng: data.pickUpMerchantLng,
-									pickUpMerchantAddress: data.pickUpMerchantAddress,
-									reachLista: [data]
+									deliveryMerchantName: item.deliveryMerchantName,
+									deliveryMerchantPhone: item.deliveryMerchantPhone,
+									deliveryMerchantLat: item.deliveryMerchantLat,
+									deliveryMerchantLng: item.deliveryMerchantLng,
+									deliveryMerchantAddress: item.deliveryMerchantAddress,
+									reachList: [{
+										arrFlag: true,
+										pickUpMerchantName: item
+											.pickUpMerchantName,
+										pickUpMerchantPhone: item
+											.pickUpMerchantPhone,
+										pickUpMerchantLat: item.pickUpMerchantLat,
+										pickUpMerchantLng: item.pickUpMerchantLng,
+										pickUpMerchantAddress: item
+											.pickUpMerchantAddress,
+										reachLista: [item]
+									}]
 								}]
-							}]
-						}]
-						this.list = list
+							})
+						})
 						this.allTotal = res.total
+						this.list = list
 					}
 				})
 			},
 			arrClick(index, item) {
-				if (!this.list[index]['arrFlag']) {
+				if (this.type != 100 && !this.list[index]['arrFlag']) {
 					this.orderqueryA.pageNum = 1
 					this.orderqueryA.oneId = item.orderMerchantId
 					let query = {
@@ -464,7 +470,7 @@
 				this.$set(this.list[index], 'arrFlag', !this.list[index]['arrFlag'])
 			},
 			arrClickA(index, indexA, item) {
-				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
+				if (this.type != 100 && !this.list[index]['goodsList'][indexA]['arrFlag']) {
 					this.orderqueryB.pageNum = 1
 					this.orderqueryB.oneId = item.oneId
 					this.orderqueryB.twoId = item.deliveryMerchantId
@@ -486,7 +492,7 @@
 				])
 			},
 			arrClickB(index, indexA, indexB, item) {
-				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
+				if (this.type != 100 && !this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
 					this.orderqueryC.pageNum = 1
 					this.orderqueryC.oneId = item.oneId
 					this.orderqueryC.twoId = item.twoId

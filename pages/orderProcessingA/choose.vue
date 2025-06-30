@@ -53,14 +53,20 @@
 					scanType: ['qrCode'],
 					onlyFromCamera: true, // 只允许从相机扫码
 					success: (res) => {
-						console.log("条码类型：", res.scanType);
-						console.log("条码内容：", res.result);
 						let resultmerchantLineId = JSON.parse(res.result).childOrderId
-						console.log('resultmerchantLineId4',resultmerchantLineId);
-						that.$tab.navigateTo(
-							'/pages/orderProcessingA/detail?childOrderId=' + resultmerchantLineId +
-							'&orderType=2'
-						);
+						const firstKey = Object.keys(JSON.parse(res.result))[0];
+						if (firstKey == 'childOrderId') {
+							that.$tab.navigateTo(
+								'/pages/orderProcessingA/detail?childOrderId=' + resultmerchantLineId +
+								'&orderType=2'
+							);
+						} else {
+							uni.showToast({
+								title: '该订单不支持当前操作',
+								icon: 'none'
+							})
+						}
+
 					},
 					fail: (err) => {
 						uni.showToast({
