@@ -1,6 +1,5 @@
 <template>
 	<view class="">
-
 		<view class="top-bu">
 			<u-button type="primary" text="商家筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
 				color='#ff7f00'></u-button>
@@ -10,6 +9,7 @@
 				v-if="type==6 || type==3|| type==4" color='#ff7f00'></u-button>
 			<u-button type="primary" :text="calendarTitle" style="min-width: 30%;width: auto;margin-top: 30rpx;"
 				@click="fulterClick(4)" v-if="type<=5" color='#ff7f00'></u-button>
+			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
 		</view>
 		<scroll-view class="listscroll"
 			:style="{ height: uButtonCount >3 ?batchList.length ? 'calc(100vh - 400rpx)' : 'calc(100vh - 350rpx)':batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
@@ -55,8 +55,8 @@
 						<view style="background-color: #ccc;">
 							<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
 								@scrolltolower="scrolltolowerRightA(index,indexa)" v-if="itema.arrFlag">
-								<view class="listB" v-for="(itemb,indexb) in itema.detailList" 
-									:key="indexb" @click.stop="listbClick(itemb)" style="padding: 10rpx 20rpx;">
+								<view class="listB" v-for="(itemb,indexb) in itema.detailList" :key="indexb"
+									@click.stop="listbClick(itemb)" style="padding: 10rpx 20rpx;">
 									<view class="commoditybox">
 										<view class=""
 											v-if="checkPermi(['bus:apShoppingChildOrder:compute','bus:apShoppingChildOrder:delivery','bus:apShoppingChildOrder:cance'])">
@@ -496,11 +496,17 @@
 		</u-popup>
 		<u-picker :show="show" ref="uPicker" keyName="label" :defaultIndex="[0]" :loading="loading" :columns="columns"
 			@confirm="confirm" @change="changeHandler" @cancel="show=false"></u-picker>
-		<u-calendar :show="calendarshow" mode="range" @confirm="calendarconfirm" @close="calendarclose"></u-calendar>
+		<u-calendar :show="calendarshow" mode="range" :allowSameDay="true" :closeOnClickOverlay="true"
+			:maxDate="maxDate" :minDate="minDate" @confirm="calendarconfirm" @close="calendarclose"></u-calendar>
 	</view>
 </template>
 
 <script>
+	const d = new Date()
+	const year = d.getFullYear()
+	let month = d.getMonth() + 1
+	month = month < 10 ? `0${month}` : month
+	const date = d.getDate()
 	import {
 		allAreaList,
 		getAllStreets,
@@ -522,7 +528,11 @@
 		getDicts,
 	} from "@/api/system/bus"
 	import config from '@/config'
+	import orderfilteringbut from "./orderfiltering.vue"
 	export default {
+		components: {
+			orderfilteringbut
+		},
 		data() {
 			return {
 				list: [],
@@ -603,7 +613,9 @@
 				product: {},
 				semiproduct: {},
 				allTotal: 0,
-				mFlag: false
+				mFlag: false,
+				minDate: `${year}-${month *1 - 1}-${1}`,
+				maxDate: `${year}-${month *1 + 2}-${1}`,
 			}
 		},
 		onLoad(op) {
@@ -1154,7 +1166,7 @@
 				this.apFlag = flag
 				this.tidyshowB = true
 				this.apitype = apitype
-				this.optPosition=''
+				this.optPosition = ''
 				if (!flag) {
 					this.itemQuery = item
 				} else {
@@ -1380,6 +1392,13 @@
 						})
 					}
 				})
+			},
+			findsu(data) {
+				this.query = {
+					...this.query,
+					...data
+				}
+				this.fncapShoppingChildOrderList()
 			}
 
 		}
@@ -1398,6 +1417,10 @@
 		flex-flow: row wrap;
 		justify-content: space-between;
 		margin-bottom: 20rpx;
+
+		// ::v-deep .u-button {
+		// 	margin: 0;
+		// }
 	}
 
 	.allbox {
@@ -1789,7 +1812,6 @@
 
 	.tidyboxA {
 		height: auto;
-
 		width: 70vw;
 		overflow-y: auto;
 		padding: 40rpx 50rpx;
@@ -1823,7 +1845,9 @@
 	// ::v-deep .u-checkbox__icon-wrap--square {
 	// 	border-radius: 50%;
 	// }
-
+	// ::v-deep .u-button{
+	// 	margin: 0;
+	// }
 	::v-deep .u-checkbox__label--active {
 		background-color: green !important;
 	}

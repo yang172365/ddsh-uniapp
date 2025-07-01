@@ -141,6 +141,13 @@
 										<view class="cardtop"></view>
 										<view class="reachboxinsidea">
 											<view class="infoboxa">
+												<view class="info-t" style="color: #000;font-size: 32rpx;font-weight: 600;">
+													<view class="">
+														{{itemd.merchantOrderState|flitermerchantOrderState}}
+													</view>
+													<view class="">
+													</view>
+												</view>
 												<view class="info-t">
 													<view class="">
 														订单号
@@ -167,22 +174,39 @@
 												</view>
 												<view class="info-t">
 													<view class="">
-														{{itemd.pickupStatus==1?'待取货':itemd.pickupStatus==2?'待到货':itemd.pickupStatus==0?'配送中':itemd.pickupStatus==-1?'未发货':'配送完成'}}
+														发货时间
 													</view>
 													<view class="">
+														{{itemd.deliveryTime}}
 													</view>
 												</view>
-												<view class="info-t">
+												<view class="info-t" v-if="itemd.realDeliveryTime">
 													<view class="">
-														发货时间
+														实际发货时间
 													</view>
 													<view class="">
 														{{itemd.realDeliveryTime}}
 													</view>
 												</view>
+												<view class="info-t" v-if="itemd.useTimeMinutes">
+													<view class="">
+														配送时长
+													</view>
+													<view class="">
+														{{itemd.useTimeMinutes}}分钟
+													</view>
+												</view>
 												<view class="info-t">
 													<view class="">
 														到货时间
+													</view>
+													<view class="">
+														{{itemd.arriveTime}}
+													</view>
+												</view>
+												<view class="info-t" v-if="itemd.realArriveTime">
+													<view class="">
+														实际到货时间
 													</view>
 													<view class="">
 														{{itemd.realArriveTime}}
@@ -245,7 +269,7 @@
 							待取货:{{item.pickupStatus==1?'待取货':item.pickupStatus==2?'待到货':'配送完成'}}
 						</view>
 						<view class="titlew" style="width: 100%;">
-							发货时间:{{item.realDeliveryTime}}
+							发货时间:{{item.deliveryTime}}
 						</view>
 						<view class="titlew" style="width: 100%;">
 							到货时间:{{item.realArriveTime}}
@@ -656,7 +680,38 @@
 					str = '支付失败'
 				}
 				return str
-			}
+			},
+			flitermerchantOrderState(val) {
+				let str = ''
+				if (val == 1) {
+					str = '待支付'
+				} else if (val == 2) {
+					str = '待处理'
+				} else if (val == 3) {
+					str = '待发货'
+				} else if (val == 4) {
+					str = '待取货'
+				} else if (val == 5) {
+					str = '配送中'
+				} else if (val == 30) {
+					str = '已到货'
+				} else if (val == 6) {
+					str = '已入库'
+				} else if (val == 7) {
+					str = '待自提'
+				} else if (val == 8) {
+					str = '待到家'
+				} else if (val == 9) {
+					str = '已完成'
+				} else if (val == 10) {
+					str = '已作废'
+				} else if (val == 98) {
+					str = '已关闭'
+				} else if (val == 99) {
+					str = '支付失败'
+				}
+				return str
+			},
 		},
 		methods: {
 			fncapShoppingChildOrderList() {
@@ -711,11 +766,14 @@
 										useTimeMinutes: item.useTimeMinutes,
 										reachLista: [{
 											arrFlag: true,
-											merchantName: item.merchantName,
-											merchantPhone: item.merchantPhone,
+											merchantName: item
+												.merchantName,
+											merchantPhone: item
+												.merchantPhone,
 											merchantLat: item.merchantLat,
 											merchantLng: item.merchantLng,
-											merchantAddress: item.merchantAddress,
+											merchantAddress: item
+												.merchantAddress,
 											endMerchantName: item
 												.endMerchantName,
 											endMerchantAddress: item
@@ -1948,7 +2006,9 @@
 			margin: auto;
 		}
 	}
-
+	// ::v-deep .u-button{
+	// 	margin: 0;
+	// }
 	::v-deep .u-form-item__body__left {
 		width: auto !important;
 	}

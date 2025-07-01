@@ -1,13 +1,14 @@
 <template>
 	<view class="">
 		<view class="top-bu">
-			<u-button type="warning" text="商户筛选" style="width: 30%;margin-top: 30rpx;"
-				@click="fulterClick(1)"></u-button>
+			<u-button type="warning" text="商户筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
+				color='#ff7f00'></u-button>
 			<u-button v-if="[4, 8, 12].includes(type*1)" type="warning" text="小区筛选"
-				style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)"></u-button>
-			<u-button
+				style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)" color='#ff7f00'></u-button>
+			<u-button color='#ff7f00'
 				v-if="checkPermi(['bus:apShoppingChildOrder:orderNumCheck']) && [3, 4, 7, 8, 11, 12].includes(type*1)"
 				type="warning" text="核 销" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"></u-button>
+			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
 		</view>
 		<scroll-view class="listscroll"
 			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
@@ -289,6 +290,7 @@
 		printMainOrderNoChildOrder
 	} from "@/api/system/userOrder"
 	import writeQrDialogVue from "./writeQrDialog.vue"
+	import orderfilteringbut from "../orderProcessingA/orderfiltering.vue"
 	const d = new Date()
 	const year = d.getFullYear()
 	let month = d.getMonth() + 1
@@ -296,7 +298,8 @@
 	const date = d.getDate()
 	export default {
 		components: {
-			writeQrDialogVue
+			writeQrDialogVue,
+			orderfilteringbut
 		},
 		data() {
 			return {
@@ -899,6 +902,13 @@
 					}
 				});
 			},
+			findsu(data) {
+				this.query = {
+					...this.query,
+					...data
+				}
+				this.fncapShoppingChildOrderList()
+			}
 
 		}
 	}
@@ -922,7 +932,9 @@
 		flex-flow: row wrap;
 		justify-content: space-between;
 		align-items: baseline;
-
+		::v-deep .u-button {
+			margin: 0;
+		}
 		.topscan {
 			display: flex;
 			align-items: center;
@@ -1364,6 +1376,9 @@
 		}
 	}
 
+	// ::v-deep .u-button{
+	// 	margin: 0;
+	// }
 	::v-deep .u-form-item__body__left {
 		width: auto !important;
 	}
