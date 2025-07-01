@@ -2,7 +2,8 @@
 	<view class="">
 		<view class="top-bu" v-if="type!=100">
 			<u-button type="warning" text="配送商户筛选" style="width: 30%;margin-top: 30rpx;"
-				@click="fulterClick(1)"></u-button>
+				@click="fulterClick(1)" color='#ff7f00'></u-button>
+			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
 		</view>
 		<scroll-view class="listscroll"
 			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
@@ -251,7 +252,11 @@
 		orderTransferThreeList,
 		changeOptPosition
 	} from "@/api/system/userOrder"
+	import orderfilteringbut from "../orderProcessingA/orderfiltering.vue"
 	export default {
+		components: {
+			orderfilteringbut
+		},
 		data() {
 			return {
 				list: [],
@@ -698,8 +703,12 @@
 				debounce = setTimeout(() => {
 					if (this.list.length < this.allTotal) {
 						this.orderquery.pageNum++
+						let query = {
+							...this.orderquery,
+							...this.query
+						}
 						let api = this.type == 4 ? arriveList : awaitingPickupList
-						api(this.orderquery).then(res => {
+						api(query).then(res => {
 							if (res.code == 200) {
 								this.list = this.list.concat(res.rows)
 							}
@@ -746,6 +755,13 @@
 				this.tidyUp.tidyUpRemarkvalue = itemd.optPosition
 				this.merchantLineId = itemd.merchantLineId
 				this.tidyshowB = true
+			},
+			findsu(data) {
+				this.query = {
+					...this.query,
+					...data
+				}
+				this.fncapShoppingChildOrderList()
 			}
 		}
 	}
@@ -769,6 +785,10 @@
 		flex-flow: row wrap;
 		justify-content: space-between;
 		align-items: baseline;
+
+		::v-deep .u-button {
+			margin: 0;
+		}
 
 		.topscan {
 			display: flex;
@@ -1199,9 +1219,7 @@
 			margin: auto;
 		}
 	}
-	// ::v-deep .u-button{
-	// 	margin: 0;
-	// }
+
 	::v-deep .u-form-item__body__left {
 		width: auto !important;
 	}

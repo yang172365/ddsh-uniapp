@@ -16,7 +16,7 @@
 								border="none"></u--input>
 						</u-form-item>
 					</view>
-					<view class="" style="display: flex;">
+					<view class="" style="display: flex;justify-content: space-evenly;">
 						<u-button type="primary" text="查 询" style="width: 30%;margin-top: 30rpx;"
 							@click="findquery"></u-button>
 						<u-button type="primary" text="重 置" style="width: 30%;margin-top: 30rpx;"

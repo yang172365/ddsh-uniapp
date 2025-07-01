@@ -5,8 +5,9 @@
 				<image src="/static/images/scanImg.png" mode=""></image>
 				<text style="margin-left: 10rpx;">扫码取货</text>
 			</view> -->
-			<u-button type="warning" text="路线筛选" style="width: 30%;margin-top: 30rpx;"
-				@click="fulterClick(1)"></u-button>
+			<u-button type="warning" text="路线筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
+				color='#ff7f00'></u-button>
+			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
 			<view style="display: flex;">
 				<h3 style="margin-right: 20rpx;">点内配送</h3>
 				<u-switch v-model="isPointDelivery" asyncChange activeColor="#e52309" size="22"
@@ -141,7 +142,8 @@
 										<view class="cardtop"></view>
 										<view class="reachboxinsidea">
 											<view class="infoboxa">
-												<view class="info-t" style="color: #000;font-size: 32rpx;font-weight: 600;">
+												<view class="info-t"
+													style="color: #000;font-size: 32rpx;font-weight: 600;">
 													<view class="">
 														{{itemd.merchantOrderState|flitermerchantOrderState}}
 													</view>
@@ -453,7 +455,11 @@
 	import {
 		login
 	} from "../../api/login";
+	import orderfilteringbut from "../orderProcessingA/orderfiltering.vue"
 	export default {
+		components: {
+			orderfilteringbut
+		},
 		data() {
 			return {
 				list: [],
@@ -466,23 +472,7 @@
 				tidyshowD: false,
 				type: '',
 				query: {
-					merchantName: '',
-					areaIdList: [],
-					areaIdName: '',
-					areaIdNameA: '',
-					commodityCategoryName: '',
-					commodityCategoryType: '',
-					commoditySuperiorCategoryName: '',
-					commoditySuperiorCategoryId: '',
-					commoditySubordinateCategoryName: '',
-					commoditySubordinateCategoryId: '',
-					commoditySuperiorCategoryNameA: '',
-					commoditySuperiorCategoryIdA: '',
-					commoditySubordinateCategoryNameA: '',
-					commoditySubordinateCategoryIdA: '',
-					commodityName: '',
-					commodityType: '',
-					foodName: '',
+
 				},
 				show: false,
 				columns: [],
@@ -717,7 +707,11 @@
 			fncapShoppingChildOrderList() {
 				this.orderquery.pageNum = 1
 				let api = this.type == 4 ? arriveList : awaitingPickupList
-				api(this.orderquery).then(res => {
+				let apiquery = {
+					...this.query,
+					...this.orderquery
+				};
+				api(apiquery).then(res => {
 					if (res.code == 200) {
 						this.list = res.rows
 						this.allTotal = res.total
@@ -808,8 +802,12 @@
 					} else {
 						this.orderqueryA.startNodeId = item.startNodeId
 					}
+					let apiquery = {
+						...this.query,
+						...this.orderqueryA
+					};
 					let api = this.type == 4 ? arriveTwoList : awaitingPickupTwoList
-					api(this.orderqueryA).then(res => {
+					api(apiquery).then(res => {
 						if (res.code == 200) {
 							this.$set(this.list[index], 'goodsList', res.rows)
 						}
@@ -828,8 +826,12 @@
 						this.orderqueryB.startNodeId = item.startNodeId
 						this.orderqueryB.startMerchantId = item.merchantId
 					}
+					let apiquery = {
+						...this.query,
+						...this.orderqueryB
+					};
 					let api = this.type == 4 ? arriveThreeList : awaitingPickupThreeList
-					api(this.orderqueryB).then(res => {
+					api(apiquery).then(res => {
 						if (res.code == 200) {
 							// this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
 							this.$set(this.list[index]['goodsList'][indexA], 'reachList', res.rows)
@@ -854,8 +856,12 @@
 						this.orderqueryC.startMerchantId = item.merchantId
 						this.orderqueryC.endNodeId = item.endNodeId
 					}
+					let apiquery = {
+						...this.query,
+						...this.orderqueryC
+					};
 					let api = this.type == 4 ? arriveFourList : awaitingPickupFourList
-					api(this.orderqueryC).then(res => {
+					api(apiquery).then(res => {
 						if (res.code == 200) {
 							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'reachLista', res
 								.rows)
@@ -879,8 +885,12 @@
 					this.orderqueryD.startMerchantId = item.merchantId
 					this.orderqueryD.endNodeId = item.endNodeId
 					this.orderqueryD.endMerchantId = item.endMerchantId
+					let apiquery = {
+						...this.query,
+						...this.orderqueryD
+					};
 					let api = this.type == 4 ? arriveFiveList : awaitingPickupFiveList
-					api(this.orderqueryD).then(res => {
+					api(apiquery).then(res => {
 						console.log('res', res);
 						if (res.code == 200) {
 							if (res.rows?.length && this.batchList?.length) {
@@ -1504,7 +1514,11 @@
 						if (this.list.length < this.allTotal) {
 							this.orderquery.pageNum++
 							let api = this.type == 4 ? arriveList : awaitingPickupList
-							api(this.orderquery).then(res => {
+							let apiquery = {
+								...this.query,
+								...this.orderquery
+							};
+							api(apiquery).then(res => {
 								if (res.code == 200) {
 									this.list = this.list.concat(res.rows)
 								}
@@ -1534,7 +1548,11 @@
 							.allTotal) {
 							this.orderqueryD.pageNum++
 							let api = this.type == 4 ? arriveFiveList : awaitingPickupFiveList
-							api(this.orderquery).then(res => {
+							let apiquery = {
+								...this.query,
+								...this.orderqueryD
+							};
+							api(apiquery).then(res => {
 								if (res.code == 200) {
 									// this.list = this.list.concat(res.rows)
 									this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB][
@@ -1553,6 +1571,13 @@
 						}
 					}
 				}, 200);
+			},
+			findsu(data) {
+				this.query = {
+					...this.query,
+					...data
+				}
+				this.fncapShoppingChildOrderList()
 			}
 		}
 	}
@@ -1576,6 +1601,10 @@
 		flex-flow: row wrap;
 		justify-content: space-between;
 		align-items: baseline;
+
+		::v-deep .u-button {
+			margin: 0;
+		}
 
 		.topscan {
 			display: flex;
@@ -2006,9 +2035,7 @@
 			margin: auto;
 		}
 	}
-	// ::v-deep .u-button{
-	// 	margin: 0;
-	// }
+
 	::v-deep .u-form-item__body__left {
 		width: auto !important;
 	}

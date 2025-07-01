@@ -1418,9 +1418,9 @@
 		justify-content: space-between;
 		margin-bottom: 20rpx;
 
-		// ::v-deep .u-button {
-		// 	margin: 0;
-		// }
+		::v-deep .u-button {
+			margin: 0;
+		}
 	}
 
 	.allbox {
