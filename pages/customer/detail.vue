@@ -100,11 +100,11 @@
 								</view>
 								<view class="contactList">
 									<view class="contact" @click="fncgetMerchantLineDetail(info)"
-										v-if="checkPermi(['bus:print:printChildOrderLineInfo'])">
+										v-if="checkPermi([[1,5,9].includes(indextype)?'khfwckpsxx':[2,6,10].includes(indextype)?'khfwfjckpsxx':'khfwhxckpsxx'])">
 										查看配送信息
 									</view>
 									<view class="bu-l" @click.stop="positionChange(info,1)"
-										v-if="checkPermi(['bus:apShoppingChildOrder:childOrderInStore']) &&  (info.merchantOrderState==4 || info.merchantOrderState==30)">
+										v-if="checkPermi([[1,5,9].includes(indextype)?'khfwrkcz':[2,6,10].includes(indextype)?'khfwfjcz':'khfwhxckpsxx']) &&  (info.merchantOrderState==4 || info.merchantOrderState==30)">
 										入 库
 									</view>
 								</view>
@@ -145,7 +145,7 @@
 										<view class="" v-for="(item, index) in group" :key="index">
 											<view class="commoditybox">
 												<view class=""
-													v-if="checkPermi(['bus:apShoppingChildOrder:customServiceCance'])">
+													v-if="checkPermi([[1,5,9].includes(indextype)?'khfwrkzf':[2,6,10].includes(indextype)?'khfwfjzf':'khfwhxzf'])">
 													<u-checkbox-group v-model="item.checkboxValue" placement="column"
 														@change="checkboxChange">
 														<u-checkbox activeColor="#e52309" :disabled="orderType==7"
@@ -286,18 +286,18 @@
 		<view class="" style="height: 120rpx;"
 			v-if="batchList.length || ( [3, 4,21].includes(infoList.length && infoList[0].orderStatus))">
 		</view>
-		<view class="listButton" v-if="checkPermi(['bus:apShoppingChildOrder:customServiceCance']) && batchList.length">
+		<view class="listButton" v-if="checkPermi([[1,5,9].includes(indextype)?'khfwrkzf':[2,6,10].includes(indextype)?'khfwfjzf':'khfwhxzf']) && batchList.length">
 			<view class="bu-l" @click="cargoClick(null,2,true)">
 				批量作废
 			</view>
 		</view>
 		<view class="listButton" v-if="[3, 4,21].includes(infoList.length && infoList[0].orderStatus)">
 			<view class="bu-l" @click="positionChange( infoList[0],2)"
-				v-if="[21].includes(infoList.length && infoList[0].orderStatus) && checkPermi(['bus:apShoppingChildOrder:orderInSortingFinished'])">
+				v-if="[21].includes(infoList.length && infoList[0].orderStatus) && checkPermi(['khfwfjcz'])">
 				分拣完成
 			</view>
 			<view class="bu-l" @click="positionChange( infoList[0],3)"
-				v-if="[3,4].includes(infoList.length && infoList[0].orderStatus) && checkPermi(['bus:apShoppingChildOrder:orderWriteOff'])">
+				v-if="[3,4].includes(infoList.length && infoList[0].orderStatus) && checkPermi(['khfwhxcz'])">
 				核 销
 			</view>
 		</view>
@@ -378,7 +378,7 @@
 				scrollIntoView: '',
 				childOrderId: '',
 				tidyshowFlag: true,
-
+				indextype: ''
 			}
 		},
 		filters: {
@@ -443,6 +443,8 @@
 		},
 		onLoad(op) {
 			this.op = op
+			console.log('indextype',op.type);
+			this.indextype = op.type
 			this.fncapShoppingorderDetail({
 				shoppingOrderId: op.shoppingOrderId,
 				pageNum: 1,
@@ -543,7 +545,7 @@
 					this.tidyshowA = true
 				} else {
 					this.op.id = this.op.shoppingOrderId
-					this.$refs.write.init(this.op,false)
+					this.$refs.write.init(this.op, false)
 				}
 			},
 			subClickA() {

@@ -460,7 +460,7 @@ export default {
 						</view>
 					</uni-grid-item>
 					<uni-grid-item
-						v-if="checkPermi(['bus:apShoppingChildOrder:customServiceSortingList'])">
+						v-if="checkPermi(['khfwrk','khfwrkddxx','khfwlsrkxx','khfwddhx','khfwddddxx','khfwlsdddd','khfwshdj','khfwshdjxx','khfwlsshdj','khfwfj','khfwfjddxx','khfwlsfjxx'])">
 						<view class="grid-item-box" @click="handlePage(4)">
 							<!-- <uni-icons type="settings-filled" size="30"></uni-icons> -->
 							<image src="/static/images/khfw.png" mode=""></image>

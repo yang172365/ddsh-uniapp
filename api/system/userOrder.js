@@ -475,9 +475,33 @@ export function customServiceCance(data) {
 }
 //**客户服务门店- 核销核验-操作（主订单纬度）(记得加权限)
 export function orderNumCheck(data) {
-  return request({
-    url: "/bus/apShoppingChildOrder/orderNumCheck",
-    method: "post",
-    data,
-  });
+	return request({
+		url: "/bus/apShoppingChildOrder/orderNumCheck",
+		method: "post",
+		data,
+	});
+}
+// **客户服务（入库第一层） 1-当日   2- 待处理  3 - 历史  
+export function customServiceInStoreOneList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/customServiceInStoreOneList',
+		method: 'get',
+		params
+	})
+}
+// **客户服务（核销第一层） 1-当日   2- 待处理  3 - 历史    
+export function customServiceWriteOffOneList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/customServiceWriteOffOneList',
+		method: 'get',
+		params
+	})
+}
+// **客户服务（核销第二层） 1-当日   2- 待处理  3 - 历史 (展开1)   
+export function customServiceWriteOffTwoList(params) {
+	return request({
+		url: '/bus/apShoppingChildOrder/customServiceWriteOffTwoList',
+		method: 'get',
+		params
+	})
 }

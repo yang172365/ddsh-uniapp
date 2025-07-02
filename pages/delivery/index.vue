@@ -1,5 +1,8 @@
 <template>
 	<view class="">
+		<!-- 		<view class="" style="background-color:#DC810A ;width: 50rpx;height: 50rpx;"></view>
+		<view class="" style="background-color:#D77C05 ;width: 50rpx;height: 50rpx;"></view>
+		<view class="" style="background-color:#D27700 ;width: 50rpx;height: 50rpx;"></view> -->
 		<view class="top-bu" v-if="type!=100">
 			<!-- 			<view class="topscan" @click="scanCode">
 				<image src="/static/images/scanImg.png" mode=""></image>
@@ -18,226 +21,280 @@
 			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
 			scroll-y="true" :show-scrollbar="false" scroll-with-animation @scrolltolower="scrolltolower">
 			<view style="padding: 20rpx 40rpx;">
-				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
+				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:15rpx ;">
 					<view class="list-item">
-						<view class="" @click=" arrClick(index,item)">
-							<view class="itedis">
-								<view class="specsMerchantName">
-									{{ type!=100? (type!=4? item.startNodeName:item.endNodeName):(stype==1? item.startNodeName:item.endNodeName)}}
-								</view>
-								<view class="" style="color: #9B9B9B;" v-if="item.orderCount">
-									共{{item.orderCount}}单
-								</view>
-								<view>
-									<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20"
-										color="#000"></u-icon>
-								</view>
+						<view class="itedisbox" @click=" arrClick(index,item)">
+							<view class="itedisshu">
+								取货点
 							</view>
-							<view class="itedis">
-								{{item.nodeAddress}}
-								<view class="contact"
+							<view class="itediselse">
+								<view class="itedis">
+									<view class="specsMerchantName">
+										{{ type!=100? (type!=4? item.startNodeName:item.endNodeName):(stype==1? item.startNodeName:item.endNodeName)}}
+									</view>
+									<view class="" style="color: #000;" v-if="item.orderCount">
+										共{{item.orderCount}}单
+									</view>
+
+								</view>
+								<view class="itedisa">
+									{{item.nodeAddress}}
+									<!-- 	<view class="contact"
 									@click.stop="handlenavigation(item.lat,item.lng,type!=100? (type!=4? item.startNodeName:item.endNodeName):(stype==1? item.startNodeName:item.endNodeName),item.nodeAddress)">
 									导航
+								</view> -->
+									<view>
+										展开
+										<!-- 					<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20"
+														color="#000"></u-icon> -->
+									</view>
 								</view>
 							</view>
 						</view>
 					</view>
-					<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
+					<view class="" style="padding: 0 10rpx;background-color:#F59A23;"
+						v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
 						<view class="list-itema" @click=" arrClickA(index,indexa,itema)">
-							<view class="itedis">
-								<view class="specsMerchantName">
-									{{type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName)}}
+							<view class="itedisbox">
+								<view class="itedisshu">
+									取货商户
 								</view>
-								<view class="" style="color: #9B9B9B;" v-if="itema.orderCount">
-									共{{itema.orderCount}}单
-								</view>
-								<view class="contact"
-									@click.stop="handlePhone(type!=100? (type!=4? itema.merchantPhone:itema.endMerchantPhone):(stype==1? itema.merchantPhone:itema.endMerchantPhone))">
-									联系商家
+								<view class="itediselse">
+									<view class="itedis">
+										<view class="specsMerchantName">
+											{{type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName)}}
+										</view>
+										<view class="" style="color: #000;" v-if="itema.orderCount">
+											共{{itema.orderCount}}单
+										</view>
+										<!-- 	<view class="contact"
+										@click.stop="handlePhone(type!=100? (type!=4? itema.merchantPhone:itema.endMerchantPhone):(stype==1? itema.merchantPhone:itema.endMerchantPhone))">
+										联系商家
+									</view> -->
+									</view>
+									<view class="itedis">
+										<view class="specsMerchantName">
+											{{type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress)}}
+										</view>
+										<!-- 	<view class="contact"
+										@click.stop="handlenavigation(type!=100? (type!=4? itema.merchantLat:itema.endMerchantLat):(stype==1? itema.merchantLat:itema.endMerchantLat),type!=100? (type!=4? itema.merchantLng:itema.endMerchantLng):(stype==1? itema.merchantLng:itema.endMerchantLng),type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName),type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress))">
+										导航
+									</view> -->
+										<view class="itedisicon">
+											<image src="/static/images/naviga.png" mode=""></image>
+										</view>
+										<view class="itedisicon">
+											<image src="/static/images/contact.png" mode=""></image>
+										</view>
+										<view>
+											展开
+											<!-- 				<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20"
+												color="#000"></u-icon> -->
+										</view>
+									</view>
+									<!-- <view class="dottedline" v-if="!itema.arrFlag"></view> -->
 								</view>
 							</view>
-							<view class="itedis">
-								<view class="specsMerchantName">
-									{{type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress)}}
-								</view>
-								<view class="contact"
-									@click.stop="handlenavigation(type!=100? (type!=4? itema.merchantLat:itema.endMerchantLat):(stype==1? itema.merchantLat:itema.endMerchantLat),type!=100? (type!=4? itema.merchantLng:itema.endMerchantLng):(stype==1? itema.merchantLng:itema.endMerchantLng),type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName),type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress))">
-									导航
-								</view>
-								<view>
-									<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20"
-										color="#000"></u-icon>
-								</view>
-							</view>
-							<view class="dottedline" v-if="!itema.arrFlag"></view>
 						</view>
-						<view class="" v-for="(itemb,indexb) in itema.reachList" v-if="itema.arrFlag" :key="indexb">
+						<view class="" style="padding: 0 10rpx;background-color:#FFB75E;"
+							v-for="(itemb,indexb) in itema.reachList" v-if="itema.arrFlag" :key="indexb">
 							<view class="reachbox">
-								<view class="reachboxinside" @click.stop=" arrClickB(index,indexa,indexb,itemb)">
-									<view class="itedis">
-										<view class="" style="color: #000;font-size: 27rpx;margin-bottom: 10rpx;">
-											{{type!=100? (type!=4? itemb.endNodeName:itemb.startNodeName):(stype==1? itemb.endNodeName:itemb.startNodeName)}}
-										</view>
-										<view>
-											<u-icon :name="!itemb.arrFlag?'arrow-down':'arrow-up'" size="20"
-												color="#000"></u-icon>
-										</view>
+								<view class="itedisbox">
+									<view class="itedisshu">
+										到货点
 									</view>
-									<view class="">
-										{{type!=100? (type!=4? itemb.endNodeAddress:itemb.nodeAddress):(stype==1? itemb.endNodeAddress:itemb.nodeAddress)}}
-									</view>
-									<view style="display: flex;justify-content: space-between;margin: 10rpx 0;">
+									<view class="reachboxinside" @click.stop=" arrClickB(index,indexa,indexb,itemb)">
+										<view class="itedis">
+											<view class="" style="color: #000;font-size: 27rpx;margin-bottom: 10rpx;">
+												{{type!=100? (type!=4? itemb.endNodeName:itemb.startNodeName):(stype==1? itemb.endNodeName:itemb.startNodeName)}}
+											</view>
+											<view class="" v-if="itemb.orderCount">
+												共{{itemb.orderCount}}单
+											</view>
+										</view>
 										<view class="">
-											时长:{{itemb.useTimeMinutes}}分钟
+											{{type!=100? (type!=4? itemb.endNodeAddress:itemb.nodeAddress):(stype==1? itemb.endNodeAddress:itemb.nodeAddress)}}
 										</view>
-										<view class="" v-if="itemb.orderCount">
-											共{{itemb.orderCount}}单
+										<view style="display: flex;justify-content: space-between;margin: 10rpx 0;">
+											<view class="">
+												时长:{{itemb.useTimeMinutes}}分钟
+											</view>
+
+											<view>
+												展开
+												<!-- 					<u-icon :name="!itemb.arrFlag?'arrow-down':'arrow-up'" size="20"
+													color="#000"></u-icon> -->
+											</view>
 										</view>
 									</view>
 								</view>
 							</view>
-							<view class="list-arrived" v-for="(itemc,indexc) in itemb.reachLista" v-if="itemb.arrFlag"
-								:key="indexc" @click.stop=" listbClick(index,indexa,indexb,indexc,itemc)">
-								<view class="reachboxinside">
-									<view class="itedis">
-										<view class="specsMerchantName" style="width: 70%;">
-											{{type!=100? (type!=4? itemc.endMerchantName:itemc.merchantName):(stype==1? itemc.endMerchantName:itemc.merchantName)}}
+							<view class="" style="padding: 0 10rpx;background-color:#FFD47A;">
+								<view class="list-arrived" v-for="(itemc,indexc) in itemb.reachLista"
+									v-if="itemb.arrFlag" :key="indexc"
+									@click.stop=" listbClick(index,indexa,indexb,indexc,itemc)">
+									<view class="itedisbox">
+										<view class="itedisshu">
+											到货商户
 										</view>
-										<view class="" style="color: #9B9B9B;" v-if="itemc.orderCount">
-											共{{itemc.orderCount}}单
-										</view>
-										<view>
-											<u-icon :name="!itemc.arrFlag?'arrow-down':'arrow-up'" size="20"
-												color="#000"></u-icon>
-										</view>
-									</view>
-									<view class="itedis">
-										<view class="specsMerchantName" style="width: 100%;">
-											{{type!=100? (type!=4? itemc.endMerchantAddress:itemc.merchantAddress):(stype==1? itemc.endMerchantAddress:itemc.merchantAddress)}}
-										</view>
+										<view class="reachboxinside">
+											<view class="itedis">
+												<view class="specsMerchantName" style="width: 70%;">
+													{{type!=100? (type!=4? itemc.endMerchantName:itemc.merchantName):(stype==1? itemc.endMerchantName:itemc.merchantName)}}
+												</view>
+												<view class="" style="color: #000;" v-if="itemc.orderCount">
+													共{{itemc.orderCount}}单
+												</view>
 
-									</view>
-									<view class="itedis">
-										<view class="contact"
-											@click.stop="handlePhone(type!=100? (type!=4? itemc.endMerchantPhone:itemc.merchantPhone):(stype==1? itemc.endMerchantPhone:itemc.merchantPhone))">
-											联系商家
+											</view>
+											<view class="itedis">
+												<view class="specsMerchantName" style="width: 70%;">
+													{{type!=100? (type!=4? itemc.endMerchantAddress:itemc.merchantAddress):(stype==1? itemc.endMerchantAddress:itemc.merchantAddress)}}
+												</view>
+												<view class="itedisicon">
+													<image src="/static/images/naviga.png" mode=""></image>
+												</view>
+												<view class="itedisicon">
+													<image src="/static/images/contact.png" mode=""></image>
+												</view>
+												<view>
+													展开
+													<!-- 	<u-icon :name="!itemc.arrFlag?'arrow-down':'arrow-up'" size="20"
+														color="#000"></u-icon> -->
+												</view>
+												<!-- 	<view class="contact"
+													@click.stop="handlePhone(type!=100? (type!=4? itemc.endMerchantPhone:itemc.merchantPhone):(stype==1? itemc.endMerchantPhone:itemc.merchantPhone))">
+													联系商家
+												</view>
+												<view class="contact"
+													@click.stop="handlenavigation(type!=100? (type!=4? itemc.endMerchantLat:itemc.merchantLat):(stype==1? itemc.endMerchantLat:itemc.merchantLat),type!=100? (type!=4? itemc.endMerchantLng:itemc.merchantLng):(stype==1? itemc.endMerchantLng:itemc.merchantLng),type!=100? (type!=4? itemc.endMerchantName:itemc.merchantName):(stype==1? itemc.endMerchantName:itemc.merchantName),type!=100? (type!=4? itemc.endMerchantAddress:itemc.merchantAddress):(stype==1? itemc.endMerchantAddress:itemc.merchantAddress))">
+													导航
+												</view> -->
+											</view>
+
 										</view>
-										<view class="contact"
-											@click.stop="handlenavigation(type!=100? (type!=4? itemc.endMerchantLat:itemc.merchantLat):(stype==1? itemc.endMerchantLat:itemc.merchantLat),type!=100? (type!=4? itemc.endMerchantLng:itemc.merchantLng):(stype==1? itemc.endMerchantLng:itemc.merchantLng),type!=100? (type!=4? itemc.endMerchantName:itemc.merchantName):(stype==1? itemc.endMerchantName:itemc.merchantName),type!=100? (type!=4? itemc.endMerchantAddress:itemc.merchantAddress):(stype==1? itemc.endMerchantAddress:itemc.merchantAddress))">
-											导航
-										</view>
-										<!-- 	<view class="contact" @click.stop="pickupClick(itemc)">
-										{{type==4?'到货':'取货'}}
-									</view> -->
-										<!-- 		<view class="contact" v-if="type!=4" @click.stop="scanCode(itemc)">
-										扫一扫取货
-									</view> -->
 									</view>
+									<scroll-view class="reachListaascroll" v-if="itemc.arrFlag" scroll-y="true"
+										:show-scrollbar="false" scroll-with-animation
+										@scrolltolower="scrolltolowerreachListaa(index,indexa,indexb,indexc)">
+										<view class="lista-arrived" v-for="(itemd,indexd) in itemc.reachListaa"
+											:key="indexd" @click.stop="todetail(itemd)">
+											<view class="cardtop"></view>
+											<view class="reachboxinsidea">
+												<view class="infoboxa">
+													<view class="info-t"
+														style="color: #000;font-size: 32rpx;font-weight: 600;">
+														<view class="">
+															{{itemd.merchantOrderState|flitermerchantOrderState}}
+														</view>
+														<view class="">
+														</view>
+													</view>
+													<view class="info-t">
+														<view class="">
+															订单号
+														</view>
+														<view class="">
+															{{itemd.childOrderCode}}
+														</view>
+													</view>
+													<view class="info-t">
+														<view class="">
+															口袋号
+														</view>
+														<view class="">
+															{{itemd.childPocketNumber}}
+														</view>
+													</view>
+													<view class="info-t">
+														<view class="">
+															位置
+														</view>
+														<view class="">
+															{{itemd.optPosition}}
+														</view>
+													</view>
+													<view class="info-t" v-if="itemd.deliveryTime1">
+														<view class="">
+															发货时间
+														</view>
+														<view class="">
+															{{itemd.deliveryTime}}
+														</view>
+													</view>
+													<view class="info-t" v-if="itemd.realDeliveryTime1">
+														<view class="">
+															实际发货时间
+														</view>
+														<view class="">
+															{{itemd.realDeliveryTime}}
+														</view>
+													</view>
+													<view class="info-t" v-if="itemd.deliveryTime">
+														<view class="">
+															取货时间
+														</view>
+														<view class="">
+															{{itemd.deliveryTime}}
+														</view>
+													</view>
+													<view class="info-t" v-if="itemd.realDeliveryTime">
+														<view class="">
+															实际取货时间
+														</view>
+														<view class="">
+															{{itemd.realDeliveryTime}}
+														</view>
+													</view>
+													<view class="info-t" v-if="itemd.useTimeMinutes">
+														<view class="">
+															配送时长
+														</view>
+														<view class="">
+															{{itemd.useTimeMinutes}}分钟
+														</view>
+													</view>
+													<view class="info-t" v-if="itemd.arriveTime">
+														<view class="">
+															到货时间
+														</view>
+														<view class="">
+															{{itemd.arriveTime}}
+														</view>
+													</view>
+													<view class="info-t" v-if="itemd.realArriveTime">
+														<view class="">
+															实际到货时间
+														</view>
+														<view class="">
+															{{itemd.realArriveTime}}
+														</view>
+													</view>
+												</view>
+												<view class="bu-list"
+													v-if=" checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (type==100?stype==itemd.pickupStatus: (itemd.pickupStatus==1 || itemd.pickupStatus==2))">
+													<!-- <view class="bu-list"> -->
+													<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
+														v-if="type!=100" @change="checkboxChange">
+														<u-checkbox activeColor="#e52309"
+															:disabled="type==4 && itemd.pickupStatus!=2"
+															:customStyle="{marginBottom: '8px'}">
+														</u-checkbox>
+													</u-checkbox-group>
+													<view class="bu-l"
+														@click.stop="type==4 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
+														:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}"
+														v-if="checkPermi([type==4?'bus:apShoppingChildOrder:arriveGoods':type==3?'bus:apShoppingChildOrder:pickUpGoods':itemd.pickupStatus==1 ?'bus:apShoppingChildOrder:pickUpGoods':'bus:apShoppingChildOrder:arriveGoods'])">
+														{{type==4?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
+													</view>
+												</view>
+											</view>
+										</view>
+										<view class="moret" v-if="itemc.mFlag">
+											暂无更多
+										</view>
+									</scroll-view>
 								</view>
-								<scroll-view class="reachListaascroll" v-if="itemc.arrFlag" scroll-y="true"
-									:show-scrollbar="false" scroll-with-animation
-									@scrolltolower="scrolltolowerreachListaa(index,indexa,indexb,indexc)">
-									<view class="lista-arrived" v-for="(itemd,indexd) in itemc.reachListaa"
-										:key="indexd" @click.stop="todetail(itemd)">
-										<view class="cardtop"></view>
-										<view class="reachboxinsidea">
-											<view class="infoboxa">
-												<view class="info-t"
-													style="color: #000;font-size: 32rpx;font-weight: 600;">
-													<view class="">
-														{{itemd.merchantOrderState|flitermerchantOrderState}}
-													</view>
-													<view class="">
-													</view>
-												</view>
-												<view class="info-t">
-													<view class="">
-														订单号
-													</view>
-													<view class="">
-														{{itemd.childOrderCode}}
-													</view>
-												</view>
-												<view class="info-t">
-													<view class="">
-														口袋号
-													</view>
-													<view class="">
-														{{itemd.childPocketNumber}}
-													</view>
-												</view>
-												<view class="info-t">
-													<view class="">
-														位置
-													</view>
-													<view class="">
-														{{itemd.optPosition}}
-													</view>
-												</view>
-												<view class="info-t">
-													<view class="">
-														发货时间
-													</view>
-													<view class="">
-														{{itemd.deliveryTime}}
-													</view>
-												</view>
-												<view class="info-t" v-if="itemd.realDeliveryTime">
-													<view class="">
-														实际发货时间
-													</view>
-													<view class="">
-														{{itemd.realDeliveryTime}}
-													</view>
-												</view>
-												<view class="info-t" v-if="itemd.useTimeMinutes">
-													<view class="">
-														配送时长
-													</view>
-													<view class="">
-														{{itemd.useTimeMinutes}}分钟
-													</view>
-												</view>
-												<view class="info-t">
-													<view class="">
-														到货时间
-													</view>
-													<view class="">
-														{{itemd.arriveTime}}
-													</view>
-												</view>
-												<view class="info-t" v-if="itemd.realArriveTime">
-													<view class="">
-														实际到货时间
-													</view>
-													<view class="">
-														{{itemd.realArriveTime}}
-													</view>
-												</view>
-											</view>
-											<view class="bu-list"
-												v-if=" checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (type==100?stype==itemd.pickupStatus: (itemd.pickupStatus==1 || itemd.pickupStatus==2))">
-												<!-- <view class="bu-list"> -->
-												<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
-													v-if="type!=100" @change="checkboxChange">
-													<u-checkbox activeColor="#e52309"
-														:disabled="type==4 && itemd.pickupStatus!=2"
-														:customStyle="{marginBottom: '8px'}">
-													</u-checkbox>
-												</u-checkbox-group>
-												<view class="bu-l"
-													@click.stop="type==4 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
-													:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}"
-													v-if="checkPermi([type==4?'bus:apShoppingChildOrder:arriveGoods':type==3?'bus:apShoppingChildOrder:pickUpGoods':itemd.pickupStatus==1 ?'bus:apShoppingChildOrder:pickUpGoods':'bus:apShoppingChildOrder:arriveGoods'])">
-													{{type==4?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
-												</view>
-											</view>
-										</view>
-									</view>
-									<view class="moret" v-if="itemc.mFlag">
-										暂无更多
-									</view>
-								</scroll-view>
 							</view>
 						</view>
 					</view>
@@ -1221,16 +1278,20 @@
 							title: '提交成功',
 							icon: "none"
 						})
-						this.tidyshowB = false
-						this.tidyUp.tidyUpRemarkvalue = ''
-						this.list = []
-						this.orderquery.pageNum = 1
-						this.orderqueryA.pageNum = 1
-						this.orderqueryB.pageNum = 1
-						this.orderqueryC.pageNum = 1
-						this.orderqueryD.pageNum = 1
-						this.batchList = []
-						this.fncapShoppingChildOrderList()
+						if (this.type == 100) {
+							this.fncarriveFiveList()
+						} else {
+							this.tidyshowB = false
+							this.tidyUp.tidyUpRemarkvalue = ''
+							this.list = []
+							this.orderquery.pageNum = 1
+							this.orderqueryA.pageNum = 1
+							this.orderqueryB.pageNum = 1
+							this.orderqueryC.pageNum = 1
+							this.orderqueryD.pageNum = 1
+							this.batchList = []
+							this.fncapShoppingChildOrderList()
+						}
 					}
 				})
 			},
@@ -1405,8 +1466,6 @@
 										duration: 3000
 									})
 									if (that.type == 100) {
-										that.childquery.pageNum = 1
-										that.listA = []
 										that.fncarriveFiveList()
 									} else {
 										that.list = []
@@ -1621,7 +1680,7 @@
 		width: 100%;
 		min-height: 70rpx;
 		// height: auto;
-		background-color: #F5F5F5;
+		background-color: #F59A23;
 		// border-radius: 20rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 		padding: 20rpx 25rpx;
@@ -1629,11 +1688,38 @@
 		font-weight: 600;
 		font-size: 30rpx;
 
+
+		.itedisbox {
+			display: flex;
+			align-items: center;
+			width: 100%;
+		}
+
+		.itedisshu {
+			writing-mode: vertical-rl;
+			letter-spacing: 8rpx;
+			background-color: #ccc;
+			width: 60rpx;
+			height: 120rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			line-height: 1.5;
+
+		}
+
+		.itediselse {
+			width: 100%;
+			padding-left: 25rpx;
+		}
+
 		.itedis {
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
-			padding-top: 25rpx;
+			// padding-top: 25rpx;
+			// padding-left: 20rpx;
 
 			.specsMerchantName {
 				width: 70%;
@@ -1662,6 +1748,14 @@
 				background: #F5F5F5;
 				border-radius: 30rpx;
 			}
+		}
+
+		.itedisa {
+			margin-top: 30rpx;
+			font-size: 26rpx;
+			font-weight: 400;
+			display: flex;
+			justify-content: space-between;
 		}
 	}
 
@@ -1723,25 +1817,59 @@
 	}
 
 	.list-itema {
-		background-color: #fff;
+		background-color: #FFB75E;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
 		font-weight: 600;
 		font-size: 28rpx;
-		padding: 20rpx 34rpx;
+		padding: 20rpx 10rpx;
+		// display: flex;
+
+		.itedisbox {
+			display: flex;
+			align-items: center;
+			width: 100%;
+		}
+
+		.itedisshu {
+			writing-mode: vertical-rl;
+			letter-spacing: 8rpx;
+			background-color: #ccc;
+			width: 60rpx;
+			height: 140rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			line-height: 1.5;
+
+		}
+
+		.itediselse {
+			width: 100%;
+			padding-left: 25rpx;
+		}
 
 		.itedis {
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
-			padding: 20rpx 0;
+			font-size: 30rpx;
+			// padding: 20rpx 0;
 
 			.specsMerchantName {
 				width: 60%;
 				// white-space: nowrap;
 				// overflow: hidden;
 				// text-overflow: ellipsis;
+			}
+
+			.itedisicon {
+				image {
+					width: 50rpx;
+					height: 50rpx;
+				}
 			}
 
 			.contact {
@@ -1767,6 +1895,12 @@
 
 		}
 
+		.itedis:nth-child(2) {
+			margin-top: 40rpx;
+			font-size: 26rpx;
+			font-weight: 400;
+		}
+
 		.dottedline {
 			border-top: 1px solid #ccc;
 			width: 100%;
@@ -1778,16 +1912,37 @@
 		width: 100%;
 		min-height: 40rpx;
 		height: auto;
-		background-color: #fff;
+		// background-color: #ccc;
+		background-color: #FFD47A;
 		color: #696969;
 		font-weight: 6 00;
 		font-size: 26rpx;
-		padding: 10rpx 34rpx;
+		padding: 0rpx 10rpx;
+
+		.itedisbox {
+			display: flex;
+			align-items: center;
+			width: 100%;
+
+		}
+
+		.itedisshu {
+			writing-mode: vertical-rl;
+			letter-spacing: 8rpx;
+			background-color: #ccc;
+			width: 60rpx;
+			height: 140rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			line-height: 1.5;
+		}
 
 		.reachboxinside {
-			background-color: #F5F5F5;
-			padding: 20rpx 25rpx;
-			border-top: 1px dashed #cbcbcb;
+			width: 100%;
+			padding: 10rpx 15rpx;
+			// border-top: 1px dashed #cbcbcb;
 
 			.itedis {
 				display: flex;
@@ -1802,25 +1957,52 @@
 	}
 
 	.list-arrived {
-		background-color: #fff;
+		// background-color: #fff;
+		background-color: #f7e9c6;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
 		color: #000;
 		font-weight: 500;
 		font-size: 26rpx;
-		padding: 20rpx 50rpx;
+		padding: 20rpx 10rpx;
+
+		.itedisbox {
+			display: flex;
+			align-items: center;
+			width: 100%;
+		}
+
+		.itedisshu {
+			writing-mode: vertical-rl;
+			letter-spacing: 8rpx;
+			background-color: #ccc;
+			width: 60rpx;
+			height: 140rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			line-height: 1.5;
+		}
 
 		.reachboxinside {
-			background-color: #F5F5F5;
+			width: 100%;
+			// background-color: #FFE196;
 			padding: 20rpx 25rpx;
-			border-top: 1px dashed #cbcbcb;
+			// border-top: 1px dashed #cbcbcb;
 
 			.itedis {
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
-				padding: 20rpx 0;
+				padding: 5rpx 0;
+				.itedisicon {
+					image {
+						width: 50rpx;
+						height: 50rpx;
+					}
+				}
 
 				.specsMerchantName {
 					width: 53%;

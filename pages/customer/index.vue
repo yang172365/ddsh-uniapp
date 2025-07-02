@@ -5,8 +5,7 @@
 				color='#ff7f00'></u-button>
 			<u-button v-if="[4, 8, 12].includes(type*1)" type="warning" text="小区筛选"
 				style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)" color='#ff7f00'></u-button>
-			<u-button color='#ff7f00'
-				v-if="checkPermi(['bus:apShoppingChildOrder:orderNumCheck']) && [3, 4, 7, 8, 11, 12].includes(type*1)"
+			<u-button color='#ff7f00' v-if="checkPermi(['khfwhxcz']) && [3, 4, 7, 8, 11, 12].includes(type*1)"
 				type="warning" text="核 销" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"></u-button>
 			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
 		</view>
@@ -114,8 +113,7 @@
 												</view>
 											</view>
 										</view>
-										<view class="bu-list"
-											v-if="checkPermi(['bus:apShoppingChildOrder:orderNumCheck'])">
+										<view class="bu-list" v-if="checkPermi(['khfwrkcz'])">
 											<view class="bu-l" @click.stop="positionChange(itemd)"
 												:style="{backgroundColor:getBackgroundColorA(itemd) }">
 												{{'入 库'}}
@@ -212,13 +210,13 @@
 									</view>
 								</view>
 								<view class="bu-list"
-									v-if="checkPermi([type==2 || type==6 || type==10 ?'bus:apShoppingChildOrder:orderInSortingFinished':type!=1 && type!=5 && type!=9 ? 'bus:apShoppingChildOrder:orderWriteOff':'bus:apShoppingChildOrder:orderNumCheck'])">
+									v-if="checkPermi([type==2 || type==6 || type==10 ?'khfwfj':type!=1 && type!=5 && type!=9 ? 'khfwhxcz':'khfwrkcz'])">
 									<view class="bu-l" @click.stop="positionChange(itemd)"
 										:style="{backgroundColor:getBackgroundColor(itemd) }">
 										{{type==2 || type==6 || type==10 ? '分拣完成': type!=1 && type!=5 && type!=9 ? '核 销':'入库' }}
 									</view>
 									<view class="bu-l" @click.stop="printMain(itemd)"
-										v-if="checkPermi(['bus:print:printMainOrderNoChildOrder'])">
+										v-if="checkPermi([type==2 || type==6 || type==10 ?'khfwfjdyzdd':'khfwhxdyzdd'])">
 										打印主订单
 									</view>
 								</view>
@@ -287,7 +285,10 @@
 		orderInSortingFinished,
 		childOrderInStore,
 		orderWriteOff,
-		printMainOrderNoChildOrder
+		printMainOrderNoChildOrder,
+		customServiceInStoreOneList,
+		customServiceWriteOffOneList,
+		customServiceWriteOffTwoList
 	} from "@/api/system/userOrder"
 	import writeQrDialogVue from "./writeQrDialog.vue"
 	import orderfilteringbut from "../orderProcessingA/orderfiltering.vue"
@@ -553,7 +554,15 @@
 					...this.orderquery,
 					...this.query
 				}
-				customServiceSortingList(query).then(res => {
+				let api;
+				if ([2, 6, 10].includes(this.type * 1)) {
+					api = customServiceSortingList
+				} else if ([1, 5, 9].includes(this.type * 1)) {
+					api = customServiceInStoreOneList
+				} else {
+					api = customServiceWriteOffOneList
+				}
+				api(query).then(res => {
 					if (res.code == 200) {
 						this.list = res.rows
 						this.allTotal = res.total
@@ -568,8 +577,9 @@
 						...this.orderqueryA,
 						...this.query
 					}
-					let api = this.type == 1 || this.type == 5 || this.type == 9 ? customServiceInStoreTwoList :
-						customServiceSortingTwoList
+					let api = this.type == 1 || this.type == 5 || this.type == 9 ? customServiceInStoreTwoList : this
+						.type == 2 || this.type == 6 || this.type == 10 ?
+						customServiceSortingTwoList : customServiceWriteOffTwoList
 					api(query).then(res => {
 						if (res.code == 200) {
 							this.$set(this.list[index], 'goodsList', res.rows)
@@ -631,13 +641,15 @@
 						'/pages/customer/detail?shoppingOrderId=' + item.shoppingOrderId + '&childOrderId=' + item
 						.childOrderId + '&selDay=' + item
 						.selDay + '&pocketNumber=' + item
-						.pocketNumber
+						.pocketNumber + '&type=' + this
+						.type
 					);
 				} else {
 					this.$tab.navigateTo(
 						'/pages/customer/detail?shoppingOrderId=' + item.shoppingOrderId + '&selDay=' + item
 						.selDay + '&pocketNumber=' + item
-						.pocketNumber
+						.pocketNumber + '&type=' + this
+						.type
 					);
 				}
 			},
@@ -932,9 +944,11 @@
 		flex-flow: row wrap;
 		justify-content: space-between;
 		align-items: baseline;
+
 		::v-deep .u-button {
 			margin: 0;
 		}
+
 		.topscan {
 			display: flex;
 			align-items: center;
