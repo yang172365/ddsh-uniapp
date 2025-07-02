@@ -1,24 +1,22 @@
 <template>
 	<view class="">
-		<view class="" style="padding: 20rpx 30rpx;">
+		<!-- 		<view class="" style="padding: 20rpx 30rpx;">
 			<h2>订单状态:{{info.merchantOrderState|fliterOrderState}}</h2>
-		</view>
-		<view class="" style="padding: 20rpx 30rpx;">
+		</view> -->
+		<view class="" style="padding: 10rpx 30rpx;margin-top: 20rpx;">
 			<view class="cardbox">
 				<view class="cardtop"></view>
 				<view class="" style="padding:5rpx 25rpx">
-					<view style="margin-top: 20rpx;">
-						<view class="cardcontent" style="margin-bottom: 20rpx;">
-							<view class="vtitle" style="width: 490rpx;">
-								客户信息
-							</view>
-							<view class="contact" v-if="info.questionState==2">
-								问题单子
+					<view class="infoboxa">
+						<view class="info-ttop">
+							<view class="info-t" style="color: #000;font-size: 32rpx;font-weight: 600;">
+								<view class="">
+									{{info.merchantOrderState|fliterOrderState}}
+								</view>
+								<view class="">
+								</view>
 							</view>
 						</view>
-						<view class="dottedline"></view>
-					</view>
-					<view class="infoboxa">
 						<view class="info-t">
 							<view class="">
 								客户姓名
@@ -59,36 +57,6 @@
 								{{info.pocketNumber}}
 							</view>
 						</view>
-					</view>
-				</view>
-			</view>
-		</view>
-		<view class="" style="padding: 20rpx 30rpx;">
-			<view class="cardbox">
-				<view class="cardtop"></view>
-				<view class="" style="padding:5rpx 25rpx">
-					<view style="margin-top: 20rpx;" v-for="(item,index) in 2" :key="index"
-						:style="{display:index==0 && !info.deliveryMerchantName?'none':''}">
-						<view class="cardcontent">
-							<view class="vtitle">
-								<!--index == 0 取货 -->
-								{{ index == 0 ? ''+info.deliveryMerchantName:''+info.specsMerchantName}}
-							</view>
-							<view class="contact" @click="handlePhone">
-								联系商家
-							</view>
-							<view class="navig" @click="handlenavigation">
-								导航
-							</view>
-							<!-- 		<u-button type="primary" text="联系商家" style="width: 140rpx;margin: 0;"></u-button>
-						<u-button type="primary" text="导航" style="width: 140rpx;margin: 0;"></u-button> -->
-						</view>
-						<view class="vtitleaddress">
-							{{index == 0 ? '商家地址:'+info.deliveryMerchantAddress:'商家地址:'+info.specsMerchantAddress}}
-						</view>
-						<view class="dottedline"></view>
-					</view>
-					<view class="infoboxa">
 						<view class="info-t">
 							<view class="">
 								订单号
@@ -148,6 +116,104 @@
 							</view>
 						</view>
 					</view>
+				</view>
+			</view>
+		</view>
+		<!-- 	<view class="" style="padding: 20rpx 30rpx;">
+			<view class="cardbox">
+				<view class="cardtop"></view>
+				<view class="" style="padding:5rpx 25rpx">
+					<view style="">
+						<view class="cardcontent" style="margin-bottom: 20rpx;">
+							<view class="vtitle" style="width: 490rpx;">
+								客户信息
+							</view>
+							<view class="contact" v-if="info.questionState==2">
+								问题单子
+							</view>
+						</view>
+						<view class="dottedline"></view>
+					</view>
+					<view class="infoboxa">
+						<view class="info-t">
+							<view class="">
+								客户姓名
+							</view>
+							<view class="">
+								{{info.customerName}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								联系客户
+							</view>
+							<view class="">
+								{{info.customerPhone}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								下单时间
+							</view>
+							<view class="">
+								{{info.createTime}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								订单号
+							</view>
+							<view class="">
+								{{info.billCode}}
+							</view>
+						</view>
+						<view class="info-t">
+							<view class="">
+								口袋号
+							</view>
+							<view class="">
+								{{info.pocketNumber}}
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
+		 -->
+		<view class="" style="padding: 10rpx 30rpx;">
+			<view class="cardbox">
+				<view class="cardtop"></view>
+				<view class="" style="padding:5rpx 25rpx">
+					<view style="" v-for="(item,index) in 2" :key="index"
+						:style="{display:index==0 && !info.deliveryMerchantName?'none':''}">
+						<view class="cardcontent">
+							<view class="vtitle">
+								<!--index == 0 取货 -->
+								{{ index == 0 ? ''+info.deliveryMerchantName:''+info.specsMerchantName}}
+							</view>
+							<view class="itedisicon"
+								@click="handlenavigation(index == 0 ? info.deliveryMerchantLat:info.specsMerchantLat,index == 0 ? info.deliveryMerchantLng:info.specsMerchantLng,index == 0 ? info.deliveryMerchantName:info.specsMerchantName,index == 0 ? info.deliveryMerchantAddress:info.specsMerchantAddress)">
+								<image src="/static/images/naviga.png" mode=""></image>
+							</view>
+							<view class="itedisicon"
+								@click="handlePhone(index == 0 ? info.deliveryMerchantPhone:info.specsMerchantPhone)">
+								<image src="/static/images/contact.png" mode=""></image>
+							</view>
+							<!-- 		<view class="contact" @click="handlePhone">
+								联系商家
+							</view>
+							<view class="navig" @click="handlenavigation">
+								导航
+							</view> -->
+							<!-- 		<u-button type="primary" text="联系商家" style="width: 140rpx;margin: 0;"></u-button>
+						<u-button type="primary" text="导航" style="width: 140rpx;margin: 0;"></u-button> -->
+						</view>
+						<view class="vtitleaddress">
+							{{index == 0 ? '商家地址:'+info.deliveryMerchantAddress:'商家地址:'+info.specsMerchantAddress}}
+						</view>
+						<!-- <view class="dottedline"></view> -->
+					</view>
+
 					<view class="contactList">
 						<view class="contact" @click="fncgetMerchantLineDetail"
 							v-if="checkPermi(['bus:print:printChildOrderLineInfo'])">
@@ -163,13 +229,13 @@
 		</view>
 		<!-- 		<view class="resMsg" v-html="resMsg">
 		</view> -->
-		<view class="" style="padding: 20rpx 30rpx;">
-			<view class="cardbox" style="margin: 20rpx 0;">
+		<view class="" style="padding: 10rpx 30rpx;">
+			<view class="cardbox">
 				<view class="cardtop"></view>
 				<view class="" v-for="pro in 2">
 					<view style="padding:5rpx 25rpx"
 						v-if="pro==1? Object.keys(product).length:Object.keys(semiproduct).length">
-						<view style="margin-top: 20rpx;">
+						<view style="">
 							<view class="cardcontent" style="margin-bottom: 20rpx;">
 								<h3 style="margin-left: 20rpx;">{{pro==1?'商品信息':'半成品信息'}}</h3>
 							</view>
@@ -444,7 +510,7 @@
 				this.semiproduct = {}
 				this.batchList = []
 				this.specsIdList = []
-				console.log(111,{
+				console.log(111, {
 					childOrderId: op.childOrderId,
 					orderType: op.orderType,
 				});
@@ -452,7 +518,7 @@
 					childOrderId: op.childOrderId,
 					orderType: op.orderType,
 				}).then(res => {
-					console.log('res',res);
+					console.log('res', res);
 					if (res.code == 200) {
 						const groupedOrders = {};
 						const groupedOrdersA = {};
@@ -523,7 +589,7 @@
 				this.apFlag = flag
 				this.tidyshowB = true
 				this.apitype = apitype
-				this.optPosition=''
+				this.optPosition = ''
 				if (!flag) {
 					this.itemQuery = item
 				} else {
@@ -580,8 +646,8 @@
 			},
 			tidyopenB() {},
 			tidyopenC() {},
-			handlePhone() {
-				if (!this.info.customerPhone) {
+			handlePhone(Phone) {
+				if (!Phone) {
 					uni.showToast({
 						title: '该商户暂无联系方式',
 						icon: 'none'
@@ -589,14 +655,14 @@
 					return
 				}
 				uni.makePhoneCall({
-					phoneNumber: this.info.customerPhone,
+					phoneNumber: Phone,
 					success(res) {
 						console.log(res, 's')
 					},
 				})
 			},
-			handlenavigation() {
-				if (!this.info.specsMerchantLat || !this.info.specsMerchantLng) {
+			handlenavigation(lat, lng, name, address) {
+				if (!lat || !lng) {
 					uni.showToast({
 						title: '该商户暂无地址导航',
 						icon: 'none'
@@ -604,11 +670,11 @@
 					return
 				}
 				uni.openLocation({
-					latitude: this.info.specsMerchantLat * 1,
-					longitude: this.info.specsMerchantLng * 1,
+					latitude: lat * 1,
+					longitude: lng * 1,
 					scale: 18,
-					name: this.info.specsMerchantName,
-					address: this.info.specsMerchantAddress,
+					name,
+					address,
 					success: () => {
 						console.log('地图导航已打开');
 					},
@@ -802,7 +868,7 @@
 			.vtitle {
 				font-size: 32rpx;
 				font-weight: bold;
-				width: 330rpx;
+				width: 80%;
 				white-space: nowrap;
 				overflow: hidden;
 				text-overflow: ellipsis;
@@ -828,6 +894,13 @@
 				background: #F5F5F5;
 				border-radius: 30rpx;
 			}
+			.itedisicon {
+				image {
+					width: 60rpx;
+					height: 60rpx;
+					margin-left: 20rpx;
+				}
+			}
 		}
 
 		.infoboxa {
@@ -835,11 +908,30 @@
 			font-size: 26rpx;
 			font-weight: 500;
 
+			.info-ttop {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+
+				.bu-l {
+					color: white;
+					font-size: 26rpx;
+					font-size: 500;
+					background-color: #e52309;
+					border-radius: 30rpx;
+					margin-right: 20rpx;
+					text-align: center;
+					height: 80rpx;
+					width: 150rpx;
+					line-height: 80rpx;
+				}
+			}
+
 			.info-t {
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
-				height: 80rpx;
+				height: 50rpx;
 			}
 		}
 

@@ -25,7 +25,7 @@
 					<view class="list-item">
 						<view class="itedisbox" @click=" arrClick(index,item)">
 							<view class="itedisshu">
-								取货点
+								{{type!=100?(type!=4? '取货点':'到货点'):(stype==1? '取货点':'到货点')}}
 							</view>
 							<view class="itediselse">
 								<view class="itedis">
@@ -38,13 +38,13 @@
 
 								</view>
 								<view class="itedisa">
-									{{item.nodeAddress}}
+									<span style="width: 90%;">{{item.nodeAddress}}</span>
 									<!-- 	<view class="contact"
 									@click.stop="handlenavigation(item.lat,item.lng,type!=100? (type!=4? item.startNodeName:item.endNodeName):(stype==1? item.startNodeName:item.endNodeName),item.nodeAddress)">
 									导航
 								</view> -->
 									<view>
-										展开
+										{{!item.arrFlag?'展开':'收起'}}
 										<!-- 					<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20"
 														color="#000"></u-icon> -->
 									</view>
@@ -57,7 +57,7 @@
 						<view class="list-itema" @click=" arrClickA(index,indexa,itema)">
 							<view class="itedisbox">
 								<view class="itedisshu">
-									取货商户
+									{{type!=100?(type!=4? '取货商户':'到货商户'):(stype==1? '取货商户':'到货商户')}}
 								</view>
 								<view class="itediselse">
 									<view class="itedis">
@@ -80,14 +80,16 @@
 										@click.stop="handlenavigation(type!=100? (type!=4? itema.merchantLat:itema.endMerchantLat):(stype==1? itema.merchantLat:itema.endMerchantLat),type!=100? (type!=4? itema.merchantLng:itema.endMerchantLng):(stype==1? itema.merchantLng:itema.endMerchantLng),type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName),type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress))">
 										导航
 									</view> -->
-										<view class="itedisicon">
+										<view class="itedisicon"
+											@click.stop="handlenavigation(type!=100? (type!=4? itema.merchantLat:itema.endMerchantLat):(stype==1? itema.merchantLat:itema.endMerchantLat),type!=100? (type!=4? itema.merchantLng:itema.endMerchantLng):(stype==1? itema.merchantLng:itema.endMerchantLng),type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName),type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress))">
 											<image src="/static/images/naviga.png" mode=""></image>
 										</view>
-										<view class="itedisicon">
+										<view class="itedisicon"
+											@click.stop="handlePhone(type!=100? (type!=4? itema.merchantPhone:itema.endMerchantPhone):(stype==1? itema.merchantPhone:itema.endMerchantPhone))">
 											<image src="/static/images/contact.png" mode=""></image>
 										</view>
 										<view>
-											展开
+											{{!itema.arrFlag?'展开':'收起'}}
 											<!-- 				<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20"
 												color="#000"></u-icon> -->
 										</view>
@@ -101,27 +103,28 @@
 							<view class="reachbox">
 								<view class="itedisbox">
 									<view class="itedisshu">
-										到货点
+										{{type!=100?(type!=4? '到货点':'取货点'):(stype==1? '到货点':'取货点')}}
 									</view>
 									<view class="reachboxinside" @click.stop=" arrClickB(index,indexa,indexb,itemb)">
 										<view class="itedis">
-											<view class="" style="color: #000;font-size: 27rpx;margin-bottom: 10rpx;">
+											<view class="" style="color: #000;font-size: 30rpx;margin-bottom: 10rpx;">
 												{{type!=100? (type!=4? itemb.endNodeName:itemb.startNodeName):(stype==1? itemb.endNodeName:itemb.startNodeName)}}
 											</view>
-											<view class="" v-if="itemb.orderCount">
+											<view class="" style="color: #000;font-size: 30rpx;"
+												v-if="itemb.orderCount">
 												共{{itemb.orderCount}}单
 											</view>
 										</view>
-										<view class="">
+										<view class="" style="font-weight: 400;font-size: 26rpx;">
 											{{type!=100? (type!=4? itemb.endNodeAddress:itemb.nodeAddress):(stype==1? itemb.endNodeAddress:itemb.nodeAddress)}}
 										</view>
-										<view style="display: flex;justify-content: space-between;margin: 10rpx 0;">
+										<view
+											style="display: flex;justify-content: space-between;margin: 10rpx 0;font-weight: 400;font-size: 26rpx">
 											<view class="">
 												时长:{{itemb.useTimeMinutes}}分钟
 											</view>
-
 											<view>
-												展开
+												{{!itemb.arrFlag?'展开':'收起'}}
 												<!-- 					<u-icon :name="!itemb.arrFlag?'arrow-down':'arrow-up'" size="20"
 													color="#000"></u-icon> -->
 											</view>
@@ -135,7 +138,7 @@
 									@click.stop=" listbClick(index,indexa,indexb,indexc,itemc)">
 									<view class="itedisbox">
 										<view class="itedisshu">
-											到货商户
+											{{type!=100?(type!=4? '到货商户':'取货商户'):(stype==1? '到货商户':'取货商户')}}
 										</view>
 										<view class="reachboxinside">
 											<view class="itedis">
@@ -145,20 +148,21 @@
 												<view class="" style="color: #000;" v-if="itemc.orderCount">
 													共{{itemc.orderCount}}单
 												</view>
-
 											</view>
 											<view class="itedis">
 												<view class="specsMerchantName" style="width: 70%;">
 													{{type!=100? (type!=4? itemc.endMerchantAddress:itemc.merchantAddress):(stype==1? itemc.endMerchantAddress:itemc.merchantAddress)}}
 												</view>
-												<view class="itedisicon">
+												<view class="itedisicon"
+													@click.stop="handlenavigation(type!=100? (type!=4? itemc.endMerchantLat:itemc.merchantLat):(stype==1? itemc.endMerchantLat:itemc.merchantLat),type!=100? (type!=4? itemc.endMerchantLng:itemc.merchantLng):(stype==1? itemc.endMerchantLng:itemc.merchantLng),type!=100? (type!=4? itemc.endMerchantName:itemc.merchantName):(stype==1? itemc.endMerchantName:itemc.merchantName),type!=100? (type!=4? itemc.endMerchantAddress:itemc.merchantAddress):(stype==1? itemc.endMerchantAddress:itemc.merchantAddress))">
 													<image src="/static/images/naviga.png" mode=""></image>
 												</view>
-												<view class="itedisicon">
+												<view class="itedisicon"
+													@click.stop="handlePhone(type!=100? (type!=4? itemc.endMerchantPhone:itemc.merchantPhone):(stype==1? itemc.endMerchantPhone:itemc.merchantPhone))">
 													<image src="/static/images/contact.png" mode=""></image>
 												</view>
 												<view>
-													展开
+													{{!itemc.arrFlag?'展开':'收起'}}
 													<!-- 	<u-icon :name="!itemc.arrFlag?'arrow-down':'arrow-up'" size="20"
 														color="#000"></u-icon> -->
 												</view>
@@ -171,7 +175,6 @@
 													导航
 												</view> -->
 											</view>
-
 										</view>
 									</view>
 									<scroll-view class="reachListaascroll" v-if="itemc.arrFlag" scroll-y="true"
@@ -206,44 +209,44 @@
 															{{itemd.childPocketNumber}}
 														</view>
 													</view>
-													<view class="info-t">
+													<view class="info-t" >
 														<view class="">
-															位置
+															取货位置
 														</view>
 														<view class="">
-															{{itemd.optPosition}}
+															{{itemd.pickUpOptPosition}}
 														</view>
 													</view>
-													<view class="info-t" v-if="itemd.deliveryTime1">
+													<view class="info-t" >
+														<view class="">
+															到货位置
+														</view>
+														<view class="">
+															{{itemd.arriveOptPosition}}
+														</view>
+													</view>
+													<view class="info-t" v-if="itemd.deliveryTime ">
 														<view class="">
 															发货时间
 														</view>
 														<view class="">
-															{{itemd.deliveryTime}}
+															{{itemd.deliveryTime }}
 														</view>
 													</view>
-													<view class="info-t" v-if="itemd.realDeliveryTime1">
-														<view class="">
-															实际发货时间
-														</view>
-														<view class="">
-															{{itemd.realDeliveryTime}}
-														</view>
-													</view>
-													<view class="info-t" v-if="itemd.deliveryTime">
+													<view class="info-t" v-if="itemd.pickUpTime">
 														<view class="">
 															取货时间
 														</view>
 														<view class="">
-															{{itemd.deliveryTime}}
+															{{itemd.pickUpTime}}
 														</view>
 													</view>
-													<view class="info-t" v-if="itemd.realDeliveryTime">
+													<view class="info-t" v-if="itemd.realPickUpTime">
 														<view class="">
 															实际取货时间
 														</view>
 														<view class="">
-															{{itemd.realDeliveryTime}}
+															{{itemd.realPickUpTime}}
 														</view>
 													</view>
 													<view class="info-t" v-if="itemd.useTimeMinutes">
@@ -1822,7 +1825,7 @@
 		min-height: 70rpx;
 		height: auto;
 		font-weight: 600;
-		font-size: 28rpx;
+		font-size: 30rpx;
 		padding: 20rpx 10rpx;
 		// display: flex;
 
@@ -1837,7 +1840,7 @@
 			letter-spacing: 8rpx;
 			background-color: #ccc;
 			width: 60rpx;
-			height: 140rpx;
+			height: 160rpx;
 			display: flex;
 			align-items: center;
 			justify-content: center;
@@ -1914,16 +1917,15 @@
 		height: auto;
 		// background-color: #ccc;
 		background-color: #FFD47A;
-		color: #696969;
-		font-weight: 6 00;
-		font-size: 26rpx;
+		color: black;
+		font-weight: 600;
+		font-size: 30rpx;
 		padding: 0rpx 10rpx;
 
 		.itedisbox {
 			display: flex;
 			align-items: center;
 			width: 100%;
-
 		}
 
 		.itedisshu {
@@ -1963,8 +1965,8 @@
 		min-height: 70rpx;
 		height: auto;
 		color: #000;
-		font-weight: 500;
-		font-size: 26rpx;
+		font-weight: 600;
+		font-size: 30rpx;
 		padding: 20rpx 10rpx;
 
 		.itedisbox {
@@ -1978,7 +1980,7 @@
 			letter-spacing: 8rpx;
 			background-color: #ccc;
 			width: 60rpx;
-			height: 140rpx;
+			height: 160rpx;
 			display: flex;
 			align-items: center;
 			justify-content: center;
@@ -1997,6 +1999,7 @@
 				justify-content: space-between;
 				align-items: center;
 				padding: 5rpx 0;
+
 				.itedisicon {
 					image {
 						width: 50rpx;
@@ -2031,6 +2034,11 @@
 					background: #F5F5F5;
 					border-radius: 30rpx;
 				}
+			}
+
+			.itedis:nth-child(2) {
+				font-size: 26rpx;
+				font-weight: 400;
 			}
 		}
 

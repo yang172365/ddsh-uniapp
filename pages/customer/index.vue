@@ -871,6 +871,7 @@
 					} else if (this.type == 1 || this.type == 5 || this.type == 9) {
 						this.tidyshowB = true
 						this.childOrderId = itemd.childOrderId
+						this.tidyUp.tidyUpRemarkvalue = itemd.inStoreOptPosition
 						this.tidyshowFlag = true
 					} else {
 						this.$refs.write.init(itemd)

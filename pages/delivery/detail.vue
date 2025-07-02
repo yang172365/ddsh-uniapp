@@ -1,35 +1,24 @@
 <template>
 	<view class="">
-		<view class="tophead">
-			<h2>订单状态:{{info.pickupStatus|fliterOrderState}}</h2>
-			<view class="bu-l"
-				v-if=" checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (info.pickupStatus==1 ||info.pickupStatus==2) "
-				@click.stop="pickupClick">
-				{{info.pickupStatus==1?'取 货':'到 货'}}
-			</view>
-		</view>
-		<view class="" style="padding: 20rpx 30rpx;">
+		<view class="" style="padding: 10rpx 30rpx;margin-top: 20rpx;">
 			<view class="cardbox">
 				<view class="cardtop"></view>
 				<view class="" style="padding:5rpx 25rpx">
-					<view style="margin-top: 20rpx;">
-						<view class="cardcontent" style="margin-bottom: 20rpx;">
-							<view class="vtitle">
-								{{info.merchantName}}
-							</view>
-							<view class="contact">
-								联系商家
-							</view>
-							<view class="navig">
-								导航
-							</view>
-						</view>
-						<view class="vtitleaddress">
-							{{info.merchantAddress}}
-						</view>
-						<view class="dottedline"></view>
-					</view>
 					<view class="infoboxa">
+						<view class="info-ttop">
+							<view class="info-t" style="color: #000;font-size: 32rpx;font-weight: 600;">
+								<view class="">
+									{{info.pickupStatus|fliterOrderState}}
+								</view>
+								<view class="">
+								</view>
+							</view>
+							<view class="bu-l"
+								v-if=" checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (info.pickupStatus==1 ||info.pickupStatus==2) "
+								@click.stop="pickupClick">
+								{{info.pickupStatus==1?'取 货':'到 货'}}
+							</view>
+						</view>
 						<view class="info-t">
 							<view class="">
 								订单号
@@ -54,33 +43,6 @@
 								{{info.optPosition}}
 							</view>
 						</view>
-
-					</view>
-				</view>
-			</view>
-		</view>
-		<view class="" style="padding: 20rpx 30rpx;">
-			<view class="cardbox">
-				<view class="cardtop"></view>
-				<view class="" style="padding:5rpx 25rpx">
-					<view style="margin-top: 20rpx;">
-						<view class="cardcontent">
-							<view class="vtitle">
-								{{ info.endMerchantName}}
-							</view>
-							<view class="contact" @click="handlePhone">
-								联系商家
-							</view>
-							<view class="navig" @click="handlenavigation">
-								导航
-							</view>
-							<!-- 		<u-button type="primary" text="联系商家" style="width: 140rpx;margin: 0;"></u-button>
-						<u-button type="primary" text="导航" style="width: 140rpx;margin: 0;"></u-button> -->
-						</view>
-						<view class="vtitleaddress">
-							{{info.endMerchantAddress}}
-						</view>
-						<view class="dottedline"></view>
 					</view>
 					<view class="infoboxa">
 						<view class="info-t">
@@ -91,9 +53,9 @@
 								{{info.pickTime}}
 							</view>
 						</view>
-						<view class="info-t">
+						<view class="info-t" v-if="info.realPickTime">
 							<view class="">
-								取货完成
+								实际取货时间
 							</view>
 							<view class="">
 								{{info.realPickTime}}
@@ -107,9 +69,9 @@
 								{{info.arriveTime}}
 							</view>
 						</view>
-						<view class="info-t">
+						<view class="info-t" v-if="info.realArriveTime">
 							<view class="">
-								到货完成
+								实际到货时间
 							</view>
 							<view class="">
 								{{info.realArriveTime}}
@@ -139,25 +101,103 @@
 								{{info.contributionValue}}
 							</view>
 						</view>
+						<view class="info-ttop" style="margin-top: 20rpx;">
+							<view class="bu-l" @click.stop="pickClick">
+								取货商户
+							</view>
+							<view class="bu-l" @click.stop="arrivedClick">
+								到货商户
+							</view>
+						</view>
 					</view>
+
 				</view>
 			</view>
 		</view>
-		<view class="" style="padding: 20rpx 30rpx;">
-			<view class="cardbox" style="margin: 20rpx 0;">
+		<view class="" style="padding: 10rpx 30rpx;" v-if="pickFlag">
+			<view class="cardbox">
 				<view class="cardtop"></view>
-				<view style="padding:5rpx 25rpx">
-					<view style="margin-top: 20rpx;">
+				<view class="" style="padding:5rpx 25rpx">
+					<view style="">
 						<view class="cardcontent" style="margin-bottom: 20rpx;">
 							<view class="vtitle">
-								{{info.specsMerchantName}}
+								{{info.merchantName}}
 							</view>
-							<view class="contact">
+							<view class="itedisicon"
+								@click="handlenavigation(info.merchantLat,info.merchantLng,info.merchantName,info.merchantAddress)">
+								<image src="/static/images/naviga.png" mode=""></image>
+							</view>
+							<view class="itedisicon" @click="handlePhone(info.merchantPhone)">
+								<image src="/static/images/contact.png" mode=""></image>
+							</view>
+							<!-- 			<view class="contact">
 								联系商家
 							</view>
 							<view class="navig">
 								导航
+							</view> -->
+						</view>
+						<view class="vtitleaddress">
+							{{info.merchantAddress}}
+						</view>
+					</view>
+
+				</view>
+			</view>
+		</view>
+		<view class="" style="padding: 10rpx 30rpx;" v-if="arrivedFlag">
+			<view class="cardbox">
+				<view class="cardtop"></view>
+				<view class="" style="padding:5rpx 25rpx">
+					<view style="">
+						<view class="cardcontent">
+							<view class="vtitle">
+								{{ info.endMerchantName}}
 							</view>
+							<view class="itedisicon"
+								@click="handlenavigation(info.endMerchantLat,info.endMerchantLng,info.endMerchantName,info.endMerchantAddress)">
+								<image src="/static/images/naviga.png" mode=""></image>
+							</view>
+							<view class="itedisicon" @click="handlePhone(info.endMerchantPhone)">
+								<image src="/static/images/contact.png" mode=""></image>
+							</view>
+							<!-- 		<view class="contact" @click="handlePhone">
+								联系商家
+							</view>
+							<view class="navig" @click="handlenavigation">
+								导航
+							</view> -->
+						</view>
+						<view class="vtitleaddress">
+							{{info.endMerchantAddress}}
+						</view>
+						<!-- <view class="dottedline"></view> -->
+					</view>
+				</view>
+			</view>
+		</view>
+		<view class="" style="padding: 10rpx 30rpx;">
+			<view class="cardbox" style="">
+				<view class="cardtop"></view>
+				<view style="padding:5rpx 25rpx">
+					<view style="">
+						<view class="cardcontent" style="margin-bottom: 20rpx;">
+							<view class="vtitle">
+								{{info.specsMerchantName}}
+							</view>
+							<view class="itedisicon"
+								@click="handlenavigation(info.specsMerchantLat,info.specsMerchantLng,info.specsMerchantName,info.specsMerchantAddress)">
+								<image src="/static/images/naviga.png" mode=""></image>
+							</view>
+							<view class="itedisicon" @click="handlePhone(info.specsMerchantPhone)">
+								<image src="/static/images/contact.png" mode=""></image>
+							</view>
+							<!-- 	<view class="contact">
+								联系商家
+							</view>
+							<view class="navig">
+								导航
+							</view> -->
 						</view>
 						<view class="vtitleaddress">
 							{{info.specsMerchantAddress}}
@@ -167,7 +207,7 @@
 					<view class="" v-for="pro in 2">
 						<view style="padding:5rpx 25rpx"
 							v-if="pro==1? Object.keys(product).length:Object.keys(semiproduct).length">
-							<view style="margin-top: 20rpx;">
+							<view style="">
 								<view class="cardcontent" style="margin-bottom: 20rpx;">
 									<h3 style="margin-left: 20rpx;">{{pro==1?'商品信息':'半成品信息'}}</h3>
 								</view>
@@ -331,8 +371,7 @@
 		</view>
 		<view class="" style="height: 120rpx;" v-if="batchList.length">
 		</view>
-		<view class="listButton"
-			v-if="checkPermi(['bus:apShoppingChildOrder:deliveryGoodsCance']) && batchList.length">
+		<view class="listButton" v-if="checkPermi(['bus:apShoppingChildOrder:deliveryGoodsCance']) && batchList.length">
 			<!-- 	<view class="bu-l" @click="cargoClick(null,1,true)">
 				批量理货
 			</view> -->
@@ -382,7 +421,9 @@
 				semiproduct: {},
 				apFlag: false,
 				batchList: [],
-				type: ''
+				type: '',
+				pickFlag: false,
+				arrivedFlag: false
 			}
 		},
 		filters: {
@@ -470,7 +511,7 @@
 				this.apFlag = flag
 				this.tidyshowB = true
 				this.apitype = apitype
-				this.optPosition=''
+				this.optPosition = ''
 				if (!flag) {
 					this.itemQuery = item
 				} else {
@@ -521,8 +562,8 @@
 				this.tidyshowB = false
 			},
 			tidyopenB() {},
-			handlePhone() {
-				if (!this.info.customerPhone) {
+			handlePhone(Phone) {
+				if (!Phone) {
 					uni.showToast({
 						title: '该商户暂无联系方式',
 						icon: 'none'
@@ -530,14 +571,14 @@
 					return
 				}
 				uni.makePhoneCall({
-					phoneNumber: this.info.customerPhone,
+					phoneNumber: Phone,
 					success(res) {
 						console.log(res, 's')
 					},
 				})
 			},
-			handlenavigation() {
-				if (!this.info.specsMerchantLat || !this.info.specsMerchantLng) {
+			handlenavigation(lat, lng, name, address) {
+				if (!lat || !lng) {
 					uni.showToast({
 						title: '该商户暂无地址导航',
 						icon: 'none'
@@ -545,11 +586,11 @@
 					return
 				}
 				uni.openLocation({
-					latitude: this.info.specsMerchantLat * 1,
-					longitude: this.info.specsMerchantLng * 1,
+					latitude: lat * 1,
+					longitude: lng * 1,
 					scale: 18,
-					name: this.info.specsMerchantName,
-					address: this.info.specsMerchantAddress,
+					name,
+					address,
 					success: () => {
 						console.log('地图导航已打开');
 					},
@@ -589,7 +630,13 @@
 						}
 					},
 				})
-			}
+			},
+			pickClick() {
+				this.pickFlag = !this.pickFlag
+			},
+			arrivedClick() {
+				this.arrivedFlag = !this.arrivedFlag
+			},
 		}
 	}
 </script>
@@ -613,6 +660,7 @@
 			line-height: 80rpx;
 		}
 	}
+
 
 	.backye {
 		padding: 10rpx 20rpx;
@@ -650,7 +698,7 @@
 
 	.listB {
 		background-color: #e4b835;
-		margin-top: 20rpx;
+
 		border-radius: 20rpx;
 	}
 
@@ -715,7 +763,7 @@
 			height: 70rpx;
 			background-color: #ff5918;
 			border-radius: 30rpx;
-			margin-top: 20rpx;
+
 			color: white;
 			font-size: 34rpx;
 			line-height: 68rpx;
@@ -767,7 +815,7 @@
 		width: 100%;
 		height: auto;
 		background-color: #fff;
-		padding-bottom: 30rpx;
+		padding-bottom: 10rpx;
 
 		.cardtop {
 			width: 100%;
@@ -782,10 +830,11 @@
 			.vtitle {
 				font-size: 32rpx;
 				font-weight: bold;
-				width: 330rpx;
+				width: 80%;
 				white-space: nowrap;
 				overflow: hidden;
 				text-overflow: ellipsis;
+
 			}
 
 			.contact {
@@ -808,6 +857,14 @@
 				background: #F5F5F5;
 				border-radius: 30rpx;
 			}
+
+			.itedisicon {
+				image {
+					width: 60rpx;
+					height: 60rpx;
+					margin-left: 20rpx;
+				}
+			}
 		}
 
 		.infoboxa {
@@ -815,11 +872,30 @@
 			font-size: 26rpx;
 			font-weight: 500;
 
+			.info-ttop {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+
+				.bu-l {
+					color: white;
+					font-size: 26rpx;
+					font-size: 500;
+					background-color: #e52309;
+					border-radius: 30rpx;
+					margin-right: 20rpx;
+					text-align: center;
+					height: 80rpx;
+					width: 150rpx;
+					line-height: 80rpx;
+				}
+			}
+
 			.info-t {
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
-				height: 80rpx;
+				height: 50rpx;
 			}
 		}
 
