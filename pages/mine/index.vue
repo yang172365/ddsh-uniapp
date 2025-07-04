@@ -96,16 +96,19 @@
 				this.$tab.navigateTo('/pages/mine/edit/index')
 			},
 			handleToEditInfo(page, id) {
-				if(id==1){
-					getFansList({
-						pageNum: 1,
-						pageSize: 10
-					}).then(res=>{
-						
-					})
-					return
-				}
-				if (id !== 4) {
+				if (id == 1) {
+					// getFansList({
+					// 	pageNum: 1,
+					// 	pageSize: 10
+					// }).then(res=>{
+
+					// })
+					// return
+
+				} else if (id == 2) {
+					console.log(1234444);
+					this.$tab.navigateTo('/pages/mine/Distribution/index')
+				} else if (id !== 4) {
 					this.$modal.showToast('模块建设中~')
 					return
 				}
@@ -150,7 +153,7 @@
 					font-size: 80rpx;
 				}
 			}
-			
+
 			.user-flex {
 				width: 90%;
 			}

@@ -9,18 +9,22 @@
 			</view>
 		</u-navbar>
 		<view class="top-bu">
-			<u-button type="warning" text="订单信息查看(待处理)" style="width: 45%;margin-top: 30rpx;"
-				@click="but(1)"></u-button>
-			<u-button type="warning" text="历史订单信息查看" style="width: 45%;margin-top: 30rpx;" @click="but(2)"></u-button>
-			<u-button type="warning" text="理货信息查看(待理货)" style="width: 45%;margin-top: 30rpx;"
-				@click="but(3)"></u-button>
-			<u-button type="warning" text="历史理货信息查看" style="width: 45%;margin-top: 30rpx;" @click="but(4)"></u-button>
+			<u-button type="warning" text="订单信息查看(待处理)" style="width: 45%;margin-top: 30rpx;" @click="but(1)"
+				v-if="checkPermi(['shddfhxxck'])"></u-button>
+			<u-button type="warning" text="历史订单信息查看" style="width: 45%;margin-top: 30rpx;" @click="but(2)"
+				v-if="checkPermi(['shddfhls'])"></u-button>
+			<u-button type="warning" text="理货信息查看(待理货)" style="width: 45%;margin-top: 30rpx;" @click="but(3)"
+				v-if="checkPermi(['shddlhxxck'])"></u-button>
+			<u-button type="warning" text="历史理货信息查看" style="width: 45%;margin-top: 30rpx;" @click="but(4)"
+				v-if="checkPermi(['shddcllslh'])"></u-button>
 			<u-button type="warning" text="待取货订单信息" style="width: 45%;margin-top: 30rpx;margin-left:14rpx"
-				@click="but(5)"></u-button>
+				@click="but(5)" v-if="checkPermi(['shddclqhddxx'])"></u-button>
 		</view>
 		<view class="top-bu">
-			<u-button type="primary" text="理货(当日)" style="width: 45%;margin-top: 30rpx;" @click="but(6)"></u-button>
-			<u-button type="primary" text="发货(当日)" style="width: 45%;margin-top: 30rpx;" @click="but(7)"></u-button>
+			<u-button type="primary" text="理货(当日)" style="width: 45%;margin-top: 30rpx;" @click="but(6)"
+				v-if="checkPermi(['shddcllhdr'])"></u-button>
+			<u-button type="primary" text="发货(当日)" style="width: 45%;margin-top: 30rpx;" @click="but(7)"
+				v-if="checkPermi(['shddfhdr'])"></u-button>
 		</view>
 	</view>
 </template>

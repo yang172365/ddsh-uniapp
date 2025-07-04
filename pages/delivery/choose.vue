@@ -12,16 +12,16 @@
 			</view>
 		</u-navbar>
 		<view class="top-bu">
-			<u-button type="warning" text="配送订单信息查看" style="width: 45%;margin-top: 30rpx;"
-				@click=" bFlag && but(1)"></u-button>
-			<u-button type="warning" text="历史配送订单信息查看" style="width: 45%;margin-top: 30rpx;"
-				@click="bFlag && but(2)"></u-button>
+			<u-button type="warning" text="配送订单信息查看" style="width: 45%;margin-top: 30rpx;" @click=" bFlag && but(1)"
+				v-if="checkPermi(['ddpsxsck'])"></u-button>
+			<u-button type="warning" text="历史配送订单信息查看" style="width: 45%;margin-top: 30rpx;" @click="bFlag && but(2)"
+				v-if="checkPermi(['ddpslsxxck'])"></u-button>
 		</view>
 		<view class="top-bu">
-			<u-button type="primary" text="取 货" style="width: 45%;margin-top: 30rpx;"
-				@click="bFlag &&but(3)"></u-button>
-			<u-button type="primary" text="到 货" style="width: 45%;margin-top: 30rpx;"
-				@click="bFlag && but(4)"></u-button>
+			<u-button type="primary" text="取 货" style="width: 45%;margin-top: 30rpx;" @click="bFlag &&but(3)"
+				v-if="checkPermi(['ddpsqh'])"></u-button>
+			<u-button type="primary" text="到 货" style="width: 45%;margin-top: 30rpx;" @click="bFlag && but(4)"
+				v-if="checkPermi(['ddpsdh'])"></u-button>
 		</view>
 	</view>
 </template>

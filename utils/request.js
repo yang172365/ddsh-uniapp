@@ -27,23 +27,26 @@ const request = config => {
 		url = url.slice(0, -1)
 		config.url = url
 	}
+	const requestConfig = {
+		method: config.method || 'get',
+		timeout: config.timeout || timeout,
+		// url:  'https://www.zhuididao.com/prod-api' + config.url,
+		url: (process.env.NODE_ENV == 'development' ? '/api' : baseUrl) + config.url,
+		// url:  '/api' + config.url,
+		// url:  baseUrl + config.url,
+		data: config.data,
+		header: config.header,
+		dataType: 'json',
+	};
+	if (config.responseType) {
+		requestConfig.responseType = config.responseType;
+	}
 	// uni.showLoading({
 	// 	title: '加载中',
 	// 	mask: true
 	// });
 	return new Promise((resolve, reject) => {
-		// console.log(config.url, 'dssadsda')
-		uni.request({
-				method: config.method || 'get',
-				timeout: config.timeout || timeout,
-				// url:  'https://www.zhuididao.com/prod-api' + config.url,
-				url: (process.env.NODE_ENV == 'development' ? '/api' : baseUrl) + config.url,
-				// url:  '/api' + config.url,
-				// url:  baseUrl + config.url,
-				data: config.data,
-				header: config.header,
-				dataType: 'json'
-			}).then(response => {
+		uni.request({...requestConfig}).then(response => {
 				console.log('response', response);
 				// console.log(response, 'request-success', baseUrl + config.url)
 				let [error, res] = response

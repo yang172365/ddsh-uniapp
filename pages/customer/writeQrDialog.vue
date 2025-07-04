@@ -39,8 +39,8 @@
 					<u--textarea style="margin-bottom: 30rpx;" disabled disabledColor="#ffffff" v-model="optPosition"
 						:placeholder="''"></u--textarea>
 					<view class="subtitlebu">
-						<u-button type="primary" text="确认核销" style="width: 35%;margin-top: 10rpx;"
-							@click="subClick" v-if="checkPermi(['bus:apShoppingChildOrder:orderWriteOff'])"></u-button>
+						<u-button type="primary" text="确认核销" style="width: 35%;margin-top: 10rpx;" @click="subClick"
+							v-if="checkPermi(['khfwqrhx'])"></u-button>
 						<u-button type="primary" text="订单详情" style="width: 35%;margin-top: 10rpx;" @click="subClickA"
 							v-if="dFlag"></u-button>
 					</view>
@@ -196,13 +196,6 @@
 			},
 			verification() {
 				this.$refs.scanForm.validate().then(res => {
-					if (!this.Writequery.shoppingOrderId) {
-						uni.showToast({
-							title: "扫一扫获取主订单",
-							icon: "none",
-						});
-						return
-					}
 					console.log('writesuccress', this.Writequery);
 					orderNumCheck({
 						selDay: this.Writequery.selDay,
@@ -215,6 +208,7 @@
 						} = res
 						console.log('datadata', data);
 						if (data.status == 1) {
+							this.Writequery.shoppingOrderId = data.shoppingOrderId
 							this.errFlag = false
 							this.tidyboxBFlag = true
 							// this.tidyshowB = true
@@ -240,6 +234,10 @@
 			subClick() {
 				this.$emit('writesuccress', this.Writequery)
 				this.tidyshowA = false
+				this.defaultDateMultiple = []
+				this.errMes = ''
+				this.errFlag = false
+				this.tidyboxBFlag = false
 				this.Writequery = {
 					shoppingOrderId: '',
 					orderNum: '',

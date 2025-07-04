@@ -218,7 +218,7 @@
 												</view>
 											</view>
 											<view class="bu-list"
-												v-if="checkPermi(['bus:apShoppingChildOrder:changeOptPosition']) && type==4">
+												v-if="checkPermi(['shddzzwzqh']) && type==4">
 												<!-- <view class="bu-list"> -->
 												<view class="bu-l" @click.stop="positionChange(itemd)">
 													位置切换
@@ -611,7 +611,7 @@
 			},
 			todetail(item) {
 				this.$tab.navigateTo(
-					'/pages/orderProcessingA/detail?childOrderId=' + item.childOrderId + '&orderType=1'
+					'/pages/orderProcessingA/detail?childOrderId=' + item.childOrderId + '&orderType=1' +'&indextype=1000'
 				);
 			},
 			tidyclose() {
@@ -695,12 +695,53 @@
 					})
 					return
 				}
-				uni.makePhoneCall({
-					phoneNumber: Phone,
-					success(res) {
-						console.log(res, 's')
+				this.makeCall(Phone)
+			},
+			makeCall(phoneNumber) {
+				// console.log(phoneNumber)
+				plus.android.requestPermissions(
+					['android.permission.CALL_PHONE'],
+					function(resultObj) {
+						let result = 0
+						for (let i = 0; i < resultObj.granted.length; i++) {
+							let grantedPremission = resultObj.granted[i]
+							console.log('已获取权限', grantedPremission)
+							result = 1
+						}
+						for (let i = 0; i < resultObj.deniedPresent.length; i++) {
+							let deniedPresentPremission = resultObj.deniedPresent[i]
+							console.log('拒绝本次申请的权限', deniedPresentPremission)
+							result = 0
+						}
+						for (let i = 0; i > resultObj.deniedAlways.length; i++) {
+							let deniedAlwaysPremission = resultObj.deniedAlways[i]
+							console.log('永久拒绝申请的权限', deniedAlwaysPremission)
+							result = -1
+						}
+						if (result == 1) {
+							uni.makePhoneCall({
+								phoneNumber,
+								success: (res) => {
+									console.log('拨打电话成功')
+								},
+								fail: (err) => {
+									console.log('拨打电话失败')
+								}
+							})
+						} else {
+							uni.showToast({
+								icon: 'none',
+								title: '您已禁止拨打电话'
+							})
+						}
 					},
-				})
+					function(err) {
+						uni.showToast({
+							icon: 'none',
+							title: '申请权限错误：' + err.code + " = " + err.message
+						})
+					}
+				)
 			},
 			handlenavigation(lat, lng, name, address) {
 				if (!lat || !lng) {

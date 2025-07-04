@@ -14,7 +14,7 @@
 								</view>
 							</view>
 							<view class="bu-l"
-								v-if=" checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (info.pickupStatus==1 ||info.pickupStatus==2) "
+								v-if=" checkPermi(['ddpsqhcz','ddpsdhcz']) && (info.pickupStatus==1 ||info.pickupStatus==2) "
 								@click.stop="pickupClick">
 								{{info.pickupStatus==1?'取 货':'到 货'}}
 							</view>
@@ -371,7 +371,7 @@
 		</view>
 		<view class="" style="height: 120rpx;" v-if="batchList.length">
 		</view>
-		<view class="listButton" v-if="checkPermi(['bus:apShoppingChildOrder:deliveryGoodsCance']) && batchList.length">
+		<view class="listButton" v-if="checkPermi(['ddpszfcz']) && batchList.length">
 			<!-- 	<view class="bu-l" @click="cargoClick(null,1,true)">
 				批量理货
 			</view> -->
@@ -546,7 +546,7 @@
 					})
 					queryList = this.specsIdList
 				}
-				deliveryGoodsCance(query).then(res => {
+				deliveryGoodsCance(queryList).then(res => {
 					if (res.code == 200) {
 						uni.showToast({
 							title: '提交成功',
@@ -570,12 +570,53 @@
 					})
 					return
 				}
-				uni.makePhoneCall({
-					phoneNumber: Phone,
-					success(res) {
-						console.log(res, 's')
+				this.makeCall(Phone)
+			},
+			makeCall(phoneNumber) {
+				// console.log(phoneNumber)
+				plus.android.requestPermissions(
+					['android.permission.CALL_PHONE'],
+					function(resultObj) {
+						let result = 0
+						for (let i = 0; i < resultObj.granted.length; i++) {
+							let grantedPremission = resultObj.granted[i]
+							console.log('已获取权限', grantedPremission)
+							result = 1
+						}
+						for (let i = 0; i < resultObj.deniedPresent.length; i++) {
+							let deniedPresentPremission = resultObj.deniedPresent[i]
+							console.log('拒绝本次申请的权限', deniedPresentPremission)
+							result = 0
+						}
+						for (let i = 0; i > resultObj.deniedAlways.length; i++) {
+							let deniedAlwaysPremission = resultObj.deniedAlways[i]
+							console.log('永久拒绝申请的权限', deniedAlwaysPremission)
+							result = -1
+						}
+						if (result == 1) {
+							uni.makePhoneCall({
+								phoneNumber,
+								success: (res) => {
+									console.log('拨打电话成功')
+								},
+								fail: (err) => {
+									console.log('拨打电话失败')
+								}
+							})
+						} else {
+							uni.showToast({
+								icon: 'none',
+								title: '您已禁止拨打电话'
+							})
+						}
 					},
-				})
+					function(err) {
+						uni.showToast({
+							icon: 'none',
+							title: '申请权限错误：' + err.code + " = " + err.message
+						})
+					}
+				)
 			},
 			handlenavigation(lat, lng, name, address) {
 				if (!lat || !lng) {

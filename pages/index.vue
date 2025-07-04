@@ -437,14 +437,14 @@ export default {
 			<view class="grid-body">
 				<!-- <view class="" v-if="hasPermissions"> -->
 				<uni-grid :column="4" :showBorder="false">
-					<uni-grid-item v-if="checkPermi(['bus:apShoppingChildOrder:list'])">
+					<uni-grid-item v-if="checkPermi(['shddcllhdr','shddcllslh','shddlhxxck','shddfhdr','shddfhls','shddfhxxck','shddclqhddxx'])">
 						<view class="grid-item-box" @click="handlePage(1)">
 							<!-- <uni-icons type="person-filled" size="30"></uni-icons> -->
 							<image src="/static/images/ddcl.png" mode=""></image>
 							<text class="text">订单处理</text>
 						</view>
 					</uni-grid-item>
-					<uni-grid-item v-if="checkPermi(['bus:apShoppingChildOrder:orderTransferMerchantList'])">
+					<uni-grid-item v-if="checkPermi(['shddzzdh','shddzzfh','shddzzzzddxxck','shddzzlszzddxxck'])">
 						<view class="grid-item-box" @click="handlePage(2)">
 							<!-- <uni-icons type="staff-filled" size="30"></uni-icons> -->
 							<image src="/static/images/ddgl.png" mode=""></image>
@@ -452,7 +452,7 @@ export default {
 						</view>
 					</uni-grid-item>
 					<uni-grid-item
-						v-if="checkPermi(['bus:apShoppingChildOrder:awaitingPickupList','bus:apShoppingChildOrder:arriveList'])">
+						v-if="checkPermi(['ddpsqh','ddpsdh','ddpsxsck','ddpslsxxck'])">
 						<view class="grid-item-box" @click="handlePage(3)">
 							<!-- <uni-icons type="color" size="30"></uni-icons> -->
 							<image src="/static/images/ddps.png" mode=""></image>

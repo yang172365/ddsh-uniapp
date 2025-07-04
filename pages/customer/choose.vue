@@ -67,10 +67,20 @@
  					onlyFromCamera: true, // 只允许从相机扫码
  					success: (res) => {
  						let resultmerchantLineId = JSON.parse(res.result).shoppingOrderId
+ 						let resultchildOrderId;
  						const firstKey = Object.keys(JSON.parse(res.result))[0];
+ 						if (firstKey == 'childOrderId') {
+ 							resultchildOrderId = JSON.parse(res.result).childOrderId
+ 						}
  						if (firstKey == 'shoppingOrderId') {
  							that.$tab.navigateTo(
  								'/pages/customer/detail?shoppingOrderId=' + resultmerchantLineId +
+ 								'&type=100'
+ 							);
+ 						} else if (firstKey == 'childOrderId') {
+ 							console.log('resultchildOrderId2', resultchildOrderId);
+ 							that.$tab.navigateTo(
+ 								'/pages/customer/detail?childOrderId=' + resultchildOrderId +
  								'&type=100'
  							);
  						} else {

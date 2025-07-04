@@ -9,12 +9,12 @@
 			</view>
 		</u-navbar>
 		<view class="top-bu">
-			<u-button type="warning" text="中转订单信息查看" style="width: 45%;margin-top: 30rpx;" @click="but(1)"></u-button>
-			<u-button type="warning" text="历史中转订单信息查看" style="width: 45%;margin-top: 30rpx;" @click="but(2)"></u-button>
+			<u-button type="warning" text="中转订单信息查看" style="width: 45%;margin-top: 30rpx;" @click="but(1)" v-if="checkPermi(['shddzzzzddxxck'])"></u-button>
+			<u-button type="warning" text="历史中转订单信息查看" style="width: 45%;margin-top: 30rpx;" @click="but(2)" v-if="checkPermi(['shddzzlszzddxxck'])"></u-button>
 		</view>
 		<view class="top-bu">
-			<u-button type="primary" text="到货" style="width: 45%;margin-top: 30rpx;" @click="but(3)"></u-button>
-			<u-button type="primary" text="发货" style="width: 45%;margin-top: 30rpx;" @click="but(4)"></u-button>
+			<u-button type="primary" text="到货" style="width: 45%;margin-top: 30rpx;" @click="but(3)" v-if="checkPermi(['shddzzdh'])"></u-button>
+			<u-button type="primary" text="发货" style="width: 45%;margin-top: 30rpx;" @click="but(4)" v-if="checkPermi(['shddzzfh'])"></u-button>
 		</view>
 	</view>
 </template>

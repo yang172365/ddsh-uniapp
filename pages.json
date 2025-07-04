@@ -215,6 +215,16 @@
 		"style": {
 			"navigationBarTitleText": "平台商家菜品"
 		}
+	}, {
+		"path": "pages/mine/Distribution/index",
+		"style": {
+			"navigationBarTitleText": "分销码"
+		}
+	}, {
+		"path": "pages/mine/FansList",
+		"style": {
+			"navigationBarTitleText": "我的粉丝"
+		}
 	}],
 	"tabBar": {
 		"color": "#000000",

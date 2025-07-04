@@ -16,15 +16,25 @@
 			scroll-y="true" :show-scrollbar="false" scroll-with-animation @scrolltolower="scrolltolower">
 			<view style="padding: 20rpx 40rpx;">
 				<view class="allbox" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
-					<view class="list-item" @click="arrClick(index,item)">
-						<view class="">
-							商户名称:{{item.specsMerchantName}}
-						</view>
-						<view>
-							<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#000"></u-icon>
+					<view class="list-item">
+						<view class="itedisbox" @click="arrClick(index,item)">
+							<view class="itedisshu">
+								商户名称
+							</view>
+							<view class="itediselse">
+								<view class="itedis">
+									<view class="specsMerchantName">
+										{{item.specsMerchantName}}
+									</view>
+									<view>
+										{{!item.arrFlag?'展开':'收起'}}
+									</view>
+								</view>
+							</view>
 						</view>
 					</view>
 					<view class="" v-for="(itema,indexa) in item.goodsList"
+						style="padding: 0 10rpx;background-color:#F59A23;"
 						v-if="item.arrFlag && (type==6 || type==3 || type==4) " :key="indexa">
 						<view class="list-itema" @click="arrClickA(index,indexa,itema)">
 							<view class="" v-if="itema.commodityType==1">
@@ -41,15 +51,10 @@
 									</h3>
 									<text style="font-size: 22rpx;color: #f9f9f9;margin-left: 10rpx;">半成品</text>
 								</view>
-								<!-- 	<view class="">
-									菜品名称:{{itema.foodName}}
-								</view>
-								<view class="" style="margin-top: 15rpx;">
-									半成品名称:{{itema.commodityName}}
-								</view> -->
 							</view>
 							<view>
-								<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
+								{{!itema.arrFlag?'展开':'收起'}}
+								<!-- <u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon> -->
 							</view>
 						</view>
 						<view style="background-color: #ccc;">
@@ -58,8 +63,7 @@
 								<view class="listB" v-for="(itemb,indexb) in itema.detailList" :key="indexb"
 									@click.stop="listbClick(itemb)" style="padding: 10rpx 20rpx;">
 									<view class="commoditybox">
-										<view class=""
-											v-if="checkPermi(['bus:apShoppingChildOrder:compute','bus:apShoppingChildOrder:delivery','bus:apShoppingChildOrder:cance'])">
+										<view class="" v-if="checkPermi(['shddcllhcz','shddcllhfhcz','shddcllhzfcz'])">
 											<u-checkbox-group v-model="itemb.checkboxValue" placement="column"
 												@change="checkboxChange">
 												<u-checkbox activeColor="#e52309" :disabled="type==4"
@@ -185,12 +189,12 @@
 										</view>
 										<view class="bu-list">
 											<view class="bu-l" @click.stop="cargoClick(itemb,1)"
-												v-if="checkPermi(['bus:apShoppingChildOrder:compute']) && itemb.tidyUpStatus==1 && !itemb.cancelOrderTime">
+												v-if="checkPermi(['shddcllhcz']) && itemb.tidyUpStatus==1 && !itemb.cancelOrderTime">
 												理 货
 											</view>
 											<view class="bu-l"
 												@click.stop="!itemb.cancelOrderTime && cargoClick(itemb,2)"
-												v-if="checkPermi(['bus:apShoppingChildOrder:cance'])">
+												v-if="checkPermi(['shddcllhzfcz'])">
 												{{itemb.cancelOrderTime?'已作废': '作 废'}}
 											</view>
 										</view>
@@ -206,60 +210,98 @@
 					<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
 						@scrolltolower="scrolltolowerRight(index)"
 						v-if="item.arrFlag && (type==7 || type==5 ||type==1 || type==2)">
-						<view class="listB" v-for="(itema,indexa) in item.goodsList" :key="indexa"
+						<view class="lista-arrived" v-for="(itema,indexa) in item.goodsList" :key="indexa"
 							@click="todetail(itema)">
-							<view class="list-itemb-bu">
-								<view class="itemb-title">
-									<view class="titlew" style="width: 100%;">
-										{{itema.merchantOrderState|fliterOrderState}}
+							<view class="cardtop"></view>
+							<view class="reachboxinsidea">
+								<view class="infoboxa">
+									<view class="info-t" style="color: #000;font-size: 32rpx;font-weight: 600;">
+										<view class="">
+											{{itema.merchantOrderState|fliterOrderState}}
+										</view>
+										<view class="">
+										</view>
 									</view>
-									<view class="titlew" style="width: 100%;">
-										订单号:{{itema.childOrderCode}}
+									<view class="info-t">
+										<view class="">
+											订单号
+										</view>
+										<view class="">
+											{{itema.childOrderCode}}
+										</view>
 									</view>
-									<view class="titlew">
-										口袋号:{{itema.childPocketNumber}}
+									<view class="info-t">
+										<view class="">
+											口袋号
+										</view>
+										<view class="">
+											{{itema.childPocketNumber}}
+										</view>
 									</view>
-									<view class="titlew" style="width: 100%;">
-										发货时间:{{itema.deliveryTime}}
+									<view class="info-t">
+										<view class="">
+											发货时间
+										</view>
+										<view class="">
+											{{itema.deliveryTime}}
+										</view>
 									</view>
-									<view class="titlew" style="width: 100%;" v-if="itema.realDeliveryTime">
-										实际发货时间:{{itema.realDeliveryTime}}
+									<view class="info-t" v-if="itema.realDeliveryTime">
+										<view class="">
+											实际发货时间
+										</view>
+										<view class="">
+											{{itema.realDeliveryTime}}
+										</view>
 									</view>
-									<view class="titlew" style="width: 100%;" v-if="itema.realDeliveryTime">
-										实际发货人:{{itema.deliveryOpt}}
+									<view class="info-t" v-if="itema.deliveryOpt">
+										<view class="">
+											实际发货人
+										</view>
+										<view class="">
+											{{itema.deliveryOpt}}
+										</view>
 									</view>
-									<view class="titlew" style="width: 100%;" v-if="itema.cancelOrderTime">
-										作废时间:{{itema.cancelOrderTime}}
+									<view class="info-t" v-if="itema.cancelOrderTime">
+										<view class="">
+											作废时间
+										</view>
+										<view class="">
+											{{itema.cancelOrderTime}}
+										</view>
 									</view>
-									<view class="titlew" style="width: 100%;" v-if="itema.optPosition">
-										位置:{{itema.optPosition}}
+									<view class="info-t" v-if="itema.optPosition">
+										<view class="">
+											位置
+										</view>
+										<view class="">
+											{{itema.optPosition}}
+										</view>
 									</view>
+
 								</view>
-								<view
-									style="display: flex;align-items: center;justify-content: space-between;padding: 30rpx 40rpx;">
-									<view class=""
-										v-if="checkPermi(['bus:apShoppingChildOrder:compute','bus:apShoppingChildOrder:delivery','bus:apShoppingChildOrder:cance'])">
-										<u-checkbox-group v-model="itema.checkboxValue" placement="column"
-											@change="checkboxChange">
-											<u-checkbox activeColor="#e52309" :disabled="type==2"
-												:customStyle="{marginBottom: '8px'}">
-											</u-checkbox>
-										</u-checkbox-group>
-									</view>
-									<view class="bu-list">
+								<view class="bu-list"
+									v-if="checkPermi(type==5? ['shddqhlhcz','shddqhzfcz','shddqhfhcz','shddqhdycz']:['shddfhfhcz','shddfhlhcz','shddfhzfcz','shddfhdycz'])">
+									<!-- <view class="bu-list"> -->
+									<u-checkbox-group v-model="itema.checkboxValue" placement="column"
+										@change="checkboxChange"
+										v-if="checkPermi(type==5? ['shddqhlhcz','shddqhzfcz','shddqhfhcz']:['shddfhfhcz','shddfhlhcz','shddfhzfcz'])">
+										<u-checkbox activeColor="#e52309" :disabled="type==2"
+											:customStyle="{marginBottom: '8px'}">
+										</u-checkbox>
+									</u-checkbox-group>
+									<view class="" style="display: flex;">
 										<view class="bu-l"
-											v-if="checkPermi(['bus:apShoppingChildOrder:delivery']) && !itema.realDeliveryTime && !itema.cancelOrderTime"
+											v-if="checkPermi(type==5?['shddqhfhcz']:['shddfhfhcz']) && !itema.realDeliveryTime && !itema.cancelOrderTime"
 											@click.stop="cargoClick(itema,3)">
 											发 货
 										</view>
-										<view class="bu-l" @click.stop="printClick(itema)"
-											v-if="checkPermi(['bus:print:printChildOrder'])">
+										<view class="bu-l" style="margin-left: 20rpx;" @click.stop="printClick(itema)"
+											v-if="checkPermi(type==5?['shddqhdycz']:['shddfhdycz'])">
 											打 印
 										</view>
 									</view>
 								</view>
-							</view>
-							<view class="nline" v-if="indexa!=item.goodsList.length-1">
 							</view>
 						</view>
 						<view class="moret" v-if="item.mFlag">
@@ -272,15 +314,18 @@
 				</view>
 			</view>
 		</scroll-view>
-		<view class="listButton" v-if="batchList.length">
+		<view class="listButton"
+			v-if="batchList.length && checkPermi(['shddcllhfhcz','shddcllhcz','shddcllhzfcz','shddfhlhcz','shddfhfhcz','shddfhzfcz','shddqhfhcz','shddqhlhcz','shddqhzfcz'])">
 			<view class="bu-l" @click="cargoClick(null,3,true)"
-				v-if="checkPermi(['bus:apShoppingChildOrder:delivery'])">
+				v-if="checkPermi(type==5? ['shddqhfhcz']:type==3 || type==4 || type==6 ? ['shddcllhfhcz']:['shddfhfhcz'])">
 				批量发货
 			</view>
-			<view class="bu-l" @click="cargoClick(null,1,true)" v-if="checkPermi(['bus:apShoppingChildOrder:compute'])">
+			<view class="bu-l" @click="cargoClick(null,1,true)"
+				v-if="checkPermi(type==5? ['shddqhlhcz']:type==3 || type==4 || type==6 ? ['shddcllhcz']:['shddfhlhcz'])">
 				批量理货
 			</view>
-			<view class="bu-l" @click="cargoClick(null,2,true)" v-if="checkPermi(['bus:apShoppingChildOrder:cance'])">
+			<view class="bu-l" @click="cargoClick(null,2,true)"
+				v-if="checkPermi(type==5? ['shddqhzfcz']:type==3 || type==4 || type==6 ? ['shddcllhzfcz']:['shddfhzfcz'])">
 				批量作废
 			</view>
 		</view>
@@ -407,13 +452,13 @@
 								备注{{item.specsRemarkList.length>1?index+1:''}}:{{remk}}
 							</view>
 						</view>
-						<view class="bu-list">
+						<view class="bu-list" v-if="checkPermi(['shddcllhcz','shddcllhzfcz'])">
 							<view class="bu-l" @click.stop="cargoClick(item,1)"
-								v-if="checkPermi(['bus:apShoppingChildOrder:compute']) && item.tidyUpStatus==1 && !item.cancelOrderTime">
+								v-if="checkPermi(['shddcllhcz']) && item.tidyUpStatus==1 && !item.cancelOrderTime">
 								理 货
 							</view>
 							<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)"
-								v-if="checkPermi(['bus:apShoppingChildOrder:cance'])">
+								v-if="checkPermi(['shddcllhzfcz'])">
 								{{item.cancelOrderTime?'已作废': '作 废'}}
 							</view>
 						</view>
@@ -681,7 +726,6 @@
 				title
 			});
 			this.$nextTick(() => {
-				console.log('document', document);
 				// #ifdef H5
 				const topBuElement = document.querySelector('.top-bu');
 				const uButtons = topBuElement.querySelectorAll('uni-button');
@@ -917,10 +961,9 @@
 			tidyopenA() {},
 			tidyopenB() {},
 			todetail(item) {
-				console.log(item);
 				this.$tab.navigateTo(
 					'/pages/orderProcessingA/detail?childOrderId=' + item.childOrderId + '&orderType=' + this
-					.orderqueryA.orderType
+					.orderqueryA.orderType +'&indextype='+this.type
 				);
 			},
 			fulterClick(ddtype) {
@@ -1432,35 +1475,79 @@
 
 	.list-item {
 		width: 100%;
-		min-height: 80rpx;
+		min-height: 70rpx;
 		// height: auto;
-		background-color: #F5F5F5;
+		background-color: #F59A23;
 		// border-radius: 20rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 		padding: 20rpx 25rpx;
 		color: black;
 		font-weight: 600;
 		font-size: 30rpx;
-		display: flex;
-		justify-content: space-between;
+
+		.itedisbox {
+			display: flex;
+			align-items: center;
+			width: 100%;
+		}
+
+		.itedisshu {
+			writing-mode: vertical-rl;
+			letter-spacing: 8rpx;
+			background-color: #ccc;
+			width: 60rpx;
+			height: 160rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			line-height: 1.5;
+
+		}
+
+		.itediselse {
+			width: 100%;
+			padding-left: 25rpx;
+		}
+
+		.itedis {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			// padding-top: 25rpx;
+			// padding-left: 20rpx;
+
+			.specsMerchantName {
+				width: 85%;
+				// white-space: nowrap;
+				// overflow: hidden;
+				// text-overflow: ellipsis;
+			}
+
+
+		}
+
+
 	}
 
 	.list-itema {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		background-color: #ccc;
+		background-color: #FFB75E;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
-		font-weight: 500;
-		font-size: 26rpx;
+		font-weight: 600;
+		font-size: 30rpx;
 		padding: 20rpx 34rpx;
 	}
 
 	.scrlist {
 		max-height: 75vh;
 	}
+
+
 
 	.listB {
 		background-color: #fff;
@@ -1573,6 +1660,64 @@
 	.listB:nth-child(1) {
 		margin-top: 0;
 	}
+
+	.lista-arrived {
+		background-color: #fff;
+		width: 100%;
+		min-height: 70rpx;
+		height: auto;
+		color: #000;
+		font-weight: 500;
+		font-size: 26rpx;
+		padding: 20rpx 20rpx;
+
+		.cardtop {
+			width: 100%;
+			height: 8rpx;
+			background-color: #e2a42b;
+		}
+
+		.reachboxinsidea {
+			background-color: #F5F5F5;
+			padding: 20rpx 10rpx;
+
+			.infoboxa {
+				color: #999;
+				font-size: 26rpx;
+				font-weight: 500;
+
+				.info-t {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					height: 50rpx;
+
+					view {
+						height: 50rpx;
+						line-height: 50rpx;
+					}
+				}
+			}
+
+			.bu-list {
+				padding: 0 25rpx;
+				display: flex;
+				justify-content: space-between;
+
+				.bu-l {
+					// text-align: center;
+					color: white;
+					font-size: 26rpx;
+					font-size: 500;
+					padding: 15rpx 30rpx;
+					background-color: #e52309;
+					border-radius: 20rpx;
+				}
+			}
+		}
+
+	}
+
 
 	.moret {
 		text-align: center;

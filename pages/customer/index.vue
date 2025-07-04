@@ -15,22 +15,28 @@
 			<view style="padding: 20rpx 40rpx;">
 				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 					<view class="list-item">
-						<view class="" @click="arrClick(index,item)">
-							<view class="itedis">
-								<view class="specsMerchantName" style="width: 80%;">{{item.merchantName}}</view>
-								<view>
-									<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20"
-										color="#000"></u-icon>
+						<view class="itedisbox" @click=" arrClick(index,item)">
+							<view class="itedisshu">
+								客户服务商户名称
+							</view>
+							<view class="itediselse">
+								<view class="itedis">
+									<view class="specsMerchantName">
+										{{item.merchantName}}
+									</view>
+									<view class="">
+										{{!item.arrFlag?'展开':'收起'}}
+									</view>
 								</view>
 							</view>
 						</view>
 					</view>
-					<scroll-view class="goodscroll" scroll-y="true" :show-scrollbar="false" scroll-with-animation
+					<scroll-view class="goodscroll" style="padding: 0 10rpx;background-color:#F59A23;" scroll-y="true" :show-scrollbar="false" scroll-with-animation
 						@scrolltolower="goodsscrolltolower(index)"
 						v-if="item.arrFlag && (type == 1 || type == 5 || type == 9)">
 						<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
 							<view class="list-itema" @click="arrClickA(index,indexa,itema)">
-								<view class="itedis">
+								<!-- 		<view class="itedis">
 									<view class="specsMerchantName">
 										{{itema.specsMerchantName}}
 									</view>
@@ -39,9 +45,24 @@
 											color="#000"></u-icon>
 									</view>
 								</view>
-								<view class="dottedline" v-if="!itema.arrFlag"></view>
+								<view class="dottedline" v-if="!itema.arrFlag"></view> -->
+								<view class="itedisbox">
+									<view class="itedisshu">
+										商户名称
+									</view>
+									<view class="itediselse">
+										<view class="itedis">
+											<view class="specsMerchantName">
+												{{itema.specsMerchantName}}
+											</view>
+											<view>
+												{{!itema.arrFlag?'展开':'收起'}}
+											</view>
+										</view>
+									</view>
+								</view>
 							</view>
-							<scroll-view class="goodscroll" scroll-y="true" :show-scrollbar="false"
+							<scroll-view class="goodscroll" scroll-y="true" :show-scrollbar="false" style="padding: 0 10rpx;background-color:#FFB75E;"
 								scroll-with-animation @scrolltolower="goodsscrolltolowerA(index,indexa)"
 								v-if="itema.arrFlag ">
 								<view class="lista-arrived" v-for="(itemd,indexd) in itema.reachList" :key="indexd"
@@ -755,12 +776,53 @@
 					})
 					return
 				}
-				uni.makePhoneCall({
-					phoneNumber: val.deliveryMerchantPhone,
-					success(res) {
-						console.log(res, 's')
+				this.makeCall(val.deliveryMerchantPhone)
+			},
+			makeCall(phoneNumber) {
+				// console.log(phoneNumber)
+				plus.android.requestPermissions(
+					['android.permission.CALL_PHONE'],
+					function(resultObj) {
+						let result = 0
+						for (let i = 0; i < resultObj.granted.length; i++) {
+							let grantedPremission = resultObj.granted[i]
+							console.log('已获取权限', grantedPremission)
+							result = 1
+						}
+						for (let i = 0; i < resultObj.deniedPresent.length; i++) {
+							let deniedPresentPremission = resultObj.deniedPresent[i]
+							console.log('拒绝本次申请的权限', deniedPresentPremission)
+							result = 0
+						}
+						for (let i = 0; i > resultObj.deniedAlways.length; i++) {
+							let deniedAlwaysPremission = resultObj.deniedAlways[i]
+							console.log('永久拒绝申请的权限', deniedAlwaysPremission)
+							result = -1
+						}
+						if (result == 1) {
+							uni.makePhoneCall({
+								phoneNumber,
+								success: (res) => {
+									console.log('拨打电话成功')
+								},
+								fail: (err) => {
+									console.log('拨打电话失败')
+								}
+							})
+						} else {
+							uni.showToast({
+								icon: 'none',
+								title: '您已禁止拨打电话'
+							})
+						}
 					},
-				})
+					function(err) {
+						uni.showToast({
+							icon: 'none',
+							title: '申请权限错误：' + err.code + " = " + err.message
+						})
+					}
+				)
 			},
 			handlenavigation(val) {
 				console.log(val);
@@ -965,7 +1027,7 @@
 		width: 100%;
 		min-height: 70rpx;
 		// height: auto;
-		background-color: #F5F5F5;
+		background-color: #F59A23;
 		// border-radius: 20rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 		padding: 20rpx 25rpx;
@@ -973,11 +1035,38 @@
 		font-weight: 600;
 		font-size: 30rpx;
 
+
+		.itedisbox {
+			display: flex;
+			align-items: center;
+			width: 100%;
+		}
+
+		.itedisshu {
+			writing-mode: vertical-lr;
+			letter-spacing: 8rpx;
+			background-color: #ccc;
+			width: 80rpx;
+			height: 160rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			line-height: 1.1;
+
+		}
+
+		.itediselse {
+			width: 100%;
+			padding-left: 25rpx;
+		}
+
 		.itedis {
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
-			padding-top: 25rpx;
+			// padding-top: 25rpx;
+			// padding-left: 20rpx;
 
 			.specsMerchantName {
 				width: 70%;
@@ -986,28 +1075,11 @@
 				// text-overflow: ellipsis;
 			}
 
-			.contact {
-				color: white;
-				text-align: center;
-				height: 60rpx;
-				line-height: 60rpx;
-				width: 150rpx;
-				background: linear-gradient(45deg, #ff9500, #ffd700);
-				border-radius: 30rpx;
-			}
 
-			.navig {
-				margin-left: 20rpx;
-				color: #383838;
-				text-align: center;
-				height: 60rpx;
-				line-height: 60rpx;
-				width: 150rpx;
-				background: #F5F5F5;
-				border-radius: 30rpx;
-			}
 		}
+
 	}
+
 
 	.lista-arrived {
 		background-color: #fff;
@@ -1067,19 +1139,46 @@
 	}
 
 	.list-itema {
-		background-color: #fff;
+		background-color: #FFB75E;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
 		font-weight: 600;
-		font-size: 28rpx;
-		padding: 20rpx 34rpx;
+		font-size: 30rpx;
+		padding: 20rpx 10rpx;
+		// display: flex;
+
+		.itedisbox {
+			display: flex;
+			align-items: center;
+			width: 100%;
+		}
+
+		.itedisshu {
+			writing-mode: vertical-rl;
+			letter-spacing: 8rpx;
+			background-color: #ccc;
+			width: 60rpx;
+			height: 160rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			line-height: 1.5;
+
+		}
+
+		.itediselse {
+			width: 100%;
+			padding-left: 25rpx;
+		}
 
 		.itedis {
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
-			padding: 20rpx 0;
+			font-size: 30rpx;
+			// padding: 20rpx 0;
 
 			.specsMerchantName {
 				width: 60%;
@@ -1087,34 +1186,6 @@
 				// overflow: hidden;
 				// text-overflow: ellipsis;
 			}
-
-			.contact {
-				color: white;
-				text-align: center;
-				height: 60rpx;
-				line-height: 60rpx;
-				width: 150rpx;
-				background: linear-gradient(45deg, #ff9500, #ffd700);
-				border-radius: 30rpx;
-			}
-
-			.navig {
-				margin-left: 20rpx;
-				color: #383838;
-				text-align: center;
-				height: 60rpx;
-				line-height: 60rpx;
-				width: 150rpx;
-				background: #F5F5F5;
-				border-radius: 30rpx;
-			}
-
-		}
-
-		.dottedline {
-			border-top: 1px solid #ccc;
-			width: 100%;
-			height: 0;
 		}
 	}
 

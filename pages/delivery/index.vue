@@ -35,18 +35,11 @@
 									<view class="" style="color: #000;" v-if="item.orderCount">
 										共{{item.orderCount}}单
 									</view>
-
 								</view>
 								<view class="itedisa">
 									<span style="width: 90%;">{{item.nodeAddress}}</span>
-									<!-- 	<view class="contact"
-									@click.stop="handlenavigation(item.lat,item.lng,type!=100? (type!=4? item.startNodeName:item.endNodeName):(stype==1? item.startNodeName:item.endNodeName),item.nodeAddress)">
-									导航
-								</view> -->
 									<view>
 										{{!item.arrFlag?'展开':'收起'}}
-										<!-- 					<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20"
-														color="#000"></u-icon> -->
 									</view>
 								</view>
 							</view>
@@ -67,19 +60,11 @@
 										<view class="" style="color: #000;" v-if="itema.orderCount">
 											共{{itema.orderCount}}单
 										</view>
-										<!-- 	<view class="contact"
-										@click.stop="handlePhone(type!=100? (type!=4? itema.merchantPhone:itema.endMerchantPhone):(stype==1? itema.merchantPhone:itema.endMerchantPhone))">
-										联系商家
-									</view> -->
 									</view>
 									<view class="itedis">
 										<view class="specsMerchantName">
 											{{type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress)}}
 										</view>
-										<!-- 	<view class="contact"
-										@click.stop="handlenavigation(type!=100? (type!=4? itema.merchantLat:itema.endMerchantLat):(stype==1? itema.merchantLat:itema.endMerchantLat),type!=100? (type!=4? itema.merchantLng:itema.endMerchantLng):(stype==1? itema.merchantLng:itema.endMerchantLng),type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName),type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress))">
-										导航
-									</view> -->
 										<view class="itedisicon"
 											@click.stop="handlenavigation(type!=100? (type!=4? itema.merchantLat:itema.endMerchantLat):(stype==1? itema.merchantLat:itema.endMerchantLat),type!=100? (type!=4? itema.merchantLng:itema.endMerchantLng):(stype==1? itema.merchantLng:itema.endMerchantLng),type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName),type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress))">
 											<image src="/static/images/naviga.png" mode=""></image>
@@ -90,11 +75,8 @@
 										</view>
 										<view>
 											{{!itema.arrFlag?'展开':'收起'}}
-											<!-- 				<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20"
-												color="#000"></u-icon> -->
 										</view>
 									</view>
-									<!-- <view class="dottedline" v-if="!itema.arrFlag"></view> -->
 								</view>
 							</view>
 						</view>
@@ -150,7 +132,7 @@
 												</view>
 											</view>
 											<view class="itedis">
-												<view class="specsMerchantName" style="width: 70%;">
+												<view class="specsMerchantName" style="width: 60%;">
 													{{type!=100? (type!=4? itemc.endMerchantAddress:itemc.merchantAddress):(stype==1? itemc.endMerchantAddress:itemc.merchantAddress)}}
 												</view>
 												<view class="itedisicon"
@@ -209,7 +191,7 @@
 															{{itemd.childPocketNumber}}
 														</view>
 													</view>
-													<view class="info-t" >
+													<view class="info-t">
 														<view class="">
 															取货位置
 														</view>
@@ -217,7 +199,7 @@
 															{{itemd.pickUpOptPosition}}
 														</view>
 													</view>
-													<view class="info-t" >
+													<view class="info-t">
 														<view class="">
 															到货位置
 														</view>
@@ -275,7 +257,7 @@
 													</view>
 												</view>
 												<view class="bu-list"
-													v-if=" checkPermi(['bus:apShoppingChildOrder:pickUpGoods','bus:apShoppingChildOrder:arriveGoods']) && (type==100?stype==itemd.pickupStatus: (itemd.pickupStatus==1 || itemd.pickupStatus==2))">
+													v-if=" checkPermi(['ddpsdhcz','ddpsqhcz']) && (type==100?stype==itemd.pickupStatus: (itemd.pickupStatus==1 || itemd.pickupStatus==2))">
 													<!-- <view class="bu-list"> -->
 													<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
 														v-if="type!=100" @change="checkboxChange">
@@ -284,11 +266,18 @@
 															:customStyle="{marginBottom: '8px'}">
 														</u-checkbox>
 													</u-checkbox-group>
-													<view class="bu-l"
-														@click.stop="type==4 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
-														:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}"
-														v-if="checkPermi([type==4?'bus:apShoppingChildOrder:arriveGoods':type==3?'bus:apShoppingChildOrder:pickUpGoods':itemd.pickupStatus==1 ?'bus:apShoppingChildOrder:pickUpGoods':'bus:apShoppingChildOrder:arriveGoods'])">
-														{{type==4?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
+													<view style="display: flex;align-items: center;">
+														<view class="bu-l"
+															@click.stop="type==4 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
+															:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}"
+															v-if="checkPermi([type==4?'ddpsdhcz':type==3?'ddpsqhcz':itemd.pickupStatus==1 ?'ddpsqhcz':'ddpsdhcz'])">
+															{{type==4?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
+														</view>
+									<!-- 					<view class="bu-l" style="margin-left: 20rpx;"
+															v-if="checkPermi(['ddpszfcz'])"
+															@click.stop="canceClick(itemd,false)">
+															作 废
+														</view> -->
 													</view>
 												</view>
 											</view>
@@ -307,12 +296,14 @@
 				</view>
 			</view>
 
-
 		</scroll-view>
-		<view class="listButton" v-if="checkPermi(['bus:apShoppingChildOrder:list']) && batchList.length">
+		<view class="listButton" v-if="checkPermi(['ddpsqhcz']) && batchList.length">
 			<view class="bu-l" @click="pickupClick(null,true)">
 				批量取货
 			</view>
+	<!-- 		<view class="bu-l" @click="canceClick(null,true)">
+				批量作废
+			</view> -->
 		</view>
 		<u-popup :show="tidyshow" @close="tidyclose" @open="tidyopen" mode="center" :round="20">
 			<view class="tidybox">
@@ -465,9 +456,9 @@
 		</u-popup>
 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
 			<view class="tidyboxB">
-				<h4 style="margin-bottom: 10rpx;">到货：到货位置输入(可以为空)</h4>
+				<h4 style="margin-bottom: 10rpx;">{{ arrFlag?'到货：到货位置输入(可以为空)':'作废:作废原因(可以为空)'}}</h4>
 				<u--textarea style="margin-bottom: 30rpx;" v-model="tidyUp.tidyUpRemarkvalue"
-					placeholder="请输入放置位置"></u--textarea>
+					:placeholder="arrFlag?'请输入放置位置':'请输入作废理由'"></u--textarea>
 				<view class="subtitle" @click="subClick">
 					提交
 				</view>
@@ -508,6 +499,7 @@
 		arriveFiveList,
 		pickUpGoods,
 		arriveGoods,
+		deliveryGoodsCance
 	} from "@/api/system/userOrder"
 	import {
 		getDicts,
@@ -625,7 +617,9 @@
 					pageSize: 20,
 				},
 				stype: '',
-				merchantLineIdList: []
+				merchantLineIdList: [],
+				arrFlag: false,
+				apFlag: false
 			}
 		},
 		onLoad(op) {
@@ -1272,10 +1266,29 @@
 				console.log(item);
 			},
 			subClick() {
-				arriveGoods({
-					merchantLineIdList: this.merchantLineIdList,
-					optPosition: this.tidyUp.tidyUpRemarkvalue
-				}).then(res => {
+				let queryList = []
+				if (this.arrFlag) {
+					queryList = [{
+						merchantLineIdList: this.merchantLineIdList,
+						optPosition: this.tidyUp.tidyUpRemarkvalue
+					}]
+				} else {
+					if (!this.apFlag) {
+						queryList = [{
+							childOrderId: this.tidyUp.childOrderId,
+							optPosition: this.tidyUp.tidyUpRemarkvalue,
+						}]
+					} else {
+						this.specsIdList.forEach(item => {
+							item.optPosition = this.tidyUp.tidyUpRemarkvalue
+						})
+						queryList = this.specsIdList
+					}
+				}
+				let api = this.arrFlag ? arriveGoods : deliveryGoodsCance
+				console.log('api', api);
+				console.log('queryList', queryList);
+				api(queryList).then(res => {
 					if (res.code == 200) {
 						uni.showToast({
 							title: '提交成功',
@@ -1333,12 +1346,53 @@
 					})
 					return
 				}
-				uni.makePhoneCall({
-					phoneNumber: Phone,
-					success(res) {
-						console.log(res, 's')
+				this.makeCall(Phone)
+			},
+			makeCall(phoneNumber) {
+				// console.log(phoneNumber)
+				plus.android.requestPermissions(
+					['android.permission.CALL_PHONE'],
+					function(resultObj) {
+						let result = 0
+						for (let i = 0; i < resultObj.granted.length; i++) {
+							let grantedPremission = resultObj.granted[i]
+							console.log('已获取权限', grantedPremission)
+							result = 1
+						}
+						for (let i = 0; i < resultObj.deniedPresent.length; i++) {
+							let deniedPresentPremission = resultObj.deniedPresent[i]
+							console.log('拒绝本次申请的权限', deniedPresentPremission)
+							result = 0
+						}
+						for (let i = 0; i > resultObj.deniedAlways.length; i++) {
+							let deniedAlwaysPremission = resultObj.deniedAlways[i]
+							console.log('永久拒绝申请的权限', deniedAlwaysPremission)
+							result = -1
+						}
+						if (result == 1) {
+							uni.makePhoneCall({
+								phoneNumber,
+								success: (res) => {
+									console.log('拨打电话成功')
+								},
+								fail: (err) => {
+									console.log('拨打电话失败')
+								}
+							})
+						} else {
+							uni.showToast({
+								icon: 'none',
+								title: '您已禁止拨打电话'
+							})
+						}
 					},
-				})
+					function(err) {
+						uni.showToast({
+							icon: 'none',
+							title: '申请权限错误：' + err.code + " = " + err.message
+						})
+					}
+				)
 			},
 			handlenavigation(lat, lng, name, address) {
 				if (!lat || !lng) {
@@ -1436,6 +1490,16 @@
 				this.orderqueryD.pageNum = 1
 				this.fncapShoppingChildOrderList()
 			},
+			canceClick(item, flag = false) {
+				if(flag){
+					console.log('this.batchList',this.batchList);
+				}
+				this.apFlag = flag
+				this.tidyshowB = true
+				this.arrFlag = false
+				this.tidyUp.tidyUpRemarkvalue = ''
+				if (!flag) this.tidyUp.childOrderId = item.childOrderId
+			},
 			pickupClick(item, flag = false) {
 				let merchantLineIdList = []
 				if (flag) {
@@ -1448,6 +1512,7 @@
 				this.merchantLineIdList = merchantLineIdList
 				if (this.type == 4 || (this.type == 100 && this.stype == 2)) {
 					this.tidyshowB = true
+					this.arrFlag = true
 					this.tidyUp.tidyUpRemarkvalue = ''
 					return
 				}

@@ -13,8 +13,9 @@
 								<view class="">
 									{{info.merchantOrderState|fliterOrderState}}
 								</view>
-								<view class="">
-								</view>
+							</view>
+							<view class="contact" v-if="info.questionState==2">
+								问题单子
 							</view>
 						</view>
 						<view class="info-t">
@@ -29,8 +30,11 @@
 							<view class="">
 								联系客户
 							</view>
-							<view class="">
+							<view class="" style="display: flex;align-items: center;">
 								{{info.customerPhone}}
+								<view class="itedisicon" @click="handlePhone(info.customerPhone)">
+									<image src="/static/images/contact.png" mode=""></image>
+								</view>
 							</view>
 						</view>
 						<view class="info-t">
@@ -55,22 +59,6 @@
 							</view>
 							<view class="">
 								{{info.pocketNumber}}
-							</view>
-						</view>
-						<view class="info-t">
-							<view class="">
-								订单号
-							</view>
-							<view class="">
-								{{info.childOrderCode}}
-							</view>
-						</view>
-						<view class="info-t">
-							<view class="">
-								口袋号
-							</view>
-							<view class="">
-								{{info.childPocketNumber}}
 							</view>
 						</view>
 						<view class="info-t" v-if="info.optPosition">
@@ -98,7 +86,6 @@
 								{{info.merchantVipMoneyPictrue}}
 							</view>
 						</view>
-
 						<view class="info-t">
 							<view class="">
 								发货时间
@@ -119,67 +106,6 @@
 				</view>
 			</view>
 		</view>
-		<!-- 	<view class="" style="padding: 20rpx 30rpx;">
-			<view class="cardbox">
-				<view class="cardtop"></view>
-				<view class="" style="padding:5rpx 25rpx">
-					<view style="">
-						<view class="cardcontent" style="margin-bottom: 20rpx;">
-							<view class="vtitle" style="width: 490rpx;">
-								客户信息
-							</view>
-							<view class="contact" v-if="info.questionState==2">
-								问题单子
-							</view>
-						</view>
-						<view class="dottedline"></view>
-					</view>
-					<view class="infoboxa">
-						<view class="info-t">
-							<view class="">
-								客户姓名
-							</view>
-							<view class="">
-								{{info.customerName}}
-							</view>
-						</view>
-						<view class="info-t">
-							<view class="">
-								联系客户
-							</view>
-							<view class="">
-								{{info.customerPhone}}
-							</view>
-						</view>
-						<view class="info-t">
-							<view class="">
-								下单时间
-							</view>
-							<view class="">
-								{{info.createTime}}
-							</view>
-						</view>
-						<view class="info-t">
-							<view class="">
-								订单号
-							</view>
-							<view class="">
-								{{info.billCode}}
-							</view>
-						</view>
-						<view class="info-t">
-							<view class="">
-								口袋号
-							</view>
-							<view class="">
-								{{info.pocketNumber}}
-							</view>
-						</view>
-					</view>
-				</view>
-			</view>
-		</view>
-		 -->
 		<view class="" style="padding: 10rpx 30rpx;">
 			<view class="cardbox">
 				<view class="cardtop"></view>
@@ -216,11 +142,11 @@
 
 					<view class="contactList">
 						<view class="contact" @click="fncgetMerchantLineDetail"
-							v-if="checkPermi(['bus:print:printChildOrderLineInfo'])">
+							v-if="checkPermi(indextype==5? ['shddqhckpsxx']:indextype==1000?['shddzzlckpsxx']:['shddfhckpsxx'])">
 							查看配送信息
 						</view>
 						<view class="bu-l" @click.stop="cargoClick(info,3)"
-							v-if="checkPermi(['bus:apShoppingChildOrder:delivery']) &&  orderType!=7 && !info.realDeliveryTime && !info.cancelOrderTime">
+							v-if="checkPermi(indextype==5? ['shddqhfhcz']:['shddfhfhcz']) &&  orderType!=7 && indextype!=1000 && !info.realDeliveryTime && !info.cancelOrderTime">
 							发 货
 						</view>
 					</view>
@@ -259,7 +185,7 @@
 							<view class="" v-for="(item, index) in group" :key="index">
 								<view class="commoditybox">
 									<view class=""
-										v-if="checkPermi(['bus:apShoppingChildOrder:compute','bus:apShoppingChildOrder:delivery','bus:apShoppingChildOrder:cance'])">
+										v-if="checkPermi(['shddqhlhcz','shddqhzfcz','shddfhzfcz','shddfhlhcz'])">
 										<u-checkbox-group v-model="item.checkboxValue" placement="column"
 											@change="checkboxChange">
 											<u-checkbox activeColor="#e52309"
@@ -387,7 +313,7 @@
 									</view>
 									<view class="bu-list" v-if="orderType!=7">
 										<view class="bu-l"
-											v-if="checkPermi(['bus:apShoppingChildOrder:compute']) && item.tidyUpStatus==1 && !item.cancelOrderTime"
+											v-if="checkPermi(indextype==5? ['shddqhlhcz']:['shddfhlhcz']) && item.tidyUpStatus==1 && !item.cancelOrderTime && indextype!=1000"
 											@click.stop="cargoClick(item,1)">
 											理 货
 										</view>
@@ -400,13 +326,15 @@
 			</view>
 		</view>
 		<view class="" style="height: 120rpx;" v-if="batchList.length">
-
 		</view>
-		<view class="listButton" v-if="batchList.length">
-			<view class="bu-l" @click="cargoClick(null,1,true)" v-if="checkPermi(['bus:apShoppingChildOrder:compute'])">
+		<view class="listButton"
+			v-if="batchList.length && checkPermi(['shddqhlhcz','shddfhlhcz','shddqhzfcz','shddfhzfcz','shddzzlzf'])">
+			<view class="bu-l" @click="cargoClick(null,1,true)"
+				v-if="checkPermi(indextype==5? ['shddqhlhcz']:['shddfhlhcz']) && indextype!=1000">
 				批量理货
 			</view>
-			<view class="bu-l" @click="cargoClick(null,2,true)" v-if="checkPermi(['bus:apShoppingChildOrder:cance'])">
+			<view class="bu-l" @click="cargoClick(null,2,true)"
+				v-if="checkPermi(indextype==5? ['shddqhzfcz']:indextype==1000?['shddzzlzf']:['shddfhzfcz'])">
 				批量作废
 			</view>
 		</view>
@@ -461,7 +389,8 @@
 				resMsg: '',
 				product: {},
 				semiproduct: {},
-				orderType: ''
+				orderType: '',
+				indextype: ''
 			}
 		},
 		filters: {
@@ -499,6 +428,7 @@
 		},
 		onLoad(op) {
 			this.op = op
+			this.indextype = op.indextype
 			console.log('op', op);
 			this.fncapShoppingorderDetail(op)
 			// this.fncgetMerchantLineDetail(op)
@@ -654,12 +584,53 @@
 					})
 					return
 				}
-				uni.makePhoneCall({
-					phoneNumber: Phone,
-					success(res) {
-						console.log(res, 's')
+				this.makeCall(Phone)
+			},
+			makeCall(phoneNumber) {
+				// console.log(phoneNumber)
+				plus.android.requestPermissions(
+					['android.permission.CALL_PHONE'],
+					function(resultObj) {
+						let result = 0
+						for (let i = 0; i < resultObj.granted.length; i++) {
+							let grantedPremission = resultObj.granted[i]
+							console.log('已获取权限', grantedPremission)
+							result = 1
+						}
+						for (let i = 0; i < resultObj.deniedPresent.length; i++) {
+							let deniedPresentPremission = resultObj.deniedPresent[i]
+							console.log('拒绝本次申请的权限', deniedPresentPremission)
+							result = 0
+						}
+						for (let i = 0; i > resultObj.deniedAlways.length; i++) {
+							let deniedAlwaysPremission = resultObj.deniedAlways[i]
+							console.log('永久拒绝申请的权限', deniedAlwaysPremission)
+							result = -1
+						}
+						if (result == 1) {
+							uni.makePhoneCall({
+								phoneNumber,
+								success: (res) => {
+									console.log('拨打电话成功')
+								},
+								fail: (err) => {
+									console.log('拨打电话失败')
+								}
+							})
+						} else {
+							uni.showToast({
+								icon: 'none',
+								title: '您已禁止拨打电话'
+							})
+						}
 					},
-				})
+					function(err) {
+						uni.showToast({
+							icon: 'none',
+							title: '申请权限错误：' + err.code + " = " + err.message
+						})
+					}
+				)
 			},
 			handlenavigation(lat, lng, name, address) {
 				if (!lat || !lng) {
@@ -894,6 +865,7 @@
 				background: #F5F5F5;
 				border-radius: 30rpx;
 			}
+
 			.itedisicon {
 				image {
 					width: 60rpx;
@@ -925,6 +897,16 @@
 					width: 150rpx;
 					line-height: 80rpx;
 				}
+
+				.contact {
+					color: white;
+					text-align: center;
+					height: 60rpx;
+					line-height: 60rpx;
+					width: 150rpx;
+					background: linear-gradient(45deg, #ff9500, #ffd700);
+					border-radius: 30rpx;
+				}
 			}
 
 			.info-t {
@@ -932,6 +914,14 @@
 				justify-content: space-between;
 				align-items: center;
 				height: 50rpx;
+
+				.itedisicon {
+					image {
+						width: 50rpx;
+						height: 50rpx;
+						margin-left: 20rpx;
+					}
+				}
 			}
 		}
 

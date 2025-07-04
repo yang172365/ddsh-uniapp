@@ -6,8 +6,158 @@
 					:id="'item-' + info.childOrderId"
 					:class="{ 'highlight-border': info.childOrderId == op.childOrderId }">
 					<view class="" style="padding: 10rpx 15rpx;">
-						<h2>订单状态:{{info.orderStatus|flitercustomServiceState}}</h2>
+						<view class="cardbox">
+							<view class="cardtop"></view>
+							<view class="" style="padding:5rpx 25rpx">
+								<view class="infoboxa">
+									<view class="info-ttop">
+										<view class="info-t" style="color: #000;font-size: 32rpx;font-weight: 600;">
+											<view class="">
+												{{info.orderStatus|flitercustomServiceState}}
+											</view>
+										</view>
+										<view class="contact" v-if="info.apShoppingOrder.questionState==2">
+											问题单子
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											客户服务商户
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.merchantName}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											主订单
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.orderCode}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											口袋号
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.pocketNumber}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											位置
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.optPosition}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											{{info.apShoppingOrder.serveType==1?'送货上门':info.apShoppingOrder.serveType==2?'门店自提':''}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											{{info.apShoppingOrder.serveType==2?'自提时间':'送货上门时间'}}
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.selDay+' ' +info.apShoppingOrder.selArrivalTimeSlot}}
+										</view>
+									</view>
+									<view class="info-t"
+										v-if="info.apShoppingOrder.serveType==1 && info.apShoppingOrder.communityName">
+										<view class="">
+											小区名称
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.communityName}}
+										</view>
+									</view>
+									<view class="info-t"
+										v-if="info.apShoppingOrder.serveType==1 && info.apShoppingOrder.communityBuildingName">
+										<view class="">
+											楼栋名称
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.communityBuildingName}}
+										</view>
+									</view>
+									<view class="info-t"
+										v-if="info.apShoppingOrder.serveType==1 && info.apShoppingOrder.address">
+										<view class="">
+											详细地址
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.address}}
+										</view>
+									</view>
+									<view class="info-t" v-if=" info.apShoppingOrder.sortingOpt">
+										<view class="">
+											分拣人
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.sortingOpt}}
+										</view>
+									</view>
+									<view class="info-t" v-if=" info.apShoppingOrder.sortingTime">
+										<view class="">
+											分拣时间
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.sortingTime}}
+										</view>
+									</view>
+									<view class="info-t" v-if=" info.apShoppingOrder.writeOffTime">
+										<view class="">
+											核销时间
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.writeOffTime}}
+										</view>
+									</view>
+								</view>
+							</view>
+						</view>
 					</view>
+					<view class="" style="padding: 10rpx 15rpx;">
+						<view class="cardbox">
+							<view class="cardtop"></view>
+							<view class="" style="padding:5rpx 25rpx">
+								<view class="infoboxa">
+									<view class="info-t">
+										<view class="">
+											客户姓名
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.linkName}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											联系客户
+										</view>
+										<view class="" style="display: flex;align-items: center;">
+											{{info.apShoppingOrder.linkPhone}}
+											<view class="itedisicon"
+												@click="handlePhone(info.apShoppingOrder.linkPhone)">
+												<image src="/static/images/contact.png" mode=""></image>
+											</view>
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											下单时间
+										</view>
+										<view class="">
+											{{info.apShoppingOrder.createTime}}
+										</view>
+									</view>
+								</view>
+							</view>
+						</view>
+					</view>
+
 					<view class="" style="padding: 10rpx 15rpx;">
 						<view class="cardbox">
 							<view class="cardtop"></view>
@@ -16,24 +166,38 @@
 									:style="{display:index==0 && !info.deliveryMerchantName?'none':''}">
 									<view class="cardcontent">
 										<view class="vtitle">
-											<!--index == 0 取货 -->
 											{{ index == 0 ? ''+info.deliveryMerchantName:''+info.specsMerchantName}}
 										</view>
-										<view class="contact" @click="handlePhone(info)">
+										<view class="itedisicon"
+											@click="handlenavigation(index == 0 ? info.deliveryMerchantLat:info.specsMerchantLat,index == 0 ? info.deliveryMerchantLng:info.specsMerchantLng,index == 0 ? info.deliveryMerchantName:info.specsMerchantName,index == 0 ? info.deliveryMerchantAddress:info.specsMerchantAddress)">
+											<image src="/static/images/naviga.png" mode=""></image>
+										</view>
+										<view class="itedisicon"
+											@click="handlePhone(index == 0 ? info.deliveryMerchantPhone:info.specsMerchantPhone)">
+											<image src="/static/images/contact.png" mode=""></image>
+										</view>
+										<!-- 			<view class="contact" @click="handlePhone(info)">
 											联系商家
 										</view>
 										<view class="navig" @click="handlenavigation(info)">
 											导航
-										</view>
-										<!-- 		<u-button type="primary" text="联系商家" style="width: 140rpx;margin: 0;"></u-button>
-						<u-button type="primary" text="导航" style="width: 140rpx;margin: 0;"></u-button> -->
+										</view> -->
 									</view>
 									<view class="vtitleaddress">
 										{{index == 0 ? '商家地址:'+info.deliveryMerchantAddress:'商家地址:'+info.specsMerchantAddress}}
 									</view>
 									<view class="dottedline"></view>
 								</view>
+							</view>
+							<view class="" style="padding:5rpx 25rpx">
 								<view class="infoboxa">
+									<view class="info-ttop">
+										<view class="info-t" style="color: #000;font-size: 32rpx;font-weight: 600;">
+											<view class="">
+												{{info.merchantOrderState|flitermerchantOrderState}}
+											</view>
+										</view>
+									</view>
 									<view class="info-t">
 										<view class="">
 											订单号
@@ -77,12 +241,6 @@
 									</view>
 									<view class="info-t">
 										<view class="">
-											{{info.merchantOrderState|flitermerchantOrderState}}
-										</view>
-
-									</view>
-									<view class="info-t">
-										<view class="">
 											发货时间
 										</view>
 										<view class="">
@@ -104,13 +262,14 @@
 										查看配送信息
 									</view>
 									<view class="bu-l" @click.stop="positionChange(info,1)"
-										v-if="checkPermi([[1,5,9].includes(indextype)?'khfwrkcz':[2,6,10].includes(indextype)?'khfwfjcz':'khfwhxckpsxx']) &&  (info.merchantOrderState==4 || info.merchantOrderState==30)">
+										v-if="checkPermi([[1,5,9].includes(indextype)?'khfwrkcz':[2,6,10].includes(indextype)?'khfwfjcz':'khfwhxrkcz']) &&  (info.merchantOrderState==4 || info.merchantOrderState==30)">
 										入 库
 									</view>
 								</view>
 							</view>
 						</view>
 					</view>
+
 					<view class="" style="padding: 10rpx 15rpx;">
 						<view class="cardbox" style="margin: 20rpx 0;">
 							<view class="cardtop"></view>
@@ -286,18 +445,30 @@
 		<view class="" style="height: 120rpx;"
 			v-if="batchList.length || ( [3, 4,21].includes(infoList.length && infoList[0].orderStatus))">
 		</view>
-		<view class="listButton" v-if="checkPermi([[1,5,9].includes(indextype)?'khfwrkzf':[2,6,10].includes(indextype)?'khfwfjzf':'khfwhxzf']) && batchList.length">
+		<!-- 		<view class="listButton"
+			v-if="checkPermi([[1,5,9].includes(indextype)?'khfwrkzf':[2,6,10].includes(indextype)?'khfwfjzf':'khfwhxzf']) && batchList.length">
 			<view class="bu-l" @click="cargoClick(null,2,true)">
 				批量作废
 			</view>
-		</view>
-		<view class="listButton" v-if="[3, 4,21].includes(infoList.length && infoList[0].orderStatus)">
+		</view> -->
+		<!-- 		<view class="listButton" v-if="[3, 4,21].includes(infoList.length && infoList[0].orderStatus)">
 			<view class="bu-l" @click="positionChange( infoList[0],2)"
 				v-if="[21].includes(infoList.length && infoList[0].orderStatus) && checkPermi(['khfwfjcz'])">
 				分拣完成
 			</view>
 			<view class="bu-l" @click="positionChange( infoList[0],3)"
 				v-if="[3,4].includes(infoList.length && infoList[0].orderStatus) && checkPermi(['khfwhxcz'])">
+				核 销
+			</view>
+		</view> -->
+		<view class="listButton" v-if="shouldShowButtons">
+			<view class="bu-l" @click="cargoClick(null,2,true)" v-if="showBatchCancelButton">
+				批量作废
+			</view>
+			<view class="bu-l" @click="positionChange(infoList[0],2)" v-if="showSortCompleteButton">
+				分拣完成
+			</view>
+			<view class="bu-l" @click="positionChange(infoList[0],3)" v-if="showVerifyButton">
 				核 销
 			</view>
 		</view>
@@ -381,6 +552,26 @@
 				indextype: ''
 			}
 		},
+		computed: {
+		    shouldShowButtons() {
+		      return this.showBatchCancelButton || this.showSortCompleteButton || this.showVerifyButton;
+		    },
+		    showBatchCancelButton() {
+		      const permiKey = [1,5,9].includes(this.indextype) ? 'khfwrkzf' : 
+		                      [2,6,10].includes(this.indextype) ? 'khfwfjzf' : 'khfwhxzf';
+		      return this.checkPermi([permiKey]) && this.batchList.length;
+		    },
+		    showSortCompleteButton() {
+		      return this.infoList.length && 
+		             this.infoList[0]?.orderStatus === 21 && 
+		             this.checkPermi(['khfwfjcz']);
+		    },
+		    showVerifyButton() {
+		      return this.infoList.length && 
+		             [3,4].includes(this.infoList[0]?.orderStatus) && 
+		             this.checkPermi(['khfwhxcz']);
+		    }
+		  },
 		filters: {
 			flitercustomServiceState(val) {
 				let str = ''
@@ -443,10 +634,11 @@
 		},
 		onLoad(op) {
 			this.op = op
-			console.log('indextype',op.type);
-			this.indextype = op.type
+			console.log('indextype', op.type);
+			this.indextype = op.type * 1
 			this.fncapShoppingorderDetail({
 				shoppingOrderId: op.shoppingOrderId,
+				childOrderId:op.childOrderId,
 				pageNum: 1,
 				pageSize: 30,
 			})
@@ -481,10 +673,12 @@
 				this.batchList = []
 				this.specsIdList = []
 				customServiceSortingThreeList(op).then(res => {
+					console.log('resres',res);
 					if (res.code == 200) {
 						if (res.rows?.length) {
 							res.rows.forEach(item => {
 								if (item.commodityInfo?.length) {
+									if(!this.op.shoppingOrderId)this.op.shoppingOrderId=item.commodityInfo[0].shoppingOrderId
 									item.commodityInfo.forEach(commodityitem => {
 										const {
 											commodityId
@@ -679,23 +873,64 @@
 			tidyopenA() {},
 			tidyopenB() {},
 			tidyopenC() {},
-			handlePhone(item) {
-				if (!item.customerPhone) {
+			handlePhone(Phone) {
+				if (!Phone) {
 					uni.showToast({
 						title: '该商户暂无联系方式',
 						icon: 'none'
 					})
 					return
 				}
-				uni.makePhoneCall({
-					phoneNumber: item.customerPhone,
-					success(res) {
-						console.log(res, 's')
-					},
-				})
+				this.makeCall(Phone)
 			},
-			handlenavigation(item) {
-				if (!item.specsMerchantLat || !item.specsMerchantLng) {
+			makeCall(phoneNumber) {
+				// console.log(phoneNumber)
+				plus.android.requestPermissions(
+					['android.permission.CALL_PHONE'],
+					function(resultObj) {
+						let result = 0
+						for (let i = 0; i < resultObj.granted.length; i++) {
+							let grantedPremission = resultObj.granted[i]
+							console.log('已获取权限', grantedPremission)
+							result = 1
+						}
+						for (let i = 0; i < resultObj.deniedPresent.length; i++) {
+							let deniedPresentPremission = resultObj.deniedPresent[i]
+							console.log('拒绝本次申请的权限', deniedPresentPremission)
+							result = 0
+						}
+						for (let i = 0; i > resultObj.deniedAlways.length; i++) {
+							let deniedAlwaysPremission = resultObj.deniedAlways[i]
+							console.log('永久拒绝申请的权限', deniedAlwaysPremission)
+							result = -1
+						}
+						if (result == 1) {
+							uni.makePhoneCall({
+								phoneNumber,
+								success: (res) => {
+									console.log('拨打电话成功')
+								},
+								fail: (err) => {
+									console.log('拨打电话失败')
+								}
+							})
+						} else {
+							uni.showToast({
+								icon: 'none',
+								title: '您已禁止拨打电话'
+							})
+						}
+					},
+					function(err) {
+						uni.showToast({
+							icon: 'none',
+							title: '申请权限错误：' + err.code + " = " + err.message
+						})
+					}
+				)
+			},
+			handlenavigation(lat, lng, name, address) {
+				if (!lat || !lng) {
 					uni.showToast({
 						title: '该商户暂无地址导航',
 						icon: 'none'
@@ -703,11 +938,11 @@
 					return
 				}
 				uni.openLocation({
-					latitude: item.specsMerchantLat * 1,
-					longitude: item.specsMerchantLng * 1,
+					latitude: lat * 1,
+					longitude: lng * 1,
 					scale: 18,
-					name: item.specsMerchantName,
-					address: item.specsMerchantAddress,
+					name,
+					address,
 					success: () => {
 						console.log('地图导航已打开');
 					},
@@ -918,7 +1153,7 @@
 			.vtitle {
 				font-size: 32rpx;
 				font-weight: bold;
-				width: 330rpx;
+				width: 80%;
 				white-space: nowrap;
 				overflow: hidden;
 				text-overflow: ellipsis;
@@ -944,18 +1179,66 @@
 				background: #F5F5F5;
 				border-radius: 30rpx;
 			}
+
+			.itedisicon {
+				image {
+					width: 60rpx;
+					height: 60rpx;
+					margin-left: 20rpx;
+				}
+			}
 		}
 
 		.infoboxa {
 			color: #999;
 			font-size: 26rpx;
 			font-weight: 500;
+			width: 100%;
+
+			.info-ttop {
+				display: flex;
+				align-items: center;
+				width: 100%;
+				justify-content: space-between;
+				padding: 20rpx 0;
+
+				.bu-l {
+					color: white;
+					font-size: 26rpx;
+					font-size: 500;
+					background-color: #e52309;
+					border-radius: 30rpx;
+					margin-right: 20rpx;
+					text-align: center;
+					height: 80rpx;
+					width: 150rpx;
+					line-height: 80rpx;
+				}
+
+				.contact {
+					color: white;
+					text-align: center;
+					height: 60rpx;
+					line-height: 60rpx;
+					width: 150rpx;
+					background: linear-gradient(45deg, #ff9500, #ffd700);
+					border-radius: 30rpx;
+				}
+			}
 
 			.info-t {
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
-				height: 80rpx;
+				height: 50rpx;
+
+				.itedisicon {
+					image {
+						width: 50rpx;
+						height: 50rpx;
+						margin-left: 20rpx;
+					}
+				}
 			}
 		}
 

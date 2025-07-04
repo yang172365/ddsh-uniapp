@@ -505,3 +505,36 @@ export function customServiceWriteOffTwoList(params) {
 		params
 	})
 }
+// @@生成我的分销二维码（商家端）
+export function myDistributionCode(params) {
+	return request({
+		url: '/bus/my/myDistributionCode',
+		method: 'get',
+		responseType: 'arraybuffer',
+		params
+	})
+}
+// @@我的粉丝（商家端）
+export function getFansList(params) {
+	return request({
+		url: '/bus/my/getFansList',
+		method: 'get',
+		params
+	})
+}
+// //@@扫码绑定上级  (商家端)
+// export function orderNumCheck(data) {
+// 	return request({
+// 		url: "/bus/apShoppingChildOrder/compute",
+// 		method: "post",
+// 		data,
+// 	});
+// }
+// @@我的粉丝 - 列表（商家端）
+export function getFansOrderList(params) {
+	return request({
+		url: '/bus/my/getFansOrderList',
+		method: 'get',
+		params
+	})
+}
