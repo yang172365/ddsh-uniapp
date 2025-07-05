@@ -221,7 +221,12 @@
 			"navigationBarTitleText": "分销码"
 		}
 	}, {
-		"path": "pages/mine/FansList",
+		"path": "pages/mine/fans/FansList",
+		"style": {
+			"navigationBarTitleText": "我的粉丝"
+		}
+	}, {
+		"path": "pages/mine/fans/fansdetail",
 		"style": {
 			"navigationBarTitleText": "我的粉丝"
 		}

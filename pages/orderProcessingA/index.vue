@@ -1,5 +1,5 @@
 <template>
-	<view class="">
+	<view class="container">
 		<view class="top-bu">
 			<u-button type="primary" text="商家筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
 				color='#ff7f00'></u-button>
@@ -10,10 +10,15 @@
 			<u-button type="primary" :text="calendarTitle" style="min-width: 30%;width: auto;margin-top: 30rpx;"
 				@click="fulterClick(4)" v-if="type<=5" color='#ff7f00'></u-button>
 			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
+			<view style="display: flex;margin-top: 30rpx;" v-if="type==2||type==4">
+				<h3 style="margin-right: 20rpx;">全部</h3>
+				<u-switch v-model="isSelf" asyncChange activeColor="#e52309" size="22"
+					@change="isSelfChange"></u-switch>
+				<h3 style="margin-left: 20rpx;">个人</h3>
+			</view>
 		</view>
-		<scroll-view class="listscroll"
-			:style="{ height: uButtonCount >3 ?batchList.length ? 'calc(100vh - 400rpx)' : 'calc(100vh - 350rpx)':batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
-			scroll-y="true" :show-scrollbar="false" scroll-with-animation @scrolltolower="scrolltolower">
+		<scroll-view class="listscroll" scroll-y="true" :show-scrollbar="false" scroll-with-animation
+			@scrolltolower="scrolltolower">
 			<view style="padding: 20rpx 40rpx;">
 				<view class="allbox" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 					<view class="list-item">
@@ -661,6 +666,7 @@
 				mFlag: false,
 				minDate: `${year}-${month *1 - 1}-${1}`,
 				maxDate: `${year}-${month *1 + 2}-${1}`,
+				isSelf: false,
 			}
 		},
 		onLoad(op) {
@@ -947,6 +953,28 @@
 				})
 
 			},
+			isSelfChange(e) {
+				let that = this
+				uni.showModal({
+					content: e ? '确认搜索个人' : '确认搜索全部',
+					icon: 'none',
+					success(res) {
+						if (res.confirm) {
+							that.isSelf = e
+							that.orderquery.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryA.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryB.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryC.isSelf = that.isSelf ? 1 : ''
+							that.list = []
+							that.orderquery.pageNum = 1
+							that.orderqueryA.pageNum = 1
+							that.orderqueryB.pageNum = 1
+							that.orderqueryC.pageNum = 1
+							that.fncapShoppingChildOrderList()
+						}
+					},
+				})
+			},
 			tidyclose() {
 				this.tidyshow = false
 			},
@@ -963,7 +991,7 @@
 			todetail(item) {
 				this.$tab.navigateTo(
 					'/pages/orderProcessingA/detail?childOrderId=' + item.childOrderId + '&orderType=' + this
-					.orderqueryA.orderType +'&indextype='+this.type
+					.orderqueryA.orderType + '&indextype=' + this.type
 				);
 			},
 			fulterClick(ddtype) {
@@ -1449,9 +1477,20 @@
 </script>
 
 <style lang="scss" scoped>
+	.container {
+		display: flex;
+		flex-direction: column;
+		height: 93vh;
+	}
+
 	.listscroll {
-		height: calc(100vh - 350rpx);
+		flex: 1;
+		// height: calc(100vh - 350rpx);
 		overflow: auto;
+	}
+
+	::v-deep .u-popup {
+		flex: 0;
 	}
 
 	.top-bu {

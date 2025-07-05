@@ -1,8 +1,5 @@
 <template>
-	<view class="">
-		<!-- 		<view class="" style="background-color:#DC810A ;width: 50rpx;height: 50rpx;"></view>
-		<view class="" style="background-color:#D77C05 ;width: 50rpx;height: 50rpx;"></view>
-		<view class="" style="background-color:#D27700 ;width: 50rpx;height: 50rpx;"></view> -->
+	<view class="container">
 		<view class="top-bu" v-if="type!=100">
 			<!-- 			<view class="topscan" @click="scanCode">
 				<image src="/static/images/scanImg.png" mode=""></image>
@@ -16,10 +13,15 @@
 				<u-switch v-model="isPointDelivery" asyncChange activeColor="#e52309" size="22"
 					@change="isPointDeliveryChange"></u-switch>
 			</view>
+			<view style="display: flex;margin-top: 30rpx;" v-if="type==2">
+				<h3 style="margin-right: 20rpx;">全部</h3>
+				<u-switch v-model="isSelf" asyncChange activeColor="#e52309" size="22"
+					@change="isSelfChange"></u-switch>
+				<h3 style="margin-left: 20rpx;">个人</h3>
+			</view>
 		</view>
-		<scroll-view class="listscroll"
-			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
-			scroll-y="true" :show-scrollbar="false" scroll-with-animation @scrolltolower="scrolltolower">
+		<scroll-view class="listscroll" scroll-y="true" :show-scrollbar="false" scroll-with-animation
+			@scrolltolower="scrolltolower">
 			<view style="padding: 20rpx 40rpx;">
 				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:15rpx ;">
 					<view class="list-item">
@@ -273,7 +275,7 @@
 															v-if="checkPermi([type==4?'ddpsdhcz':type==3?'ddpsqhcz':itemd.pickupStatus==1 ?'ddpsqhcz':'ddpsdhcz'])">
 															{{type==4?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
 														</view>
-									<!-- 					<view class="bu-l" style="margin-left: 20rpx;"
+														<!-- 					<view class="bu-l" style="margin-left: 20rpx;"
 															v-if="checkPermi(['ddpszfcz'])"
 															@click.stop="canceClick(itemd,false)">
 															作 废
@@ -301,7 +303,7 @@
 			<view class="bu-l" @click="pickupClick(null,true)">
 				批量取货
 			</view>
-	<!-- 		<view class="bu-l" @click="canceClick(null,true)">
+			<!-- 		<view class="bu-l" @click="canceClick(null,true)">
 				批量作废
 			</view> -->
 		</view>
@@ -604,6 +606,7 @@
 				latitude: '',
 				longitude: '',
 				isPointDelivery: false,
+				isSelf: false,
 				selectList: [],
 				selectListmFlag: false,
 				selectIdlist: [],
@@ -1440,6 +1443,30 @@
 					},
 				})
 			},
+			isSelfChange(e){
+				let that = this
+				uni.showModal({
+					content: e ? '确认搜索个人' : '确认搜索全部',
+					icon: 'none',
+					success(res) {
+						if (res.confirm) {
+							that.isSelf = e
+							that.orderquery.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryA.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryB.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryC.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryD.isSelf = that.isSelf ? 1 : ''
+							that.list = []
+							that.orderquery.pageNum = 1
+							that.orderqueryA.pageNum = 1
+							that.orderqueryB.pageNum = 1
+							that.orderqueryC.pageNum = 1
+							that.orderqueryD.pageNum = 1
+							that.fncapShoppingChildOrderList()
+						}
+					},
+				})
+			},
 			scrolltolowerselectList() {
 				console.log(54545);
 			},
@@ -1491,8 +1518,8 @@
 				this.fncapShoppingChildOrderList()
 			},
 			canceClick(item, flag = false) {
-				if(flag){
-					console.log('this.batchList',this.batchList);
+				if (flag) {
+					console.log('this.batchList', this.batchList);
 				}
 				this.apFlag = flag
 				this.tidyshowB = true
@@ -1711,10 +1738,21 @@
 </script>
 
 <style lang="scss" scoped>
+	.container {
+		display: flex;
+		flex-direction: column;
+		height: 93vh;
+	}
+
 	.listscroll {
 		margin-top: 20rpx;
-		height: calc(100vh - 350rpx);
+		flex: 1;
+		// height: calc(100vh - 350rpx);
 		overflow: auto;
+	}
+
+	::v-deep .u-popup {
+		flex: 0;
 	}
 
 	.reachListaascroll {

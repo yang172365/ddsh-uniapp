@@ -468,7 +468,7 @@ export function customServiceInStoreThreeList(params) {
 //**客户服务 - 作废操作  
 export function customServiceCance(data) {
 	return request({
-		url: '//bus/apShoppingChildOrder/customServiceCance',
+		url: '/bus/apShoppingChildOrder/customServiceCance',
 		method: 'post',
 		data
 	})
@@ -536,5 +536,13 @@ export function getFansOrderList(params) {
 		url: '/bus/my/getFansOrderList',
 		method: 'get',
 		params
+	})
+}
+// **中转订单 - 确认到货操作
+export function confirmArrivalGoods(data) {
+	return request({
+		url: '/bus/apShoppingChildOrder/confirmArrivalGoods',
+		method: 'post',
+		data
 	})
 }

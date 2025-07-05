@@ -217,11 +217,15 @@
 													</view>
 												</view>
 											</view>
-											<view class="bu-list"
-												v-if="checkPermi(['shddzzwzqh']) && type==4">
+											<view class="bu-list" v-if="checkPermi(['shddzzwzqh','shddzzdhcz'])">
 												<!-- <view class="bu-list"> -->
-												<view class="bu-l" @click.stop="positionChange(itemd)">
+												<view class="bu-l" @click.stop="positionChange(itemd,false)"
+													v-if="checkPermi(['shddzzwzqh'])">
 													位置切换
+												</view>
+												<view class="bu-l" @click.stop="positionChange(itemd,true)"
+													v-if="checkPermi(['shddzzdhcz'])">
+													到 货
 												</view>
 											</view>
 										</view>
@@ -259,7 +263,7 @@
 		</u-popup>
 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
 			<view class="tidyboxB">
-				<h4 style="margin-bottom: 10rpx;">位置切换：位置输入(可以为空)</h4>
+				<h4 style="margin-bottom: 10rpx;">{{!arrivedFlag?'位置切换：位置输入(可以为空)':'到货位置：位置输入(可以为空)'}}</h4>
 				<u--textarea style="margin-bottom: 30rpx;" v-model="tidyUp.tidyUpRemarkvalue"
 					placeholder="请输入放置位置"></u--textarea>
 				<view class="subtitle" @click="subClick">
@@ -276,7 +280,8 @@
 		orderTransferList,
 		orderTransferTwoList,
 		orderTransferThreeList,
-		changeOptPosition
+		changeOptPosition,
+		confirmArrivalGoods
 	} from "@/api/system/userOrder"
 	import orderfilteringbut from "../orderProcessingA/orderfiltering.vue"
 	export default {
@@ -393,7 +398,8 @@
 				},
 				stype: '',
 				merchantLineIdList: [],
-				merchantLineId: ''
+				merchantLineId: '',
+				arrivedFlag: false
 			}
 		},
 		onLoad(op) {
@@ -611,7 +617,8 @@
 			},
 			todetail(item) {
 				this.$tab.navigateTo(
-					'/pages/orderProcessingA/detail?childOrderId=' + item.childOrderId + '&orderType=1' +'&indextype=1000'
+					'/pages/orderProcessingA/detail?childOrderId=' + item.childOrderId + '&orderType=1' +
+					'&indextype=1000'
 				);
 			},
 			tidyclose() {
@@ -643,13 +650,24 @@
 				this.tidyshowC = true
 			},
 			subClick() {
-				changeOptPosition({
-					merchantLineId: this.merchantLineId,
-					optPosition: this.tidyUp.tidyUpRemarkvalue
-				}).then(res => {
+				let api = !this.arrivedFlag ? changeOptPosition : confirmArrivalGoods
+				let query;
+				if (!this.arrivedFlag) {
+					query = {
+						merchantLineId: this.merchantLineId,
+						optPosition: this.tidyUp.tidyUpRemarkvalue
+					}
+				} else {
+					query = {
+						merchantLineIdList: [this.merchantLineId],
+						optPosition: this.tidyUp.tidyUpRemarkvalue
+					}
+
+				}
+				api(query).then(res => {
 					if (res.code == 200) {
 						uni.showToast({
-							title: '切换成功',
+							title: !this.arrivedFlag ? '切换成功' : '确认到货成功',
 							icon: "none"
 						})
 						this.tidyshowB = false
@@ -661,6 +679,11 @@
 						this.orderqueryC.pageNum = 1
 						this.orderqueryD.pageNum = 1
 						this.fncapShoppingChildOrderList()
+					} else {
+						uni.showToast({
+							title: res.message,
+							icon: "none"
+						})
 					}
 				})
 			},
@@ -821,7 +844,8 @@
 					}
 				}, 200);
 			},
-			positionChange(itemd) {
+			positionChange(itemd, flag) {
+				this.arrivedFlag = flag
 				this.tidyUp.tidyUpRemarkvalue = itemd.nextOptPosition
 				this.merchantLineId = itemd.merchantLineId
 				this.tidyshowB = true

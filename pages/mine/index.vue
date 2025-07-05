@@ -104,7 +104,7 @@
 
 					// })
 					// return
-
+					this.$tab.navigateTo('/pages/mine/fans/FansList')
 				} else if (id == 2) {
 					console.log(1234444);
 					this.$tab.navigateTo('/pages/mine/Distribution/index')
