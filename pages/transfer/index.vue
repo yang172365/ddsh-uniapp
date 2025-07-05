@@ -11,9 +11,8 @@
 				<h3 style="margin-left: 20rpx;">个人</h3>
 			</view>
 		</view>
-		<scroll-view class="listscroll"
-			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
-			scroll-y="true" :show-scrollbar="false" scroll-with-animation @scrolltolower="scrolltolower">
+		<scroll-view class="listscroll" scroll-y="true" :show-scrollbar="false" scroll-with-animation
+			@scrolltolower="scrolltolower">
 			<view style="padding: 20rpx 40rpx;">
 				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 					<view class="list-item">
@@ -225,13 +224,21 @@
 											</view>
 											<view class="bu-list" v-if="checkPermi(['shddzzwzqh','shddzzdhcz'])">
 												<!-- <view class="bu-list"> -->
-												<view class="bu-l" @click.stop="positionChange(itemd,false)"
-													v-if="checkPermi(['shddzzwzqh'])">
-													位置切换
-												</view>
-												<view class="bu-l" @click.stop="positionChange(itemd,true)"
-													v-if="checkPermi(['shddzzdhcz'])">
-													到 货
+												<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
+													v-if="type!=100" @change="checkboxChange">
+													<u-checkbox activeColor="#e52309"
+														:customStyle="{marginBottom: '8px'}">
+													</u-checkbox>
+												</u-checkbox-group>
+												<view style="display: flex;align-items: center;">
+													<view class="bu-l" @click.stop="positionChange(itemd,false)"
+														v-if="checkPermi(['shddzzwzqh'])">
+														位置切换
+													</view>
+													<view class="bu-l" @click.stop="positionChange(itemd,true)"
+														v-if="checkPermi(['shddzzdhcz'])" style="margin-left: 20rpx;">
+														到 货
+													</view>
 												</view>
 											</view>
 										</view>
@@ -249,6 +256,14 @@
 				</view>
 			</view>
 		</scroll-view>
+		<view class="listButton" v-if="checkPermi(['shddzzdhcz']) && batchList.length">
+			<view class="bu-l" @click="positionChange(null,true)">
+				批量到货
+			</view>
+			<!-- 		<view class="bu-l" @click="canceClick(null,true)">
+				批量作废
+			</view> -->
+		</view>
 		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
 			<view class="tidyboxA">
 				<h3>配送商户筛选</h3>
@@ -406,7 +421,8 @@
 				merchantLineIdList: [],
 				merchantLineId: '',
 				arrivedFlag: false,
-				isSelf:false
+				isSelf: false,
+				itemdFlag: false
 			}
 		},
 		onLoad(op) {
@@ -622,7 +638,7 @@
 					'arrFlag'
 				])
 			},
-			isSelfChange(e){
+			isSelfChange(e) {
 				let that = this
 				uni.showModal({
 					content: e ? '确认搜索个人' : '确认搜索全部',
@@ -651,6 +667,27 @@
 					'/pages/orderProcessingA/detail?childOrderId=' + item.childOrderId + '&orderType=1' +
 					'&indextype=1000'
 				);
+			},
+			checkboxChange() {
+				this.$nextTick(() => {
+					this.batchList = []
+					let type = this.type
+					this.list.forEach(item => {
+						item.goodsList && item.goodsList.forEach(itema => {
+							itema.reachList && itema.reachList.forEach(itemb => {
+								itemb.reachLista && itemb.reachLista.forEach(itemc => {
+									if (itemc.checkboxValue?.length) {
+										this.batchList.push({
+											merchantLineId: itemc
+												.merchantLineId,
+										})
+									}
+								})
+							})
+						})
+					})
+					console.log('this.batchList', this.batchList);
+				})
 			},
 			tidyclose() {
 				this.tidyshow = false
@@ -689,12 +726,19 @@
 						optPosition: this.tidyUp.tidyUpRemarkvalue
 					}
 				} else {
+					let merchantLineIdList = []
+					if (!this.itemdFlag) {
+						this.batchList.forEach(item => {
+							merchantLineIdList.push(item.merchantLineId)
+						})
+					}
 					query = {
-						merchantLineIdList: [this.merchantLineId],
+						merchantLineIdList: this.itemdFlag ? [this.merchantLineId] : merchantLineIdList,
 						optPosition: this.tidyUp.tidyUpRemarkvalue
 					}
 
 				}
+				
 				api(query).then(res => {
 					if (res.code == 200) {
 						uni.showToast({
@@ -704,6 +748,7 @@
 						this.tidyshowB = false
 						this.tidyUp.tidyUpRemarkvalue = ''
 						this.list = []
+						this.batchList=[]
 						this.orderquery.pageNum = 1
 						this.orderqueryA.pageNum = 1
 						this.orderqueryB.pageNum = 1
@@ -877,8 +922,13 @@
 			},
 			positionChange(itemd, flag) {
 				this.arrivedFlag = flag
-				this.tidyUp.tidyUpRemarkvalue = itemd.nextOptPosition
-				this.merchantLineId = itemd.merchantLineId
+				if (itemd) {
+					this.tidyUp.tidyUpRemarkvalue = itemd.nextOptPosition
+					this.merchantLineId = itemd.merchantLineId
+					this.itemdFlag = true
+				} else {
+					this.itemdFlag = false
+				}
 				this.tidyshowB = true
 			},
 			findsu(data) {
@@ -898,15 +948,18 @@
 		flex-direction: column;
 		height: 93vh;
 	}
+
 	.listscroll {
 		margin-top: 20rpx;
 		flex: 1;
 		// height: calc(100vh - 350rpx);
 		overflow: auto;
 	}
+
 	::v-deep .u-popup {
 		flex: 0;
 	}
+
 	.reachListaascroll {
 		max-height: 80vh;
 		overflow: auto;

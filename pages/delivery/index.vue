@@ -259,7 +259,7 @@
 													</view>
 												</view>
 												<view class="bu-list"
-													v-if=" checkPermi(['ddpsdhcz','ddpsqhcz']) && (type==100?stype==itemd.pickupStatus: (itemd.pickupStatus==1 || itemd.pickupStatus==2))">
+													v-if=" checkPermi(['ddpsdhcz','ddpsqhcz']) ">
 													<!-- <view class="bu-list"> -->
 													<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
 														v-if="type!=100" @change="checkboxChange">
@@ -301,7 +301,7 @@
 		</scroll-view>
 		<view class="listButton" v-if="checkPermi(['ddpsqhcz']) && batchList.length">
 			<view class="bu-l" @click="pickupClick(null,true)">
-				批量取货
+				{{type==4?'批量到货':'批量取货'}}
 			</view>
 			<!-- 		<view class="bu-l" @click="canceClick(null,true)">
 				批量作废
@@ -637,10 +637,10 @@
 					title = '历史配送订单信息查看';
 					break;
 				case '3':
-					title = '取货(当日)';
+					title = '取货';
 					break;
 				case '4':
-					title = '到货(当日)';
+					title = '到货';
 					break;
 				case '100':
 					title = '配送信息';
@@ -1303,6 +1303,7 @@
 						if (this.type == 100) {
 							this.fncarriveFiveList()
 						} else {
+							this.batchList=[]
 							this.tidyshowB = false
 							this.tidyUp.tidyUpRemarkvalue = ''
 							this.list = []
@@ -1568,6 +1569,7 @@
 										that.fncarriveFiveList()
 									} else {
 										that.list = []
+										that.batchList=[]
 										that.orderquery.pageNum = 1
 										that.orderqueryA.pageNum = 1
 										that.orderqueryB.pageNum = 1

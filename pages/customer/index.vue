@@ -759,6 +759,7 @@
 						this.tidyshowB = false
 						this.tidyUp.tidyUpRemarkvalue = ''
 						this.list = []
+						this.batchList=[]
 						this.orderquery.pageNum = 1
 						this.orderqueryA.pageNum = 1
 						this.orderqueryB.pageNum = 1

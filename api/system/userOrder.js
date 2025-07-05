@@ -394,11 +394,11 @@ export function orderTransferThreeList(params) {
 	})
 }
 // **订单中转（到货） 位置切换
-export function changeOptPosition(params) {
+export function changeOptPosition(data) {
 	return request({
 		url: '/bus/apShoppingChildOrder/changeOptPosition',
-		method: 'get',
-		params
+		method: 'post',
+		data
 	})
 }
 // ****客户服务（分拣/入库） 1-当日   2- 待处理  3 - 历史 
