@@ -1,9 +1,15 @@
 <template>
-	<view class="">
+	<view class="container">
 		<view class="top-bu" v-if="type!=100">
 			<u-button type="warning" text="配送商户筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
 				color='#ff7f00'></u-button>
 			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
+			<view style="display: flex;margin-top: 30rpx;" v-if="type==2">
+				<h3 style="margin-right: 20rpx;">全部</h3>
+				<u-switch v-model="isSelf" asyncChange activeColor="#e52309" size="22"
+					@change="isSelfChange"></u-switch>
+				<h3 style="margin-left: 20rpx;">个人</h3>
+			</view>
 		</view>
 		<scroll-view class="listscroll"
 			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
@@ -399,7 +405,8 @@
 				stype: '',
 				merchantLineIdList: [],
 				merchantLineId: '',
-				arrivedFlag: false
+				arrivedFlag: false,
+				isSelf:false
 			}
 		},
 		onLoad(op) {
@@ -614,6 +621,30 @@
 				]['reachList'][indexB][
 					'arrFlag'
 				])
+			},
+			isSelfChange(e){
+				let that = this
+				uni.showModal({
+					content: e ? '确认搜索个人' : '确认搜索全部',
+					icon: 'none',
+					success(res) {
+						if (res.confirm) {
+							that.isSelf = e
+							that.orderquery.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryA.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryB.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryC.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryD.isSelf = that.isSelf ? 1 : ''
+							that.list = []
+							that.orderquery.pageNum = 1
+							that.orderqueryA.pageNum = 1
+							that.orderqueryB.pageNum = 1
+							that.orderqueryC.pageNum = 1
+							that.orderqueryD.pageNum = 1
+							that.fncapShoppingChildOrderList()
+						}
+					},
+				})
 			},
 			todetail(item) {
 				this.$tab.navigateTo(
@@ -862,12 +893,20 @@
 </script>
 
 <style lang="scss" scoped>
+	.container {
+		display: flex;
+		flex-direction: column;
+		height: 93vh;
+	}
 	.listscroll {
 		margin-top: 20rpx;
-		height: calc(100vh - 350rpx);
+		flex: 1;
+		// height: calc(100vh - 350rpx);
 		overflow: auto;
 	}
-
+	::v-deep .u-popup {
+		flex: 0;
+	}
 	.reachListaascroll {
 		max-height: 80vh;
 		overflow: auto;

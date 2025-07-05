@@ -1,5 +1,5 @@
 <template>
-	<view class="">
+	<view class="container">
 		<view class="top-bu">
 			<u-button type="warning" text="商户筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
 				color='#ff7f00'></u-button>
@@ -8,10 +8,15 @@
 			<u-button color='#ff7f00' v-if="checkPermi(['khfwhxcz']) && [3, 4, 7, 8, 11, 12].includes(type*1)"
 				type="warning" text="核 销" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"></u-button>
 			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
+			<view style="display: flex;margin-top: 30rpx;" v-if="type>=5 && type<=8">
+				<h3 style="margin-right: 20rpx;">全部</h3>
+				<u-switch v-model="isSelf" asyncChange activeColor="#e52309" size="22"
+					@change="isSelfChange"></u-switch>
+				<h3 style="margin-left: 20rpx;">个人</h3>
+			</view>
 		</view>
-		<scroll-view class="listscroll"
-			:style="{ height:type==100?'calc(100vh - 50rpx)': batchList.length ? 'calc(100vh - 350rpx)' : 'calc(100vh - 230rpx)' }"
-			scroll-y="true" :show-scrollbar="false" scroll-with-animation @scrolltolower="scrolltolower">
+		<scroll-view class="listscroll" scroll-y="true" :show-scrollbar="false" scroll-with-animation
+			@scrolltolower="scrolltolower">
 			<view style="padding: 20rpx 40rpx;">
 				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 					<view class="list-item">
@@ -31,8 +36,8 @@
 							</view>
 						</view>
 					</view>
-					<scroll-view class="goodscroll" style="padding: 0 10rpx;background-color:#F59A23;" scroll-y="true" :show-scrollbar="false" scroll-with-animation
-						@scrolltolower="goodsscrolltolower(index)"
+					<scroll-view class="goodscroll" style="padding: 0 10rpx;background-color:#F59A23;" scroll-y="true"
+						:show-scrollbar="false" scroll-with-animation @scrolltolower="goodsscrolltolower(index)"
 						v-if="item.arrFlag && (type == 1 || type == 5 || type == 9)">
 						<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
 							<view class="list-itema" @click="arrClickA(index,indexa,itema)">
@@ -62,9 +67,9 @@
 									</view>
 								</view>
 							</view>
-							<scroll-view class="goodscroll" scroll-y="true" :show-scrollbar="false" style="padding: 0 10rpx;background-color:#FFB75E;"
-								scroll-with-animation @scrolltolower="goodsscrolltolowerA(index,indexa)"
-								v-if="itema.arrFlag ">
+							<scroll-view class="goodscroll" scroll-y="true" :show-scrollbar="false"
+								style="padding: 0 10rpx;background-color:#FFB75E;" scroll-with-animation
+								@scrolltolower="goodsscrolltolowerA(index,indexa)" v-if="itema.arrFlag ">
 								<view class="lista-arrived" v-for="(itemd,indexd) in itema.reachList" :key="indexd"
 									@click="todetail(itemd)">
 									<view class="cardtop"></view>
@@ -253,7 +258,6 @@
 				</view>
 			</view>
 		</scroll-view>
-
 		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
 			<view class="tidyboxA">
 				<h3>{{ddtype==1?'商户筛选':'小区筛选'}}</h3>
@@ -401,7 +405,7 @@
 				shoppingOrderId: '',
 				childOrderId: '',
 				tidyshowFlag: false,
-
+				isSelf: false,
 			}
 		},
 		filters: {
@@ -655,6 +659,30 @@
 				]['reachList'][indexB][
 					'arrFlag'
 				])
+			},
+			isSelfChange(e) {
+				let that = this
+				uni.showModal({
+					content: e ? '确认搜索个人' : '确认搜索全部',
+					icon: 'none',
+					success(res) {
+						if (res.confirm) {
+							that.isSelf = e
+							that.orderquery.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryA.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryB.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryC.isSelf = that.isSelf ? 1 : ''
+							that.orderqueryD.isSelf = that.isSelf ? 1 : ''
+							that.list = []
+							that.orderquery.pageNum = 1
+							that.orderqueryA.pageNum = 1
+							that.orderqueryB.pageNum = 1
+							that.orderqueryC.pageNum = 1
+							that.orderqueryD.pageNum = 1
+							that.fncapShoppingChildOrderList()
+						}
+					},
+				})
 			},
 			todetail(item) {
 				if (this.type == 1 || this.type == 5 || this.type == 9) {
@@ -990,10 +1018,21 @@
 </script>
 
 <style lang="scss" scoped>
+	.container {
+		display: flex;
+		flex-direction: column;
+		height: 93vh;
+	}
+
 	.listscroll {
 		margin-top: 20rpx;
-		height: calc(100vh - 350rpx);
+		// height: calc(100vh - 350rpx);
+		flex: 1;
 		overflow: auto;
+	}
+
+	::v-deep .u-popup {
+		flex: 0;
 	}
 
 	.goodscroll {
