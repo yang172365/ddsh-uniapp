@@ -146,7 +146,7 @@
 							查看配送信息
 						</view>
 						<view class="bu-l" @click.stop="cargoClick(info,3)"
-							v-if="checkPermi(indextype==5? ['shddqhfhcz']:['shddfhfhcz']) &&  orderType!=7 && indextype!=1000 && !info.realDeliveryTime && !info.cancelOrderTime">
+							v-if="checkPermi(indextype==5? ['shddqhfhcz']:['shddfhfhcz'])">
 							发 货
 						</view>
 					</view>
@@ -313,7 +313,7 @@
 									</view>
 									<view class="bu-list" v-if="orderType!=7">
 										<view class="bu-l"
-											v-if="checkPermi(indextype==5? ['shddqhlhcz']:['shddfhlhcz']) && item.tidyUpStatus==1 && !item.cancelOrderTime && indextype!=1000"
+											v-if="checkPermi(indextype==5? ['shddqhlhcz']:['shddfhlhcz'])"
 											@click.stop="cargoClick(item,1)">
 											理 货
 										</view>

@@ -1271,17 +1271,20 @@
 			subClick() {
 				let queryList = []
 				if (this.arrFlag) {
-					queryList = [{
+					console.log(1);
+					queryList = {
 						merchantLineIdList: this.merchantLineIdList,
 						optPosition: this.tidyUp.tidyUpRemarkvalue
-					}]
+					}
 				} else {
 					if (!this.apFlag) {
+						console.log(2);
 						queryList = [{
 							childOrderId: this.tidyUp.childOrderId,
 							optPosition: this.tidyUp.tidyUpRemarkvalue,
 						}]
 					} else {
+						console.log(3);
 						this.specsIdList.forEach(item => {
 							item.optPosition = this.tidyUp.tidyUpRemarkvalue
 						})
@@ -1313,6 +1316,7 @@
 						}
 					}
 				})
+			
 			},
 			reset() {
 				this.selectList = []

@@ -297,7 +297,7 @@
 									</u-checkbox-group>
 									<view class="" style="display: flex;">
 										<view class="bu-l"
-											v-if="checkPermi(type==5?['shddqhfhcz']:['shddfhfhcz']) && !itema.realDeliveryTime && !itema.cancelOrderTime"
+											v-if="checkPermi(type==5?['shddqhfhcz']:['shddfhfhcz']) "
 											@click.stop="cargoClick(itema,3)">
 											发 货
 										</view>
@@ -459,10 +459,10 @@
 						</view>
 						<view class="bu-list" v-if="checkPermi(['shddcllhcz','shddcllhzfcz'])">
 							<view class="bu-l" @click.stop="cargoClick(item,1)"
-								v-if="checkPermi(['shddcllhcz']) && item.tidyUpStatus==1 && !item.cancelOrderTime">
+								v-if="checkPermi(['shddcllhcz'])">
 								理 货
 							</view>
-							<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)"
+							<view class="bu-l" @click.stop="cargoClick(item,2)"
 								v-if="checkPermi(['shddcllhzfcz'])">
 								{{item.cancelOrderTime?'已作废': '作 废'}}
 							</view>

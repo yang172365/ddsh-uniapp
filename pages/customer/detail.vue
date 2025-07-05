@@ -262,7 +262,7 @@
 										查看配送信息
 									</view>
 									<view class="bu-l" @click.stop="positionChange(info,1)"
-										v-if="checkPermi([[1,5,9].includes(indextype)?'khfwrkcz':[2,6,10].includes(indextype)?'khfwfjcz':'khfwhxrkcz']) &&  (info.merchantOrderState==4 || info.merchantOrderState==30)">
+										v-if="checkPermi([[1,5,9].includes(indextype)?'khfwrkcz':[2,6,10].includes(indextype)?'khfwfjcz':'khfwhxrkcz']) ">
 										入 库
 									</view>
 								</view>
@@ -562,13 +562,11 @@
 		      return this.checkPermi([permiKey]) && this.batchList.length;
 		    },
 		    showSortCompleteButton() {
-		      return this.infoList.length && 
-		             this.infoList[0]?.orderStatus === 21 && 
+		      return this.infoList.length  && 
 		             this.checkPermi(['khfwfjcz']);
 		    },
 		    showVerifyButton() {
-		      return this.infoList.length && 
-		             [3,4].includes(this.infoList[0]?.orderStatus) && 
+		      return this.infoList.length  && 
 		             this.checkPermi(['khfwhxcz']);
 		    }
 		  },

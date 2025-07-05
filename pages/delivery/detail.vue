@@ -14,7 +14,7 @@
 								</view>
 							</view>
 							<view class="bu-l"
-								v-if=" checkPermi(['ddpsqhcz','ddpsdhcz']) && (info.pickupStatus==1 ||info.pickupStatus==2) "
+								v-if=" checkPermi(['ddpsqhcz','ddpsdhcz']) "
 								@click.stop="pickupClick">
 								{{info.pickupStatus==1?'取 货':'到 货'}}
 							</view>
