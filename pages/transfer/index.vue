@@ -231,12 +231,15 @@
 													</u-checkbox>
 												</u-checkbox-group>
 												<view style="display: flex;align-items: center;">
+													<view class="bu-l" @click.stop="fncgetMerchantLineDetail(itemd)">
+														查看配送信息
+													</view>
 													<view class="bu-l" @click.stop="positionChange(itemd,false)"
-														v-if="checkPermi(['shddzzwzqh'])">
+														v-if="checkPermi(['shddzzwzqh'])" style="margin-left: 10rpx;">
 														位置切换
 													</view>
 													<view class="bu-l" @click.stop="positionChange(itemd,true)"
-														v-if="checkPermi(['shddzzdhcz'])" style="margin-left: 20rpx;">
+														v-if="checkPermi(['shddzzdhcz'])" style="margin-left: 10rpx;">
 														到 货
 													</view>
 												</view>
@@ -264,7 +267,7 @@
 				批量作废
 			</view> -->
 		</view>
-		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
+		<u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
 			<view class="tidyboxA">
 				<h3>配送商户筛选</h3>
 				<u--form labelPosition="left" :model="query" ref="uForm">
@@ -292,6 +295,19 @@
 				</view>
 			</view>
 		</u-popup>
+		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
+			<view class="tidyboxC">
+				<view class="resMsgscroll">
+					<view v-for="(item,index) in resMsg" :key="index" class="resMsgbox" :style="{border:item.merchantLineId==rmerchantLineId?'1px solid red':''}">
+						<view v-for="(itema,indexa) in item.line" :key="indexa" :style="{ color: itema.status  ? '#17a2b8' : '' }">
+							{{itema.val}}
+							<view class="dottedline" v-if="itema.status">
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</u-popup>
 	</view>
 </template>
 
@@ -302,7 +318,8 @@
 		orderTransferTwoList,
 		orderTransferThreeList,
 		changeOptPosition,
-		confirmArrivalGoods
+		confirmArrivalGoods,
+		getMerchantLineDetail
 	} from "@/api/system/userOrder"
 	import orderfilteringbut from "../orderProcessingA/orderfiltering.vue"
 	export default {
@@ -317,7 +334,7 @@
 				tidyshow: false,
 				tidyshowA: false,
 				tidyshowB: false,
-				tidyshowC: false,
+				tidyshowC:false,
 				tidyshowD: false,
 				type: '',
 				query: {
@@ -422,7 +439,9 @@
 				merchantLineId: '',
 				arrivedFlag: false,
 				isSelf: false,
-				itemdFlag: false
+				itemdFlag: false,
+				resMsg:'',
+				rmerchantLineId:''
 			}
 		},
 		onLoad(op) {
@@ -693,8 +712,8 @@
 				this.tidyshow = false
 			},
 			tidycloseA() {
-				this.show = false
 				this.tidyshowA = false
+				this.seleFlag = false
 			},
 			tidycloseB() {
 				this.tidyshowB = false
@@ -702,7 +721,6 @@
 			},
 			tidycloseC() {
 				this.tidyshowC = false
-				this.seleFlag = false
 			},
 			tidycloseD() {
 				this.tidyshowD = false
@@ -715,7 +733,7 @@
 			fulterClick(ddtype) {
 				this.ddtype = ddtype
 				this.qnum = ''
-				this.tidyshowC = true
+				this.tidyshowA = true
 			},
 			subClick() {
 				let api = !this.arrivedFlag ? changeOptPosition : confirmArrivalGoods
@@ -738,7 +756,7 @@
 					}
 
 				}
-				
+
 				api(query).then(res => {
 					if (res.code == 200) {
 						uni.showToast({
@@ -748,7 +766,7 @@
 						this.tidyshowB = false
 						this.tidyUp.tidyUpRemarkvalue = ''
 						this.list = []
-						this.batchList=[]
+						this.batchList = []
 						this.orderquery.pageNum = 1
 						this.orderqueryA.pageNum = 1
 						this.orderqueryB.pageNum = 1
@@ -765,7 +783,7 @@
 			},
 			reset() {
 				this.query.deliveryMerchantName = ''
-				this.tidyshowC = false
+				this.tidyshowA = false
 				this.list = []
 				this.orderquery.pageNum = 1
 				this.orderqueryA.pageNum = 1
@@ -775,7 +793,7 @@
 				this.fncapShoppingChildOrderList()
 			},
 			filterRoute() {
-				this.tidyshowC = false
+				this.tidyshowA = false
 				this.list = []
 				this.orderquery.pageNum = 1
 				this.orderqueryA.pageNum = 1
@@ -783,8 +801,6 @@
 				this.orderqueryC.pageNum = 1
 				this.orderqueryD.pageNum = 1
 				this.fncapShoppingChildOrderList()
-				// this.tidyshowC = false
-				// this.tidyshowA = true
 			},
 			handlePhone(Phone) {
 				if (!Phone) {
@@ -937,6 +953,30 @@
 					...data
 				}
 				this.fncapShoppingChildOrderList()
+			},
+			fncgetMerchantLineDetail(item){
+				this.rmerchantLineId=item.merchantLineId
+				getMerchantLineDetail({
+					childOrderId: item.childOrderId,
+				}).then(res => {
+					console.log('res', res);
+					this.tidyshowC = true
+					res.data.forEach(item => {
+						item.line = []
+						item.lineList.forEach(itema => {
+							item.line.push({
+								val: itema
+							})
+						})
+						if (item.line.length > 5 && item.statusMessage) {
+							item.line.splice(5, 0, {
+								val: item.statusMessage,
+								status:1
+							});
+						}
+					})
+					this.resMsg = res.data
+				})
 			}
 		}
 	}
@@ -1174,7 +1214,7 @@
 					color: white;
 					font-size: 26rpx;
 					font-size: 500;
-					padding: 15rpx 30rpx;
+					padding: 15rpx 20rpx;
 					background-color: #e52309;
 					border-radius: 20rpx;
 				}
@@ -1569,6 +1609,48 @@
 			line-height: 68rpx;
 			font-weight: 600;
 			margin: auto;
+		}
+	}
+	.tidyboxC {
+		padding: 20rpx 30rpx;
+		box-sizing: border-box;
+		width: 80vw;
+		min-height: 40rpx;
+		height: auto;
+
+		.bu-l {
+			color: white;
+			font-size: 26rpx;
+			font-size: 500;
+			background-color: #e52309;
+			border-radius: 30rpx;
+			margin-right: 20rpx;
+			text-align: center;
+			height: 80rpx;
+			width: 150rpx;
+			line-height: 80rpx;
+			margin-top: 20rpx;
+		}
+
+		.resMsgscroll {
+			max-height: 70vh;
+			height: auto;
+			overflow-y: auto;
+			padding: 0 5rpx;
+			.resMsgbox {
+				padding: 20rpx 30rpx;
+				// border: 1rpx solid red;
+				box-shadow:  0 4rpx 8rpx rgba(0, 0, 0, 0.7);
+				border-radius: 20rpx;
+				margin-bottom: 20rpx;
+				color: #666;
+				font-size: 30rpx;
+				.dottedline{
+					border-top: 1px dashed #000;
+					width: 100%;
+					height: 0;
+				}
+			}
 		}
 	}
 

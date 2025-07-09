@@ -269,9 +269,13 @@
 														</u-checkbox>
 													</u-checkbox-group>
 													<view style="display: flex;align-items: center;">
+														<view class="bu-l" @click.stop="fncgetMerchantLineDetail(itemd)">
+															查看配送信息
+														</view>
 														<view class="bu-l"
 															@click.stop="type==4 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
 															:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}"
+															style="margin-left: 10rpx;"
 															v-if="checkPermi([type==4?'ddpsdhcz':type==3?'ddpsqhcz':itemd.pickupStatus==1 ?'ddpsqhcz':'ddpsdhcz'])">
 															{{type==4?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
 														</view>
@@ -466,6 +470,19 @@
 				</view>
 			</view>
 		</u-popup>
+		<u-popup :show="tidyshowD" @close="tidycloseD" @open="tidyopenD" mode="center" :round="20">
+			<view class="tidyboxC">
+				<view class="resMsgscroll">
+					<view v-for="(item,index) in resMsg" :key="index" class="resMsgbox" :style="{border:item.merchantLineId==rmerchantLineId?'1px solid red':''}">
+						<view v-for="(itema,indexa) in item.line" :key="indexa" :style="{ color: itema.status  ? '#17a2b8' : '' }">
+							{{itema.val}}
+							<view class="dottedline" v-if="itema.status">
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</u-popup>
 		<u-picker :show="show" ref="uPicker" keyName="label" :defaultIndex="[0]" :loading="loading" :columns="columns"
 			@confirm="confirm" @change="changeHandler" @cancel="show=false"></u-picker>
 		<u-calendar :show="calendarshow" mode="range" @confirm="calendarconfirm" @close="calendarclose"></u-calendar>
@@ -501,7 +518,8 @@
 		arriveFiveList,
 		pickUpGoods,
 		arriveGoods,
-		deliveryGoodsCance
+		deliveryGoodsCance,
+		getMerchantLineDetail
 	} from "@/api/system/userOrder"
 	import {
 		getDicts,
@@ -622,7 +640,9 @@
 				stype: '',
 				merchantLineIdList: [],
 				arrFlag: false,
-				apFlag: false
+				apFlag: false,
+				resMsg:'',
+				rmerchantLineId:''
 			}
 		},
 		onLoad(op) {
@@ -1738,6 +1758,30 @@
 					...data
 				}
 				this.fncapShoppingChildOrderList()
+			},
+			fncgetMerchantLineDetail(item){
+				this.rmerchantLineId=item.merchantLineId
+				getMerchantLineDetail({
+					childOrderId: item.childOrderId,
+				}).then(res => {
+					console.log('res', res);
+					this.tidyshowD = true
+					res.data.forEach(item => {
+						item.line = []
+						item.lineList.forEach(itema => {
+							item.line.push({
+								val: itema
+							})
+						})
+						if (item.line.length > 5 && item.statusMessage) {
+							item.line.splice(5, 0, {
+								val: item.statusMessage,
+								status:1
+							});
+						}
+					})
+					this.resMsg = res.data
+				})
 			}
 		}
 	}
@@ -2332,6 +2376,48 @@
 			line-height: 68rpx;
 			font-weight: 600;
 			margin: auto;
+		}
+	}
+	.tidyboxC {
+		padding: 20rpx 30rpx;
+		box-sizing: border-box;
+		width: 80vw;
+		min-height: 40rpx;
+		height: auto;
+
+		.bu-l {
+			color: white;
+			font-size: 26rpx;
+			font-size: 500;
+			background-color: #e52309;
+			border-radius: 30rpx;
+			margin-right: 20rpx;
+			text-align: center;
+			height: 80rpx;
+			width: 150rpx;
+			line-height: 80rpx;
+			margin-top: 20rpx;
+		}
+
+		.resMsgscroll {
+			max-height: 70vh;
+			height: auto;
+			overflow-y: auto;
+			padding: 0 5rpx;
+			.resMsgbox {
+				padding: 20rpx 30rpx;
+				// border: 1rpx solid red;
+				box-shadow:  0 4rpx 8rpx rgba(0, 0, 0, 0.7);
+				border-radius: 20rpx;
+				margin-bottom: 20rpx;
+				color: #666;
+				font-size: 30rpx;
+				.dottedline{
+					border-top: 1px dashed #000;
+					width: 100%;
+					height: 0;
+				}
+			}
 		}
 	}
 

@@ -98,6 +98,7 @@ const user = {
 						commit('SET_PERMISSIONS', res.permissions)
 						commit('SET_SYSUSERCLASSVO', res.sysUserClassVo)
 					} else {
+						commit('SET_PERMISSIONS', res.permissions)
 						commit('SET_ROLES', ['ROLE_DEFAULT'])
 					}
 					// console.log(res.roles, 'sss', res.permissions)
