@@ -147,7 +147,6 @@
 						</view>
 						<view class="bu-l" @click.stop="cargoClick(info,3)"
 							v-if="checkPermi(indextype==5? ['shddqhfhcz']:['shddfhfhcz']) &&  orderType!=7 && indextype!=1000 && !info.realDeliveryTime && !info.cancelOrderTime">
-							>
 							发 货
 						</view>
 					</view>

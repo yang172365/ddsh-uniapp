@@ -258,8 +258,7 @@
 														</view>
 													</view>
 												</view>
-												<view class="bu-list"
-													v-if=" checkPermi(['ddpsdhcz','ddpsqhcz']) ">
+												<view class="bu-list" v-if=" checkPermi(['ddpsdhcz','ddpsqhcz']) ">
 													<!-- <view class="bu-list"> -->
 													<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
 														v-if="type!=100" @change="checkboxChange">
@@ -269,7 +268,8 @@
 														</u-checkbox>
 													</u-checkbox-group>
 													<view style="display: flex;align-items: center;">
-														<view class="bu-l" @click.stop="fncgetMerchantLineDetail(itemd)">
+														<view class="bu-l"
+															@click.stop="fncgetMerchantLineDetail(itemd)">
 															查看配送信息
 														</view>
 														<view class="bu-l"
@@ -277,7 +277,7 @@
 															:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}"
 															style="margin-left: 10rpx;"
 															v-if="checkPermi([type==4?'ddpsdhcz':type==3?'ddpsqhcz':itemd.pickupStatus==1 ?'ddpsqhcz':'ddpsdhcz'])">
-															{{type==4?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
+															{{type==4 ?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
 														</view>
 														<!-- 					<view class="bu-l" style="margin-left: 20rpx;"
 															v-if="checkPermi(['ddpszfcz'])"
@@ -473,9 +473,21 @@
 		<u-popup :show="tidyshowD" @close="tidycloseD" @open="tidyopenD" mode="center" :round="20">
 			<view class="tidyboxC">
 				<view class="resMsgscroll">
-					<view v-for="(item,index) in resMsg" :key="index" class="resMsgbox" :style="{border:item.merchantLineId==rmerchantLineId?'1px solid red':''}">
-						<view v-for="(itema,indexa) in item.line" :key="indexa" :style="{ color: itema.status  ? '#17a2b8' : '' }">
-							{{itema.val}}
+					<view v-for="(item,index) in resMsg" :key="index" class="resMsgbox"
+						:style="{border:item.merchantLineId==rmerchantLineId?'1px solid red':''}">
+						<view v-for="(itema,indexa) in item.line" :key="indexa"
+							:style="{ color: itema.status  ? '#17a2b8' : '' }">
+							<view class="valbox">
+								<view class="">
+									{{itema.val}}
+									<span class="" v-if="item.merchantLineId==rmerchantLineId && itema.status">
+										(当前位置)
+									</span>
+								</view>
+								<view class="valImg" v-if="item.merchantLineId==rmerchantLineId && itema.status">
+									<image src="/static/images/dqwz.png" mode=""></image>
+								</view>
+							</view>
 							<view class="dottedline" v-if="itema.status">
 							</view>
 						</view>
@@ -641,8 +653,8 @@
 				merchantLineIdList: [],
 				arrFlag: false,
 				apFlag: false,
-				resMsg:'',
-				rmerchantLineId:''
+				resMsg: '',
+				rmerchantLineId: ''
 			}
 		},
 		onLoad(op) {
@@ -1323,7 +1335,7 @@
 						if (this.type == 100) {
 							this.fncarriveFiveList()
 						} else {
-							this.batchList=[]
+							this.batchList = []
 							this.tidyshowB = false
 							this.tidyUp.tidyUpRemarkvalue = ''
 							this.list = []
@@ -1337,7 +1349,7 @@
 						}
 					}
 				})
-			
+
 			},
 			reset() {
 				this.selectList = []
@@ -1468,7 +1480,7 @@
 					},
 				})
 			},
-			isSelfChange(e){
+			isSelfChange(e) {
 				let that = this
 				uni.showModal({
 					content: e ? '确认搜索个人' : '确认搜索全部',
@@ -1589,7 +1601,7 @@
 										that.fncarriveFiveList()
 									} else {
 										that.list = []
-										that.batchList=[]
+										that.batchList = []
 										that.orderquery.pageNum = 1
 										that.orderqueryA.pageNum = 1
 										that.orderqueryB.pageNum = 1
@@ -1759,8 +1771,8 @@
 				}
 				this.fncapShoppingChildOrderList()
 			},
-			fncgetMerchantLineDetail(item){
-				this.rmerchantLineId=item.merchantLineId
+			fncgetMerchantLineDetail(item) {
+				this.rmerchantLineId = item.merchantLineId
 				getMerchantLineDetail({
 					childOrderId: item.childOrderId,
 				}).then(res => {
@@ -1776,7 +1788,7 @@
 						if (item.line.length > 5 && item.statusMessage) {
 							item.line.splice(5, 0, {
 								val: item.statusMessage,
-								status:1
+								status: 1
 							});
 						}
 					})
@@ -2378,6 +2390,7 @@
 			margin: auto;
 		}
 	}
+
 	.tidyboxC {
 		padding: 20rpx 30rpx;
 		box-sizing: border-box;
@@ -2400,19 +2413,36 @@
 		}
 
 		.resMsgscroll {
-			max-height: 70vh;
+			max-height: 85vh;
 			height: auto;
 			overflow-y: auto;
 			padding: 0 5rpx;
+
 			.resMsgbox {
 				padding: 20rpx 30rpx;
 				// border: 1rpx solid red;
-				box-shadow:  0 4rpx 8rpx rgba(0, 0, 0, 0.7);
+				box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.7);
 				border-radius: 20rpx;
 				margin-bottom: 20rpx;
 				color: #666;
 				font-size: 30rpx;
-				.dottedline{
+				.valbox{
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					span{
+						color: red;
+					}
+					.valImg{
+						width: 60rpx;
+						height: 60rpx;
+						image{
+							width: 100%;
+							height: 100%;
+						}
+					}
+				}
+				.dottedline {
 					border-top: 1px dashed #000;
 					width: 100%;
 					height: 0;

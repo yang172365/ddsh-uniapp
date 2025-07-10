@@ -238,9 +238,9 @@
 														v-if="checkPermi(['shddzzwzqh'])" style="margin-left: 10rpx;">
 														位置切换
 													</view>
-													<view class="bu-l" @click.stop="positionChange(itemd,true)"
-														v-if="checkPermi(['shddzzdhcz'])" style="margin-left: 10rpx;">
-														到 货
+													<view class="bu-l" @click.stop="positionChange(itemd,true)" 
+														v-if="checkPermi(['shddzzdhcz']) && type!=4" style="margin-left: 10rpx;">
+														确认到货
 													</view>
 												</view>
 											</view>
@@ -298,9 +298,21 @@
 		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
 			<view class="tidyboxC">
 				<view class="resMsgscroll">
-					<view v-for="(item,index) in resMsg" :key="index" class="resMsgbox" :style="{border:item.merchantLineId==rmerchantLineId?'1px solid red':''}">
-						<view v-for="(itema,indexa) in item.line" :key="indexa" :style="{ color: itema.status  ? '#17a2b8' : '' }">
-							{{itema.val}}
+					<view v-for="(item,index) in resMsg" :key="index" class="resMsgbox"
+						:style="{border:item.merchantLineId==rmerchantLineId?'1px solid red':''}">
+						<view v-for="(itema,indexa) in item.line" :key="indexa"
+							:style="{ color: itema.status  ? '#17a2b8' : '' }">
+							<view class="valbox">
+								<view class="">
+									{{itema.val}}
+									<span class="" v-if="item.merchantLineId==rmerchantLineId && itema.status">
+										(当前位置)
+									</span>
+								</view>
+								<view class="valImg" v-if="item.merchantLineId==rmerchantLineId && itema.status">
+									<image src="/static/images/dqwz.png" mode=""></image>
+								</view>
+							</view>
 							<view class="dottedline" v-if="itema.status">
 							</view>
 						</view>
@@ -334,7 +346,7 @@
 				tidyshow: false,
 				tidyshowA: false,
 				tidyshowB: false,
-				tidyshowC:false,
+				tidyshowC: false,
 				tidyshowD: false,
 				type: '',
 				query: {
@@ -440,8 +452,8 @@
 				arrivedFlag: false,
 				isSelf: false,
 				itemdFlag: false,
-				resMsg:'',
-				rmerchantLineId:''
+				resMsg: '',
+				rmerchantLineId: ''
 			}
 		},
 		onLoad(op) {
@@ -954,8 +966,8 @@
 				}
 				this.fncapShoppingChildOrderList()
 			},
-			fncgetMerchantLineDetail(item){
-				this.rmerchantLineId=item.merchantLineId
+			fncgetMerchantLineDetail(item) {
+				this.rmerchantLineId = item.merchantLineId
 				getMerchantLineDetail({
 					childOrderId: item.childOrderId,
 				}).then(res => {
@@ -971,7 +983,7 @@
 						if (item.line.length > 5 && item.statusMessage) {
 							item.line.splice(5, 0, {
 								val: item.statusMessage,
-								status:1
+								status: 1
 							});
 						}
 					})
@@ -1214,7 +1226,7 @@
 					color: white;
 					font-size: 26rpx;
 					font-size: 500;
-					padding: 15rpx 20rpx;
+					padding: 15rpx 10rpx;
 					background-color: #e52309;
 					border-radius: 20rpx;
 				}
@@ -1611,6 +1623,7 @@
 			margin: auto;
 		}
 	}
+
 	.tidyboxC {
 		padding: 20rpx 30rpx;
 		box-sizing: border-box;
@@ -1633,19 +1646,36 @@
 		}
 
 		.resMsgscroll {
-			max-height: 70vh;
+			max-height: 85vh;
 			height: auto;
 			overflow-y: auto;
 			padding: 0 5rpx;
+
 			.resMsgbox {
 				padding: 20rpx 30rpx;
 				// border: 1rpx solid red;
-				box-shadow:  0 4rpx 8rpx rgba(0, 0, 0, 0.7);
+				box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.7);
 				border-radius: 20rpx;
 				margin-bottom: 20rpx;
 				color: #666;
 				font-size: 30rpx;
-				.dottedline{
+				.valbox{
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					span{
+						color: red;
+					}
+					.valImg{
+						width: 60rpx;
+						height: 60rpx;
+						image{
+							width: 100%;
+							height: 100%;
+						}
+					}
+				}
+				.dottedline {
 					border-top: 1px dashed #000;
 					width: 100%;
 					height: 0;

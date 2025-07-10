@@ -259,16 +259,49 @@
 					scanType: ['qrCode'],
 					onlyFromCamera: true, // 只允许从相机扫码
 					success: (res) => {
-						let resultmerchantLineId = JSON.parse(res.result).shoppingOrderId
-						const firstKey = Object.keys(JSON.parse(res.result))[0];
-						if (firstKey == 'shoppingOrderId') {
-							that.Writequery.shoppingOrderId = resultmerchantLineId
-						} else {
-							uni.showToast({
-								title: '该订单不支持当前操作',
-								icon: 'none'
-							})
+						// let resultmerchantLineId = JSON.parse(res.result).shoppingOrderId
+						function parseAndValidateResult(resultStr) {
+							let data = null;
+							try {
+								data = JSON.parse(resultStr);
+							} catch (e) {
+								uni.showToast({
+									title: '无效二维码',
+									icon: 'none'
+								})
+								throw new Error('JSON 格式错误');
+							}
+
+							const requiredFields = ['pocketNumber', 'orderNum', 'selDay'];
+							const missingFields = requiredFields.filter(field => !(field in data));
+							if (missingFields.length > 0) {
+								uni.showToast({
+									title: '无效二维码',
+									icon: 'none'
+								})
+								throw new Error(`缺少字段：${missingFields.join(', ')}`);
+							}
+							return data;
 						}
+						try {
+							const result = parseAndValidateResult(res.result);
+							console.log('解析成功：', result);
+							this.Writequery.orderNum = result.orderNum
+							this.Writequery.pocketNumber = result.pocketNumber
+							this.Writequery.selDay = result.selDay
+							this.defaultDateMultiple = [result.selDay]
+						} catch (err) {
+							console.error('解析失败：', err.message);
+						}
+						// const firstKey = Object.keys(JSON.parse(res.result))[0];
+						// if (firstKey == 'shoppingOrderId') {
+						// 	that.Writequery.shoppingOrderId = resultmerchantLineId
+						// } else {
+						// 	uni.showToast({
+						// 		title: '该订单不支持当前操作',
+						// 		icon: 'none'
+						// 	})
+						// }
 						// that.$tab.navigateTo(
 						// 	'/pages/delivery/index?type=' + 100 + '&latitude=' +
 						// 	that.latitude + '&longitude=' +
@@ -284,6 +317,9 @@
 						});
 					},
 				});
+
+
+
 			},
 		}
 	}

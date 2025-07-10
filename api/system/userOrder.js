@@ -508,7 +508,7 @@ export function customServiceWriteOffTwoList(params) {
 // @@生成我的分销二维码（商家端）
 export function myDistributionCode(params) {
 	return request({
-		url: '/bus/my/myDistributionCode',
+		url: '/bus/my/myDistributionCode/' + params,
 		method: 'get',
 		responseType: 'arraybuffer',
 		params
