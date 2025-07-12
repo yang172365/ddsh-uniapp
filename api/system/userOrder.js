@@ -546,3 +546,11 @@ export function confirmArrivalGoods(data) {
 		data
 	})
 }
+// @@我的佣金（商家端）
+export function getCommissionList(params) {
+	return request({
+		url: '/bus/my/getCommissionList',
+		method: 'get',
+		params
+	})
+}

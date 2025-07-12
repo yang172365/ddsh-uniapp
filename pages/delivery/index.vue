@@ -261,9 +261,9 @@
 												<view class="bu-list" v-if=" checkPermi(['ddpsdhcz','ddpsqhcz']) ">
 													<!-- <view class="bu-list"> -->
 													<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
-														v-if="type!=100" @change="checkboxChange">
+														v-if="type!=2" @change="checkboxChange">
 														<u-checkbox activeColor="#e52309"
-															:disabled="type==4 && itemd.pickupStatus!=2"
+															:disabled="(type==4 || stype==2)&& itemd.pickupStatus!=2"
 															:customStyle="{marginBottom: '8px'}">
 														</u-checkbox>
 													</u-checkbox-group>
@@ -273,11 +273,11 @@
 															查看配送信息
 														</view>
 														<view class="bu-l"
-															@click.stop="type==4 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
-															:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}"
+															@click.stop="type==4 || stype==2? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
+															:style="{backgroundColor:(type==4 || stype==2) && itemd.pickupStatus!=2?'#ccc':''}"
 															style="margin-left: 10rpx;"
-															v-if="checkPermi([type==4?'ddpsdhcz':type==3?'ddpsqhcz':itemd.pickupStatus==1 ?'ddpsqhcz':'ddpsdhcz'])">
-															{{type==4 ?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
+															v-if="checkPermi([type==4?'ddpsdhcz':type==3?'ddpsqhcz':itemd.pickupStatus==1 ?'ddpsqhcz':'ddpsdhcz']) && type!=2">
+															{{type==4 || stype==2?'到 货':type==3 ||type==1 ||  stype==1?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
 														</view>
 														<!-- 					<view class="bu-l" style="margin-left: 20rpx;"
 															v-if="checkPermi(['ddpszfcz'])"

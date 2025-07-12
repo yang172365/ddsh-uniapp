@@ -106,9 +106,10 @@
 					// return
 					this.$tab.navigateTo('/pages/mine/fans/FansList')
 				} else if (id == 2) {
-					console.log(1234444);
 					this.$tab.navigateTo('/pages/mine/Distribution/index')
-				} else if (id !== 4) {
+				} else if (id == 3) {
+					this.$tab.navigateTo('/pages/mine/commission/index')
+				}else if (id !== 4) {
 					this.$modal.showToast('模块建设中~')
 					return
 				}

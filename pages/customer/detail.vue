@@ -644,7 +644,7 @@
 				shoppingOrderId: op.shoppingOrderId,
 				childOrderId:op.childOrderId,
 				pageNum: 1,
-				pageSize: 30,
+				pageSize: 30
 			})
 			this.orderType = op.orderType
 
@@ -676,6 +676,9 @@
 				this.semiproduct = {}
 				this.batchList = []
 				this.specsIdList = []
+				if(this.op && this.op.orderType){
+					op.orderType=this.op.orderType
+				}
 				customServiceSortingThreeList(op).then(res => {
 					console.log('resres',res);
 					if (res.code == 200) {

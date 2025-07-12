@@ -53,42 +53,42 @@
 			},
 			rightClick(stype) {
 				let that = this
-				console.log('stype', stype);
-							this.$tab.navigateTo(
-								'/pages/delivery/index?type=' + 100 + '&latitude=' +
-								this.latitude + '&longitude=' +
-								this.longitude + '&childOrderId=' +
-								102751548068609 + '&stype=' +
-								stype
-							);
-				// uni.scanCode({
-				// 	scanType: ['qrCode'],
-				// 	onlyFromCamera: true, // 只允许从相机扫码
-				// 	success: (res) => {
-				// 		let resultmerchantLineId = JSON.parse(res.result).childOrderId
-				// 		const firstKey = Object.keys(JSON.parse(res.result))[0];
-				// 		if (firstKey == 'childOrderId') {
-				// 			that.$tab.navigateTo(
+				// console.log('stype', stype);
+				// 			this.$tab.navigateTo(
 				// 				'/pages/delivery/index?type=' + 100 + '&latitude=' +
-				// 				that.latitude + '&longitude=' +
-				// 				that.longitude + '&childOrderId=' +
-				// 				resultmerchantLineId + '&stype=' +
+				// 				this.latitude + '&longitude=' +
+				// 				this.longitude + '&childOrderId=' +
+				// 				102751548068609 + '&stype=' +
 				// 				stype
 				// 			);
-				// 		} else {
-				// 			uni.showToast({
-				// 				title: '该订单不支持当前操作',
-				// 				icon: 'none'
-				// 			})
-				// 		}
-				// 	},
-				// 	fail: (err) => {
-				// 		uni.showToast({
-				// 			title: "取消扫码",
-				// 			icon: "none",
-				// 		});
-				// 	},
-				// });
+				uni.scanCode({
+					scanType: ['qrCode'],
+					onlyFromCamera: true, // 只允许从相机扫码
+					success: (res) => {
+						let resultmerchantLineId = JSON.parse(res.result).childOrderId
+						const firstKey = Object.keys(JSON.parse(res.result))[0];
+						if (firstKey == 'childOrderId') {
+							that.$tab.navigateTo(
+								'/pages/delivery/index?type=' + 100 + '&latitude=' +
+								that.latitude + '&longitude=' +
+								that.longitude + '&childOrderId=' +
+								resultmerchantLineId + '&stype=' +
+								stype
+							);
+						} else {
+							uni.showToast({
+								title: '该订单不支持当前操作',
+								icon: 'none'
+							})
+						}
+					},
+					fail: (err) => {
+						uni.showToast({
+							title: "取消扫码",
+							icon: "none",
+						});
+					},
+				});
 			},
 			leftClick() {
 				uni.navigateBack({

@@ -460,7 +460,6 @@
 						<view class="bu-list" v-if="checkPermi(['shddcllhcz','shddcllhzfcz'])">
 							<view class="bu-l" @click.stop="cargoClick(item,1)"
 								v-if="checkPermi(['shddcllhcz']) && item.tidyUpStatus==1 && !item.cancelOrderTime">
-								>
 								理 货
 							</view>
 							<view class="bu-l" @click.stop="!item.cancelOrderTime && cargoClick(item,2)" v-if="checkPermi(['shddcllhzfcz'])">
