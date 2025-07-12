@@ -73,6 +73,12 @@
 						page: 'commission/index'
 					},
 					{
+						id: 5,
+						icon: 'icon-setting',
+						name: '我的优惠金卡',
+						page: 'discounted/index'
+					},
+					{
 						id: 4,
 						icon: 'icon-setting',
 						name: '我的身份',
@@ -109,7 +115,9 @@
 					this.$tab.navigateTo('/pages/mine/Distribution/index')
 				} else if (id == 3) {
 					this.$tab.navigateTo('/pages/mine/commission/index')
-				}else if (id !== 4) {
+				} else if (id == 5) {
+					this.$tab.navigateTo('/pages/mine/discounted/index')
+				} else if (id !== 4) {
 					this.$modal.showToast('模块建设中~')
 					return
 				}

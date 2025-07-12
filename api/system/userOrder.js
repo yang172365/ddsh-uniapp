@@ -554,3 +554,28 @@ export function getCommissionList(params) {
 		params
 	})
 }
+// @@我的优惠金卡 - 列表（商家端） 
+export function getMyDiscountGoldList(params) {
+	return request({
+		url: '/bus/my/getMyDiscountGoldList',
+		method: 'get',
+		params
+	})
+}
+// @@领取优惠金卡（商家端）  
+export function receiveDiscountGold(data) {
+	return request({
+		url: '/bus/discountGold/receiveDiscountGold',
+		method: 'post',
+		data
+	})
+}
+// @@我的优惠金卡 - 详情（商家端）
+export function getMyDiscountGoldCardDetail(params) {
+	return request({
+		url: '/bus/my/getMyDiscountGoldCardDetail',
+		method: 'get',
+		params
+	})
+}
+

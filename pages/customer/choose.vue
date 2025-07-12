@@ -81,7 +81,7 @@
  							console.log('resultchildOrderId2', resultchildOrderId);
  							that.$tab.navigateTo(
  								'/pages/customer/detail?childOrderId=' + resultchildOrderId +
- 								'&type=100'
+ 								'&type=100'+'&orderType=8'
  							);
  						} else {
  							uni.showToast({

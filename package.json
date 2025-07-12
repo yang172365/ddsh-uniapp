@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@uqrcode/js": "^4.0.7",
     "vconsole": "^3.15.1"
   }
 }
