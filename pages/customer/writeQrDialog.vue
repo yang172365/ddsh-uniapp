@@ -145,11 +145,13 @@
 				errMes: '',
 				errFlag: false,
 				tidyboxBFlag: false,
-				dFlag: true
+				dFlag: true,
+				inforow: {}
 			}
 		},
 		methods: {
 			init(row, flag = true) {
+				this.inforow = row
 				this.tidyshowA = true
 				this.dFlag = flag
 				if (row) {
@@ -285,30 +287,29 @@
 						}
 						try {
 							const result = parseAndValidateResult(res.result);
-							console.log('解析成功：', result);
-							this.Writequery.orderNum = result.orderNum
-							this.Writequery.pocketNumber = result.pocketNumber
-							this.Writequery.selDay = result.selDay
-							this.defaultDateMultiple = [result.selDay]
+							if (this.inforow.id) {
+								if (result.orderNum == this.inforow.orderNum && result.pocketNumber == this
+									.inforow
+									.pocketNumber && result.selDay == this.inforow.selDay) {
+									this.Writequery.orderNum = result.orderNum
+									this.Writequery.pocketNumber = result.pocketNumber
+									this.Writequery.selDay = result.selDay
+									this.defaultDateMultiple = [result.selDay]
+								} else {
+									uni.showToast({
+										title: '请扫描对应二维码',
+										icon: 'none'
+									})
+								}
+							} else {
+								this.Writequery.orderNum = result.orderNum
+								this.Writequery.pocketNumber = result.pocketNumber
+								this.Writequery.selDay = result.selDay
+								this.defaultDateMultiple = [result.selDay]
+							}
 						} catch (err) {
 							console.error('解析失败：', err.message);
 						}
-						// const firstKey = Object.keys(JSON.parse(res.result))[0];
-						// if (firstKey == 'shoppingOrderId') {
-						// 	that.Writequery.shoppingOrderId = resultmerchantLineId
-						// } else {
-						// 	uni.showToast({
-						// 		title: '该订单不支持当前操作',
-						// 		icon: 'none'
-						// 	})
-						// }
-						// that.$tab.navigateTo(
-						// 	'/pages/delivery/index?type=' + 100 + '&latitude=' +
-						// 	that.latitude + '&longitude=' +
-						// 	that.longitude + '&childOrderId=' +
-						// 	resultmerchantLineId + '&stype=' +
-						// 	stype
-						// );
 					},
 					fail: (err) => {
 						uni.showToast({
