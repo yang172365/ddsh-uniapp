@@ -94,33 +94,65 @@
 					</view>
 				</view>
 				<h3>使用详情</h3>
-				<view class="ditail-all">
-					<view class="ditail-box" v-for="(item,index) in DetailList" :key="item.id">
-						<view class="detailtitle">
-							订单号:{{item.orderCode}}
-						</view>
-						<view class="detailtitle">
-							下单时间:{{item.orderTime}}
-						</view>
-						<view class="detailtitle">
-							核销时间:{{item.writeOffTime}}
-						</view>
-						<view class="detailtitle">
-							优惠金:{{item.discountGold}}
-						</view>
-						<view class="detailtitle deflex">
-							<view class="">
-								佣金:{{item.commission}}
-							</view>
-							<view class="">
-								{{item.feeState==1?'已生效':'未生效'}}
+				<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation>
+					<view class="aaa" v-for="fans in DetailList" :key="fans.id">
+						<view class="cardbox">
+							<view class="cardtop"></view>
+							<view class="" style="padding:5rpx 25rpx;background-color: #eaeaea;">
+								<view class="infoboxa">
+									<view class="info-t">
+										<view class="">
+											订单号
+										</view>
+										<view class="">
+											{{fans.orderCode}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											下单时间
+										</view>
+										<view class="">
+											{{fans.orderTime}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											核销时间
+										</view>
+										<view class="">
+											{{fans.writeOffTime}}
+										</view>
+									</view>
+									<view class="info-t" style="color: #ff7b00">
+										<view class="">
+											优惠金
+										</view>
+										<view class="">
+											{{fans.discountGold}}
+										</view>
+									</view>
+									<view class="info-t" style="color: #ff7b00">
+										<view class="">
+											佣金
+										</view>
+										<view class="">
+											{{fans.commission }}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											{{fans.feeState==1?'已生效':'未生效'}}
+										</view>
+									</view>
+								</view>
 							</view>
 						</view>
 					</view>
 					<view class="ditail-empty" v-if="DetailList.length==0">
 						暂无使用记录
 					</view>
-				</view>
+				</scroll-view>
 			</view>
 		</u-popup>
 		<u-popup :show="tidyshowA" @close="tidyshowA=false" @open="tidyshowA=true" mode="center" :round="20">
@@ -139,28 +171,60 @@
 		<u-popup :show="tidyshowB" @close="tidyshowB=false" @open="tidyshowB=true" mode="center" :round="20">
 			<view class="tidybox" @click="tidyshowB=false">
 				<h3>流转详情</h3>
-				<view class="ditail-all">
-					<view class="ditail-box" v-for="(item,index) in DetailListA" :key="item.id">
-						<view class="detailtitle">
-							发放人:{{item.sendName}}
-						</view>
-						<view class="detailtitle">
-							发放人类型:{{item.sendPersonType==1?'用户':'客户'}}
-						</view>
-						<view class="detailtitle">
-							领取人:{{item.acceptName}}
-						</view>
-						<view class="detailtitle">
-							领取人类型:{{item.changePersonType==1?'用户':'客户'}}
-						</view>
-						<view class="detailtitle">
-							领取时间:{{item.createTime}}
+				<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation>
+					<view class="aaa" v-for="fans in DetailListA" :key="fans.id">
+						<view class="cardbox">
+							<view class="cardtop"></view>
+							<view class="" style="padding:5rpx 25rpx;background-color: #eaeaea;">
+								<view class="infoboxa">
+									<view class="info-t">
+										<view class="">
+											发放人
+										</view>
+										<view class="">
+											{{fans.sendName}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											发放人类型
+										</view>
+										<view class="">
+											{{fans.sendPersonType==1?'用户':'客户'}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											领取人
+										</view>
+										<view class="">
+											{{fans.acceptName}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											领取人类型
+										</view>
+										<view class="">
+											{{fans.changePersonType==1?'用户':'客户'}}
+										</view>
+									</view>
+									<view class="info-t">
+										<view class="">
+											领取时间
+										</view>
+										<view class="">
+											{{fans.createTime }}
+										</view>
+									</view>
+								</view>
+							</view>
 						</view>
 					</view>
-				</view>
-				<view class="ditail-empty" v-if="DetailListA.length==0">
-					暂无流转记录
-				</view>
+					<view class="ditail-empty" v-if="DetailListA.length==0">
+						暂无使用记录
+					</view>
+				</scroll-view>
 			</view>
 		</u-popup>
 	</view>
@@ -238,17 +302,19 @@
 					})
 				} else {
 					getDiscountGoldExchangeCode(query).then(res => {
-						console.log('res', res);
 						if (res.code == 200) {
 							this.tidyshowA = true
 							this.exchangeTitle = res.msg
-							var qr = new UQRCode();
-							qr.data = res.msg
-							qr.size = 200;
-							qr.make();
-							var canvasContext = uni.createCanvasContext('qrcode', this); // 如果是组件，this必须传入
-							qr.canvasContext = canvasContext;
-							qr.drawCanvas();
+							this.$nextTick(() => {
+								var qr = new UQRCode();
+								qr.data = res.msg
+								qr.size = 200;
+								qr.make();
+								var canvasContext = uni.createCanvasContext('qrcode',
+									this); // 如果是组件，this必须传入
+								qr.canvasContext = canvasContext;
+								qr.drawCanvas();
+							})
 						}
 					})
 				}
@@ -258,7 +324,7 @@
 					discountGoldCreateDetailId: item.id,
 					receiveTime: item.receiveTime
 				}
-				getMyDiscountGoldCardPathDetail(queryString).then(res => {
+				getMyDiscountGoldCardPathDetail(query).then(res => {
 					if (res.code == 200) {
 						this.tidyshowB = true
 						this.DetailListA = res.rows
@@ -368,6 +434,12 @@
 				padding-top: 20rpx;
 				font-size: 24rpx;
 			}
+
+			.ditail-empty {
+				padding-top: 60rpx;
+				text-align: center;
+				color: #ccc;
+			}
 		}
 
 	}
@@ -380,10 +452,10 @@
 		height: auto;
 
 		.copytitle {
-			padding: 20rpx 30rpx;
+			padding: 28rpx 30rpx;
 			background-color: #FA5151;
 			border-radius: 20rpx;
-			height: 50rpx;
+			// height: 50rpx;
 			color: white;
 		}
 	}

@@ -143,10 +143,8 @@
 					</view>
 				</view>
 				<view style="display: flex;justify-content: center;margin-top: 30rpx;">
-
 					<canvas id="qrcode" canvas-id="qrcode" style="width: 200px;height: 200px;"></canvas>
 				</view>
-
 			</view>
 		</u-popup>
 		<u-popup :show="tidyshowC" @close="tidyshowC=false" @open="tidyshowC=true" mode="center" :round="20">
@@ -245,7 +243,7 @@
 				discountGoldCreateId: '',
 				createName: '',
 				myDiscountInfo: {},
-				exchangeTitle:''
+				exchangeTitle: ''
 			}
 		},
 		onLoad() {
@@ -363,18 +361,60 @@
 							this.tidyshowB = true
 							this.tidyUpRemarkvalue = ''
 							this.exchangeTitle = res.msg
-							var qr = new UQRCode();
-							qr.data = res.msg
-							qr.size = 200;
-							qr.make();
-							var canvasContext = uni.createCanvasContext('qrcode', this); // 如果是组件，this必须传入
-							qr.canvasContext = canvasContext;
-							qr.drawCanvas();
+							this.$nextTick(() => {
+								var qr = new UQRCode();
+								qr.data = res.msg
+								qr.size = 200;
+								qr.make();
+								var canvasContext = uni.createCanvasContext('qrcode',
+									this); // 如果是组件，this必须传入
+								qr.canvasContext = canvasContext;
+								qr.drawCanvas();
+							})
 						}
 					})
 				}
 			},
 			scanClick() {
+				let that = this
+				uni.scanCode({
+					scanType: ['qrCode'],
+					onlyFromCamera: true, // 只允许从相机扫码
+					success: (res) => {
+						let resultmerchantLineId = '';
+						let firstKey = '';
+						try {
+							const parsed = JSON.parse(res.result);
+							if (parsed && parsed.msg) {
+								resultmerchantLineId = parsed.msg;
+							}
+							const keys = Object.keys(parsed || {});
+							firstKey = keys[1] || '';
+						} catch {
+							resultmerchantLineId = res.result;
+							firstKey = '';
+						}
+						receiveDiscountGold(resultmerchantLineId).then(res => {
+							if (res.code == 200) {
+								uni.showToast({
+									title: '兑换成功',
+									icon: 'none'
+								})
+								that.fansList = []
+								that.tidyUpRemarkvalue = ''
+								that.form.pageNum = 1
+								that.tidyshowB = false
+								that.fncgetMyDiscountGoldList()
+							}
+						})
+					},
+					fail: (err) => {
+						uni.showToast({
+							title: "取消扫码",
+							icon: "none",
+						});
+					},
+				});
 
 			},
 			scrolltolower() {
@@ -624,10 +664,10 @@
 		height: 600rpx;
 
 		.copytitle {
-			padding: 20rpx 30rpx;
+			padding: 28rpx 30rpx;
 			background-color: #FA5151;
 			border-radius: 20rpx;
-			height: 50rpx;
+			// height: 50rpx;
 			color: white;
 		}
 	}

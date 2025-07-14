@@ -605,7 +605,7 @@ export function getMyDiscountGoldCardPathDetail(params) {
 //获取优惠金分发兑换码
 export function getDiscountGoldGrantCode(params) {
 	return request({
-		url: `/bus/my/getDiscountGoldGrantCode`,
+		url: `/bus/discountGold/getDiscountGoldGrantCode`,
 		method: 'get',
 		params
 	})

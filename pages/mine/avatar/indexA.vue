@@ -43,6 +43,9 @@
 				<!-- <button type="primary reverse" @click="getImage" style='margin-top: 30rpx;'> 选择头像 </button> -->
 				<button type="warn" @click="getImageInfo" style='margin-top: 30rpx;'> 提交 </button>
 			</view>
+			<view class="">
+				<img :src="tempImg" alt="" />
+			</view>
 			<canvas canvas-id="myCanvas"
 				:style="'position:absolute;border: 1px solid red; width:'+imageW+'px;height:'+imageH+'px;top:-9999px;left:-9999px;'"></canvas>
 		</view>
@@ -114,7 +117,8 @@
 				cutB: SCREEN_WIDTH,
 				cutR: '100%',
 				qualityWidth: DRAW_IMAGE_W,
-				innerAspectRadio: DRAFG_MOVE_RATIO
+				innerAspectRadio: DRAFG_MOVE_RATIO,
+				tempImg:''
 			}
 		},
 		/**
@@ -154,7 +158,8 @@
 				uni.getImageInfo({
 					src: _this.imageSrc,
 					success: function success(res) {
-						IMG_RATIO = 1 / 1
+						console.log(res,'123124afawfawf')
+						IMG_RATIO = res.width / res.height
 						if (IMG_RATIO >= 1) {
 							IMG_REAL_W = SCREEN_WIDTH
 							IMG_REAL_H = SCREEN_WIDTH / IMG_RATIO
@@ -219,6 +224,7 @@
 						uni.hideLoading()
 					}
 				})
+			
 			},
 			// 拖动时候触发的touchStart事件
 			contentStartMove(e) {
@@ -285,31 +291,33 @@
 						success: function(res) {
 							console.log(123, res, 'res')
 							uni.hideLoading()
+							
 							let data = {
 								name: 'file',
 								filePath: res.tempFilePath
 							}
+							_this.tempImg=res.tempFilePath
 							// uploadAvatar(data).then(response => {
 							// 	console.log(123,data)
 							// 	// store.commit('SET_AVATAR', baseUrl + response.imgUrl)
 							// 	// uni.showToast({ title: "修改成功", icon: 'success' })
 							// 	// uni.navigateBack()
 							// })
-							uploadImgA(data).then(ress => {
-								console.log(ress);
-								if (ress.code == 200) {
-									uni.navigateBack({
-										delta: 1,
-										success: () => {
-											uni.$emit('refreshPreviousPage', {
-												data: ress
-											});
-										}
-									});
+							// uploadImgA(data).then(ress => {
+							// 	console.log(ress);
+							// 	if (ress.code == 200) {
+							// 		// uni.navigateBack({
+							// 		// 	delta: 1,
+							// 		// 	success: () => {
+							// 		// 		uni.$emit('refreshPreviousPage', {
+							// 		// 			data: ress
+							// 		// 		});
+							// 		// 	}
+							// 		// });
 									
 
-								}
-							})
+							// 	}
+							// })
 						}
 					})
 				})
