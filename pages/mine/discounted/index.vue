@@ -61,7 +61,7 @@
 									数量
 								</view>
 								<view class="">
-									{{fans.cnt}}
+									{{showSearch==1? fans.cnt +'/'+fans.sum:fans.cnt}}
 								</view>
 							</view>
 							<view class="info-t">
@@ -134,6 +134,34 @@
 				</view>
 			</view>
 		</u-popup>
+		<u-popup :show="tidyshowB" @close="tidyshowB=false" @open="tidyshowB=true" mode="center" :round="20">
+			<view class="tidyshowB">
+				<view style="display: flex;justify-content: space-between;">
+					<view style="width: 400rpx;word-break: break-all;">兑换码:{{exchangeTitle}}</view>
+					<view class="copytitle" @click="copyClick">
+						复制
+					</view>
+				</view>
+				<view style="display: flex;justify-content: center;margin-top: 30rpx;">
+
+					<canvas id="qrcode" canvas-id="qrcode" style="width: 200px;height: 200px;"></canvas>
+				</view>
+
+			</view>
+		</u-popup>
+		<u-popup :show="tidyshowC" @close="tidyshowC=false" @open="tidyshowC=true" mode="center" :round="20">
+			<view class="tidyboxA">
+				{{createName}},佣金详情
+				<view style="display: flex;justify-content: space-between;">
+					<view class="">
+						平台佣金{{myDiscountInfo.discountGoldPlatformRate+'%'}}
+					</view>
+					<view class="">
+						奖励佣金{{myDiscountInfo.discountGoldRewardRate+'%'}}
+					</view>
+				</view>
+			</view>
+		</u-popup>
 		<u-calendar :show="calendarShow" :defaultDate="defaultDateMultiple" :minDate="minDate" :maxDate="maxDate"
 			:monthNum="50" :mode="mode" @confirm="calendarconfirm" @close="calendarclose" :closeOnClickOverlay="true"
 			:allowSameDay="true"></u-calendar>
@@ -143,7 +171,9 @@
 <script>
 	import {
 		getMyDiscountGoldList,
-		receiveDiscountGold
+		receiveDiscountGold,
+		getDiscountGoldGrantCode,
+		myDiscountGoldCommission
 	} from "@/api/system/userOrder"
 	import UQRCode from '@uqrcode/js';
 	const d = new Date()
@@ -169,6 +199,8 @@
 				},
 				tidyshow: false,
 				tidyshowA: false,
+				tidyshowB: false,
+				tidyshowC: false,
 				calendarShow: false,
 				defaultDateMultiple: [],
 				minDate: `${year-2}-${1}-${1}`,
@@ -210,72 +242,19 @@
 						text: '佣金'
 					},
 				],
-				discountGoldCreateId: ''
+				discountGoldCreateId: '',
+				createName: '',
+				myDiscountInfo: {},
+				exchangeTitle:''
 			}
 		},
 		onLoad() {
 			this.fncgetMyDiscountGoldList()
-			// this.$nextTick(()=>{
-
-			// var qr = new UQRCode();
-			// qr.data = 'res.msg'
-			// qr.size = 200;
-			// qr.make();
-			// var canvasContext = uni.createCanvasContext('qrcode', this); // 如果是组件，this必须传入
-			// qr.canvasContext = canvasContext;
-			// qr.drawCanvas();
-			// console.log(444);
-			// })
 		},
 		methods: {
 			fncgetMyDiscountGoldList() {
 				getMyDiscountGoldList(this.form).then(res => {
 					this.fansList = this.fansList.concat(res.rows)
-					// this.fansList = [{
-					// 	acceptName: null,
-					// 	cnt: 1,
-					// 	createName: "4.1测试",
-					// 	discountGoldCreateId: 44,
-					// 	discountGoldFaceValue: 50,
-					// 	discountGoldPrice: 10,
-					// 	id: 20,
-					// 	receiveTime: "2025-05-27 10:08:55",
-					// 	sum: null,
-					// 	superiorName: "admin2",
-					// }, {
-					// 	acceptName: null,
-					// 	cnt: 2,
-					// 	createName: "4.2测试",
-					// 	discountGoldCreateId: 45,
-					// 	discountGoldFaceValue: 300,
-					// 	discountGoldPrice: 60,
-					// 	id: 24,
-					// 	receiveTime: "2025-07-11 17:45:53",
-					// 	sum: null,
-					// 	superiorName: "admin2",
-					// }, {
-					// 	acceptName: null,
-					// 	cnt: 1,
-					// 	createName: "4.2.1测试",
-					// 	discountGoldCreateId: 46,
-					// 	discountGoldFaceValue: 1000,
-					// 	discountGoldPrice: 100,
-					// 	id: 22,
-					// 	receiveTime: "2025-06-01 12:10:48",
-					// 	sum: null,
-					// 	superiorName: "admin2",
-					// }, {
-					// 	acceptName: null,
-					// 	cnt: 3,
-					// 	createName: "0516",
-					// 	discountGoldCreateId: 49,
-					// 	discountGoldFaceValue: 2500,
-					// 	discountGoldPrice: 500,
-					// 	id: 23,
-					// 	receiveTime: "2025-07-12 11:06:17",
-					// 	sum: null,
-					// 	superiorName: "admin2",
-					// }]
 					this.alltotal = res.total
 				})
 			},
@@ -374,19 +353,37 @@
 						}
 					})
 				} else {
-
+					let query = {
+						discountGoldCreateId: this.discountGoldCreateId,
+						grantCnt: this.tidyUpRemarkvalue
+					}
+					getDiscountGoldGrantCode(query).then(res => {
+						if (res.code == 200) {
+							this.tidyshow = false
+							this.tidyshowB = true
+							this.tidyUpRemarkvalue = ''
+							this.exchangeTitle = res.msg
+							var qr = new UQRCode();
+							qr.data = res.msg
+							qr.size = 200;
+							qr.make();
+							var canvasContext = uni.createCanvasContext('qrcode', this); // 如果是组件，this必须传入
+							qr.canvasContext = canvasContext;
+							qr.drawCanvas();
+						}
+					})
 				}
 			},
 			scanClick() {
 
 			},
 			scrolltolower() {
-				// if (this.fansList.length < this.alltotal) {
-				// 	this.form.pageNum++
-				// 	this.fncgetMyDiscountGoldList()
-				// } else {
-				// 	this.mFlag = true
-				// }
+				if (this.fansList.length < this.alltotal) {
+					this.form.pageNum++
+					this.fncgetMyDiscountGoldList()
+				} else {
+					this.mFlag = true
+				}
 			},
 			handlebuClick(id, item) {
 				if (id == 1) {
@@ -396,12 +393,33 @@
 							.discountGoldFaceValue
 					})
 				} else if (id == 2) {
-					// this.discountGoldCreateId = item.discountGoldCreateId
-					// this.buid = 2
-					// this.tidyshow = true
+					this.discountGoldCreateId = item.discountGoldCreateId
+					this.buid = 2
+					this.tidyshowA = true
 				} else {
-
+					this.createName = item.createName
+					let myquery = {
+						discountGoldCreateId: item.discountGoldCreateId
+					}
+					myDiscountGoldCommission(myquery).then(res => {
+						console.log(res);
+						if (res.code == 200) {
+							this.tidyshowC = true
+							this.myDiscountInfo = res.data
+						}
+					})
 				}
+			},
+			copyClick() {
+				uni.setClipboardData({
+					data: this.exchangeTitle,
+					success: function() {
+						uni.showToast({
+							title: '复制成功',
+							icon: 'none'
+						})
+					}
+				})
 			}
 		}
 	}
@@ -596,6 +614,21 @@
 			font-weight: 600;
 			float: right;
 			// margin: auto;
+		}
+	}
+
+	.tidyshowB {
+		padding: 50rpx 40rpx;
+		box-sizing: border-box;
+		width: 80vw;
+		height: 600rpx;
+
+		.copytitle {
+			padding: 20rpx 30rpx;
+			background-color: #FA5151;
+			border-radius: 20rpx;
+			height: 50rpx;
+			color: white;
 		}
 	}
 

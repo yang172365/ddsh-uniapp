@@ -578,4 +578,45 @@ export function getMyDiscountGoldCardDetail(params) {
 		params
 	})
 }
+// 查询我的优惠金卡使用详情
+export function getMyDiscountGoldCardUseDetail(params) {
+	return request({
+		url: '/bus/my/getMyDiscountGoldCardUseDetail',
+		method: 'get',
+		params
+	})
+}
+//获取优惠金卡兑换码
+export function getDiscountGoldExchangeCode(params) {
+	return request({
+		url: `/bus/my/getDiscountGoldExchangeCode`,
+		method: 'get',
+		params
+	})
+}
+//查询已经被分发优惠金卡的流转记录
+export function getMyDiscountGoldCardPathDetail(params) {
+	return request({
+		url: `/bus/my/getMyDiscountGoldCardPathDetail`,
+		method: 'get',
+		params
+	})
+}
+//获取优惠金分发兑换码
+export function getDiscountGoldGrantCode(params) {
+	return request({
+		url: `/bus/my/getDiscountGoldGrantCode`,
+		method: 'get',
+		params
+	})
+}
+//查询我的优惠金卡佣金
+export function myDiscountGoldCommission(params) {
+	return request({
+		url: `/bus/my/myDiscountGoldCommission`  ,
+		method: 'get',
+		params
+	})
+}
+
 

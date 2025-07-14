@@ -18,6 +18,12 @@
 					<view class="iconfont icon-setting" style="font-size: 50rpx;"></view>
 				</view>
 			</view>
+			<view class="user-list">
+				<view v-for="item in userList" :key="item.id" @click="changeMe(item.url)">
+					<view>{{item.data}}</view>
+					<text>{{item.text}}</text>
+				</view>
+			</view>
 		</view>
 
 		<view class="content-section">
@@ -84,7 +90,13 @@
 						name: '我的身份',
 						page: 'identity/index'
 					}
-				]
+				],
+				userList: [{
+					id: 4,
+					text: '优惠金卡',
+					data: 0,
+					url: '/pages/discountGoldCard/index'
+				}, ]
 			}
 		},
 		mounted() {
@@ -120,8 +132,9 @@
 				} else if (id !== 4) {
 					this.$modal.showToast('模块建设中~')
 					return
+				} else {
+					this.$tab.navigateTo('/pages/mine/' + page)
 				}
-				this.$tab.navigateTo('/pages/mine/' + page)
 			},
 			handleLogout() {
 				this.$modal.confirm('确定退出登录吗？').then(() => {
@@ -130,7 +143,12 @@
 						this.$tab.reLaunch('/pages/login')
 					})
 				})
-			}
+			},
+			changeMe(url) {
+				console.log('url', url);
+			},
+			changCoupomn() {},
+			changFans() {}
 		}
 	}
 </script>
@@ -184,6 +202,25 @@
 				.u_twxt {
 					color: #ccc;
 					line-height: 60rpx;
+				}
+			}
+			.user-list,
+			.user-data {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				// margin: 30rpx 0;
+				padding: 20rpx 30rpx;
+			
+				>view {
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+			
+					text {
+						font-weight: 700;
+						margin: 6rpx;
+					}
 				}
 			}
 		}

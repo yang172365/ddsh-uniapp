@@ -219,7 +219,7 @@
 					if (res.code == 200) {
 						this.fansList = this.fansList.concat(res.rows)
 						this.alltotal = res.total
-						this.user.num = this.allTotal
+						this.user.num = this.alltotal
 						this.user.income = res.rows && res.rows.length ? res.rows[0].allIncome : 0
 					}
 				})
