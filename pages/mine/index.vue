@@ -32,13 +32,15 @@
 				<view v-for="item in menuList" :key="item.id" class="list-cell list-cell-arrow"
 					@click="handleToEditInfo(item.page, item.id)">
 					<view class="menu-item-box">
-						<view class="iconfont menu-icon" :class="item.icon"></view>
+						<image :src="item.icon" ></image>
+						<!-- <view class="iconfont menu-icon" :class="item.icon"></view> -->
 						<view>{{item.name}}</view>
 					</view>
 				</view>
 				<view class="list-cell list-cell-arrow" @click="handleLogout">
 					<view class="menu-item-box">
-						<view class="iconfont menu-icon icon-setting"></view>
+						<image src="/static/images/tcdl.png" mode=""></image>
+						<!-- <view class="iconfont menu-icon icon-setting"></view> -->
 						<view>退出登录</view>
 					</view>
 				</view>
@@ -53,6 +55,9 @@
 	import {
 		getFansList,
 	} from "@/api/system/bus"
+	import {
+		getCustomerInfo,
+	} from "@/api/system/userOrder"
 	export default {
 		data() {
 			return {
@@ -60,33 +65,34 @@
 				phonenumber: this.$store.state.user.userData.phonenumber || '',
 				avatar: this.$store.state.user.userData.avatar ? config.baseUrl + this.$store.state.user.userData.avatar :
 					'/static/profile.jpg',
-				menuList: [{
-						id: 1,
-						icon: 'icon-user',
-						name: '我的粉丝',
-						page: 'fans/index'
-					},
+				menuList: [
+					// {
+					// 	id: 1,
+					// 	icon: 'icon-user',
+					// 	name: '我的粉丝',
+					// 	page: 'fans/index'
+					// },
 					{
 						id: 2,
-						icon: 'icon-setting',
+						icon: '/static/images/wdewm.png',
 						name: '我的二维码',
 						page: 'qrCode/index'
 					},
 					{
 						id: 3,
-						icon: 'icon-setting',
+						icon: '/static/images/wdyj.png',
 						name: '我的佣金',
 						page: 'commission/index'
 					},
-					{
-						id: 5,
-						icon: 'icon-setting',
-						name: '我的优惠金卡',
-						page: 'discounted/index'
-					},
+					// {
+					// 	id: 5,
+					// 	icon: 'icon-setting',
+					// 	name: '我的优惠金卡',
+					// 	page: 'discounted/index'
+					// },
 					{
 						id: 4,
-						icon: 'icon-setting',
+						icon: '/static/images/wdsf.png',
 						name: '我的身份',
 						page: 'identity/index'
 					}
@@ -95,13 +101,27 @@
 					id: 4,
 					text: '优惠金卡',
 					data: 0,
-					url: '/pages/discountGoldCard/index'
-				}, ]
+					url: '/pages/mine/discounted/index'
+				},{
+					id: 5,
+					text: '粉丝数量',
+					data: 0,
+					url: '/pages/mine/fans/FansList'
+				} ]
 			}
 		},
 		mounted() {
 			this.$store.dispatch('GetUserClass').then(res => {
 				console.log(res, 'userClass 1')
+			})
+		},
+		onLoad() {
+			getCustomerInfo().then(res=>{
+				console.log('res',res);
+				if(res.code==200){
+					this.userList[0].data=res.data.discountGoldCnt
+					this.userList[1].data=res.data.fansCnt
+				}
 			})
 		},
 		computed: {
@@ -146,6 +166,7 @@
 			},
 			changeMe(url) {
 				console.log('url', url);
+				this.$tab.navigateTo(url)
 			},
 			changCoupomn() {},
 			changFans() {}
@@ -204,6 +225,7 @@
 					line-height: 60rpx;
 				}
 			}
+
 			.user-list,
 			.user-data {
 				display: flex;
@@ -211,12 +233,12 @@
 				align-items: center;
 				// margin: 30rpx 0;
 				padding: 20rpx 30rpx;
-			
+				font-size: 30rpx;
 				>view {
 					display: flex;
 					flex-direction: column;
 					align-items: center;
-			
+
 					text {
 						font-weight: 700;
 						margin: 6rpx;
@@ -250,6 +272,11 @@
 			.menu-list {
 				background-color: #fff;
 				border-radius: 30rpx;
+				image{
+					margin-right: 10rpx;
+					width: 35rpx;
+					height: 35rpx;
+				}
 			}
 
 			.menu-title {
