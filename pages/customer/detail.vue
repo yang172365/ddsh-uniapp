@@ -495,8 +495,14 @@
 		</u-popup>
 		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
 			<view class="tidyboxC">
-				<view v-for="(item,index) in resMsg" :key="index">
-					{{item}}
+				<view class="resMsgscroll">
+					<view v-for="(item,index) in resMsg" :key="index" class="resMsgbox">
+						<view v-for="(itema,indexa) in item.line" :key="indexa">
+							{{itema.val}}
+							<view class="dottedline" v-if="itema.status">
+							</view>
+						</view>
+					</view>
 				</view>
 				<view class="bu-l" @click="printClick(info)">
 					打 印
@@ -638,7 +644,7 @@
 				shoppingOrderId: op.shoppingOrderId,
 				childOrderId:op.childOrderId,
 				pageNum: 1,
-				pageSize: 30,
+				pageSize: 30
 			})
 			this.orderType = op.orderType
 
@@ -670,6 +676,9 @@
 				this.semiproduct = {}
 				this.batchList = []
 				this.specsIdList = []
+				if(this.op && this.op.orderType){
+					op.orderType=this.op.orderType
+				}
 				customServiceSortingThreeList(op).then(res => {
 					console.log('resres',res);
 					if (res.code == 200) {
@@ -782,6 +791,19 @@
 				}).then(res => {
 					console.log('res', res);
 					this.tidyshowC = true
+					res.data.forEach(item => {
+						item.line = []
+						item.lineList.forEach(itema => {
+							item.line.push({
+								val: itema
+							})
+						})
+						if (item.line.length > 5 && item.statusMessage) {
+							item.line.splice(5, 0, {
+								val: item.statusMessage
+							});
+						}
+					})
 					this.resMsg = res.data
 				})
 			},
@@ -1090,6 +1112,26 @@
 			width: 150rpx;
 			line-height: 80rpx;
 			margin-top: 20rpx;
+		}
+		.resMsgscroll {
+			max-height: 70vh;
+			height: auto;
+			overflow-y: auto;
+			padding: 0 5rpx;
+			.resMsgbox {
+				padding: 20rpx 30rpx;
+				// border: 1rpx solid red;
+				box-shadow:  0 4rpx 8rpx rgba(0, 0, 0, 0.7);
+				border-radius: 20rpx;
+				margin-bottom: 20rpx;
+				color: #666;
+				font-size: 30rpx;
+				.dottedline{
+					border-top: 1px dashed #000;
+					width: 100%;
+					height: 0;
+				}
+			}
 		}
 	}
 
