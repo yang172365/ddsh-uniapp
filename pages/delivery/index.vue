@@ -56,19 +56,19 @@
 					<view class="" style="padding: 0 10rpx;background-color:#F59A23;"
 						v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
 						<view class="list-itema" @click=" arrClickA(index,indexa,itema)">
-							<view class="itedisbox">
-								<view class="itedisshu">
-									{{type!=100?(type!=4? '取货商户':'到货商户'):(stype==1? '取货商户':'到货商户')}}
-								</view>
-								<view class="itediselse">
-									<view class="itedis">
-										<view class="specsMerchantName">
-											{{type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName)}}
-										</view>
-										<view class="" style="color: #000;" v-if="itema.orderCount">
-											共{{itema.orderCount}}单
-										</view>
-									</view>
+													<view class="itedisbox">
+														<view class="itedisshu">
+															{{type!=100?(type!=4? '取货商户':'到货商户'):(stype==1? '取货商户':'到货商户')}}
+														</view>
+														<view class="itediselse">
+															<view class="itedis">
+																<view class="specsMerchantName">
+																	{{type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName)}}
+																</view>
+																<view class="" style="color: #000;" v-if="itema.orderCount">
+																	共{{itema.orderCount}}单
+																</view>
+															</view>
 									<view class="itedis">
 										<view class="specsMerchantName">
 											{{type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress)}}
@@ -2007,23 +2007,51 @@
 			display: flex;
 			align-items: center;
 			width: 100%;
+			
 		}
 
+		// .itedisshu {
+		// 	writing-mode: horizontal-tb; /* 改为横向 */
+		// 	  width: auto; /* 宽度自适应 */
+		// 	  height: auto; /* 高度自适应 */
+		// 	  padding: 10rpx 20rpx; /* 增加内边距 */
+		// 	  margin-bottom: 10rpx; /* 与下方内容间隔 */
+		// 	  border-radius: 12rpx;
+		// 	  font-size: 30rpx;
+		// 	  font-weight: bold;
+		// 	  background-color: #ffffff;
+		// 	  color: #ff8428;
+		// 	  box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
+		// 	  display: inline-block; /* 行内块显示 */
+		// 	  line-height: 1.5;
+		// 	  text-align: left;
+		// 	  line-height: 1.2;  
+		// }
+		.itediselse {
+		  display: flex;
+		  flex-direction: column;
+		  padding-left: 25rpx;
+		}
 		.itedisshu {
-			writing-mode: vertical-rl;
-			letter-spacing: 8rpx;
-			background-color:#ffffff;
-			width: 60rpx;
-			height: 160rpx;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			text-align: center;
-			line-height: 1.5;
-			color: black;
-			color:  #ff8428;
-
+		  display: flex;
+		  writing-mode: horizontal-tb;
+		  letter-spacing: 8rpx;      
+		  width: 60rpx;                
+		  height: 160rpx;            
+		  display: flex;
+		  align-items: flex-start;    
+		  justify-content: flex-start; 
+		  background-color: #fff;   
+		  color: #ff8428;             
+		  text-align: left;           
+		  line-height: 1.2;            
+		  font-size: 30rpx;           
+		  font-weight: bold;
+		  border-radius: 12rpx;
+		  box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
+		  padding: 14rpx;
 		}
+
 
 		.itediselse {
 			width: 100%;

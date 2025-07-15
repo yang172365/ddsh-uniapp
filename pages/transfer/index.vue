@@ -1241,7 +1241,7 @@
 		.itedisshu {
 			writing-mode: vertical-rl;
 			letter-spacing: 8rpx;
-			background-color: #ff8428;
+			background-color: #fff;
 			width: 60rpx;
 			height: 160rpx;
 			display: flex;
@@ -1249,7 +1249,7 @@
 			justify-content: center;
 			text-align: center;
 			line-height: 1.5;
-			color: #fff;
+			color: #ff8428;
 			border-radius: 12rpx;
 
 		}
@@ -1364,7 +1364,7 @@
 		.itedisshu {
 			writing-mode: vertical-rl;
 			letter-spacing: 8rpx;
-			background-color: #ff8428;
+			background-color: #fff;
 			width: 60rpx;
 			height: 160rpx;
 			display: flex;
@@ -1372,7 +1372,7 @@
 			justify-content: center;
 			text-align: center;
 			line-height: 1.5;
-			color: #fff;
+			color: #ff8428;
 			border-radius: 12rpx;
 		}
 
