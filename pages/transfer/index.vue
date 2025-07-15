@@ -1,7 +1,7 @@
 <template>
 	<view class="container">
 		<view class="top-bu" v-if="type!=100">
-			<u-button type="warning" text="配送商户筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
+			<u-button class="normal-btn" type="warning" text="配送商户筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
 				color='#ff7f00'></u-button>
 			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
 			<view style="display: flex;margin-top: 30rpx;" v-if="type==2">
@@ -18,7 +18,7 @@
 					<view class="list-item">
 						<view class="itedisbox" @click="arrClick(index,item)">
 							<view class="itedisshu">
-								中转商户
+								<!-- 中转商户 -->
 							</view>
 							<view class="itediselse">
 								<view class="itedis">
@@ -30,18 +30,18 @@
 									</view>
 								</view>
 								<view class="itedisa">
-									<span style="width: 70%;">{{item.orderMerchantAddress}}</span>
+									<!-- <span style="width: 70%;">{{item.orderMerchantAddress}}</span> -->
 									<!-- 	<view class="contact"
 									@click.stop="handlenavigation(item.lat,item.lng,type!=100? (type!=4? item.startNodeName:item.endNodeName):(stype==1? item.startNodeName:item.endNodeName),item.nodeAddress)">
 									导航
 								</view> -->
-									<view class="itedisicon"
+									<!-- <view class="itedisicon"
 										@click.stop="handlenavigation(item.orderMerchantLat,item.orderMerchantLng,item.orderMerchantName,item.orderMerchantAddress)">
 										<image src="/static/images/naviga.png" mode=""></image>
-									</view>
-									<view class="itedisicon" @click.stop="handlePhone(item.orderMerchantPhone)">
+									</view> -->
+									<!-- <view class="itedisicon" @click.stop="handlePhone(item.orderMerchantPhone)">
 										<image src="/static/images/contact.png" mode=""></image>
-									</view>
+									</view> -->
 									<view>
 										{{!item.arrFlag?'展开':'收起'}}
 										<!-- 					<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20"
@@ -975,6 +975,37 @@
 		::v-deep .u-button {
 			margin: 0;
 		}
+		::v-deep .normal-btn .u-button__text {
+		  color: #ff8428;
+		  font-weight: 500;
+		  font-size: 24rpx; /* 减小字体大小 */
+		  line-height: 1.3;
+		  padding: 0 10rpx;
+		}
+		
+		::v-deep .normal-btn.u-button {
+		  background-color: #ffffff;
+		  border: 1rpx solid #ff8428;
+		  border-radius: 12rpx;
+		  box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
+		  transition: all 0.2s ease;
+		  height: 80rpx; /* 减小按钮高度 */
+		  display: flex;
+		  align-items: center;
+		  justify-content: center;
+		
+		  /* 按钮背景渐变 */
+		  background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
+		
+		  /* 点击效果 */
+		  &:active {
+		    transform: translateY(2rpx);
+		    box-shadow: 0 3rpx 6rpx rgba(255, 132, 40, 0.2);
+		    background-color: #fff0e0;
+		    background-image: none;
+		  }
+		}
+		
 
 		.topscan {
 			display: flex;
@@ -1038,13 +1069,14 @@
 		width: 100%;
 		min-height: 70rpx;
 		// height: auto;
-		background-color: #F59A23;
+		background-color: #ff8428;
 		// border-radius: 20rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
-		padding: 20rpx 25rpx;
+		padding: 10px 10px;
 		color: black;
 		font-weight: 600;
 		font-size: 30rpx;
+		color: #fff;
 
 
 		.itedisbox {
@@ -1053,23 +1085,23 @@
 			width: 100%;
 		}
 
-		.itedisshu {
-			writing-mode: vertical-rl;
-			letter-spacing: 8rpx;
-			background-color: #ccc;
-			width: 60rpx;
-			height: 160rpx;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			text-align: center;
-			line-height: 1.5;
+		// .itedisshu {
+		// 	writing-mode: vertical-rl;
+		// 	letter-spacing: 8rpx;
+		// 	background-color: #ccc;
+		// 	width: 60rpx;
+		// 	height: 160rpx;
+		// 	display: flex;
+		// 	align-items: center;
+		// 	justify-content: center;
+		// 	text-align: center;
+		// 	line-height: 1.5;
 
-		}
+		// }
 
 		.itediselse {
 			width: 100%;
-			padding-left: 25rpx;
+			// padding-left: 25rpx;
 		}
 
 		.itedis {
@@ -1080,9 +1112,14 @@
 			// padding-top: 25rpx;
 			// padding-left: 20rpx;
 
-
+			font-size: 32rpx !important;
+			font-weight: bold;
+			padding: 0 20rpx;
+			font-family:STSong;
+			// padding-bottom: 10px;
+			
 			.specsMerchantName {
-				width: 70%;
+				width: 80%;
 				// white-space: nowrap;
 				// overflow: hidden;
 				// text-overflow: ellipsis;
@@ -1112,10 +1149,11 @@
 
 		.itedisa {
 			margin-top: 30rpx;
-			font-size: 26rpx;
+			font-size: 30rpx;
 			font-weight: 400;
 			display: flex;
 			justify-content: space-between;
+			margin-left: 290px;
 
 			.itedisicon {
 				image {
@@ -1175,8 +1213,9 @@
 					font-size: 26rpx;
 					font-size: 500;
 					padding: 15rpx 30rpx;
-					background-color: #e52309;
+					background-color: #ff8428;
 					border-radius: 20rpx;
+					color: #fff;
 				}
 			}
 		}
@@ -1202,7 +1241,7 @@
 		.itedisshu {
 			writing-mode: vertical-rl;
 			letter-spacing: 8rpx;
-			background-color: #ccc;
+			background-color: #ff8428;
 			width: 60rpx;
 			height: 160rpx;
 			display: flex;
@@ -1210,6 +1249,8 @@
 			justify-content: center;
 			text-align: center;
 			line-height: 1.5;
+			color: #fff;
+			border-radius: 12rpx;
 
 		}
 
@@ -1323,7 +1364,7 @@
 		.itedisshu {
 			writing-mode: vertical-rl;
 			letter-spacing: 8rpx;
-			background-color: #ccc;
+			background-color: #ff8428;
 			width: 60rpx;
 			height: 160rpx;
 			display: flex;
@@ -1331,6 +1372,8 @@
 			justify-content: center;
 			text-align: center;
 			line-height: 1.5;
+			color: #fff;
+			border-radius: 12rpx;
 		}
 
 		.reachboxinside {
@@ -1454,9 +1497,10 @@
 				font-size: 26rpx;
 				font-size: 500;
 				padding: 15rpx 30rpx;
-				background-color: #e52309;
+				background-color: #ff8428;
 				border-radius: 20rpx;
 				margin-right: 20rpx;
+				color: #fff;
 			}
 		}
 	}

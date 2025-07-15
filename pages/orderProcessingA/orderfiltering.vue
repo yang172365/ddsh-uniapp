@@ -1,6 +1,6 @@
 <template>
 	<view class="">
-		<u-button type="primary" text="订单筛选" @click="fulterClick" color='#ff7f00'></u-button>
+		<u-button class="normal-btn" type="primary" text="订单筛选" @click="fulterClick" color='#ff7f00'></u-button>
 		<u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
 			<view class="tidyboxA">
 				<h3>订单筛选</h3>

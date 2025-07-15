@@ -1,13 +1,15 @@
 <template>
 	<view class="container">
 		<view class="top-bu">
-			<u-button type="primary" text="商家筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
+<!-- 			<u-button class="normal-btn" type="warning" text="商家筛选" style="width: 45%;margin-top: 30rpx;"
+				@click="but(1)" v-if="checkPermi(['shddfhxxck'])"></u-button> -->
+			<u-button class="normal-btn"  type="primary" text="商家筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
 				color='#ff7f00'></u-button>
-			<u-button type="primary" text="商品筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)"
+			<u-button class="normal-btn" type="primary" text="商品筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)"
 				v-if="type==6 || type==3|| type==4" color='#ff7f00'></u-button>
-			<u-button type="primary" text="半成品筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"
+			<u-button class="normal-btn" type="primary" text="半成品筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"
 				v-if="type==6 || type==3|| type==4" color='#ff7f00'></u-button>
-			<u-button type="primary" :text="calendarTitle" style="min-width: 30%;width: auto;margin-top: 30rpx;"
+			<u-button class="normal-btn" type="primary" :text="calendarTitle" style="min-width: 30%;width: auto;margin-top: 30rpx;"
 				@click="fulterClick(4)" v-if="type<=5" color='#ff7f00'></u-button>
 			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
 			<view style="display: flex;margin-top: 30rpx;" v-if="type==2||type==4">
@@ -24,7 +26,7 @@
 					<view class="list-item">
 						<view class="itedisbox" @click="arrClick(index,item)">
 							<view class="itedisshu">
-								商户名称
+								<!-- 商户名称 -->
 							</view>
 							<view class="itediselse">
 								<view class="itedis">
@@ -296,8 +298,7 @@
 										</u-checkbox>
 									</u-checkbox-group>
 									<view class="" style="display: flex;">
-										<view class="bu-l"
-											v-if="checkPermi(type==5?['shddqhfhcz']:['shddfhfhcz']) "
+										<view class="bu-l" v-if="checkPermi(type==5?['shddqhfhcz']:['shddfhfhcz']) "
 											@click.stop="cargoClick(itema,3)">
 											发 货
 										</view>
@@ -458,12 +459,10 @@
 							</view>
 						</view>
 						<view class="bu-list" v-if="checkPermi(['shddcllhcz','shddcllhzfcz'])">
-							<view class="bu-l" @click.stop="cargoClick(item,1)"
-								v-if="checkPermi(['shddcllhcz'])">
+							<view class="bu-l" @click.stop="cargoClick(item,1)" v-if="checkPermi(['shddcllhcz'])">
 								理 货
 							</view>
-							<view class="bu-l" @click.stop="cargoClick(item,2)"
-								v-if="checkPermi(['shddcllhzfcz'])">
+							<view class="bu-l" @click.stop="cargoClick(item,2)" v-if="checkPermi(['shddcllhzfcz'])">
 								{{item.cancelOrderTime?'已作废': '作 废'}}
 							</view>
 						</view>
@@ -1499,11 +1498,53 @@
 		flex-flow: row wrap;
 		justify-content: space-between;
 		margin-bottom: 20rpx;
+::v-deep .u-button{
+	margin: 0;
+}
+		// ::v-deep .u-button {
+		// 	margin: 0;
+		// padding: 40rpx 0;
+		// display: flex;
+		// flex-flow: row wrap;
+		// justify-content: space-between;
+		// gap: 20rpx; // 新增：按钮之间的水平间距（根据需求调整）
 
-		::v-deep .u-button {
-			margin: 0;
-		}
+		// @media (min-width: 768px) {
+		//   padding: 60rpx 0;
+	
 	}
+
+	::v-deep .normal-btn .u-button__text {
+	  color: #ff8428;
+	  font-weight: 500;
+	  font-size: 24rpx; /* 减小字体大小 */
+	  line-height: 1.3;
+	  padding: 0 10rpx;
+	}
+
+	::v-deep .normal-btn.u-button {
+	  background-color: #ffffff;
+	  border: 1rpx solid #ff8428;
+	  border-radius: 12rpx;
+	  box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
+	  transition: all 0.2s ease;
+	  height: 80rpx; /* 减小按钮高度 */
+	  display: flex;
+	  align-items: center;
+	  justify-content: center;
+
+	  /* 按钮背景渐变 */
+	  background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
+
+	  /* 点击效果 */
+	  &:active {
+	    transform: translateY(2rpx);
+	    box-shadow: 0 3rpx 6rpx rgba(255, 132, 40, 0.2);
+	    background-color: #fff0e0;
+	    background-image: none;
+	  }
+	}
+
 
 	.allbox {
 		background-color: #fff;
@@ -1516,51 +1557,63 @@
 		width: 100%;
 		min-height: 70rpx;
 		// height: auto;
-		background-color: #F59A23;
+		background-color: #ff8428;
 		// border-radius: 20rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
-		padding: 20rpx 25rpx;
+		padding: 5px 0px;
 		color: black;
 		font-weight: 600;
 		font-size: 30rpx;
+		color: #fff;
+		// padding-bottom: 10px;
 
 		.itedisbox {
 			display: flex;
 			align-items: center;
 			width: 100%;
+			// margin-top: 30px;
 		}
 
-		.itedisshu {
-			writing-mode: vertical-rl;
-			letter-spacing: 8rpx;
-			background-color: #ccc;
-			width: 60rpx;
-			height: 160rpx;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			text-align: center;
-			line-height: 1.5;
+		// .itedisshu {
+		// 	writing-mode: vertical-rl;
+		// 	letter-spacing: 8rpx;
+		// 	background-color: #ccc;
+		// 	width: 60rpx;
+		// 	height: 160rpx;
+		// 	display: flex;
+		// 	align-items: center;
+		// 	justify-content: center;
+		// 	text-align: center;
+		// 	line-height: 1.5;
 
-		}
+		// }
 
 		.itediselse {
 			width: 100%;
-			padding-left: 25rpx;
+			// padding-left: 25rpx;
 		}
 
 		.itedis {
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
+			text-align: center;
 			// padding-top: 25rpx;
 			// padding-left: 20rpx;
+			font-size: 32rpx !important;
+			font-weight: bold;
+			padding: 0 20rpx;
+			font-family:STSong;
+			// padding-bottom: 20px;
+			padding: 15px;
 
 			.specsMerchantName {
-				width: 85%;
+				margin-left: -8px;
+				// width: 85%;
 				// white-space: nowrap;
 				// overflow: hidden;
 				// text-overflow: ellipsis;
+				
 			}
 
 
@@ -1686,9 +1739,10 @@
 					font-size: 26rpx;
 					font-size: 500;
 					padding: 15rpx 30rpx;
-					background-color: #e52309;
+					background-color: #ff8428;
 					border-radius: 20rpx;
 					margin-right: 20rpx;
+					color: #fff;
 				}
 			}
 		}
@@ -1749,8 +1803,10 @@
 					font-size: 26rpx;
 					font-size: 500;
 					padding: 15rpx 30rpx;
-					background-color: #e52309;
+					background-color: #ff8428;
 					border-radius: 20rpx;
+					color: #fff;
+					
 				}
 			}
 		}
@@ -1800,6 +1856,7 @@
 		min-height: 70rpx;
 		height: auto;
 		font-size: 26rpx;
+		
 		padding: 15rpx 45rpx;
 
 		.itemb-img {
@@ -1849,9 +1906,10 @@
 				font-size: 26rpx;
 				font-size: 500;
 				padding: 15rpx 30rpx;
-				background-color: #e52309;
+				background-color: #ff8428;
 				border-radius: 20rpx;
 				margin-right: 20rpx;
+				color: #fff;
 			}
 		}
 	}
@@ -1982,9 +2040,10 @@
 						font-size: 26rpx;
 						font-size: 500;
 						padding: 15rpx 30rpx;
-						background-color: #e52309;
+						background-color: #ff8428;
 						border-radius: 20rpx;
 						margin-right: 20rpx;
+						color: #fff;
 					}
 				}
 			}

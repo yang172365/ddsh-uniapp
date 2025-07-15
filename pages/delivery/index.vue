@@ -5,8 +5,8 @@
 				<image src="/static/images/scanImg.png" mode=""></image>
 				<text style="margin-left: 10rpx;">扫码取货</text>
 			</view> -->
-			<u-button type="warning" text="路线筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
-				color='#ff7f00'></u-button>
+			<u-button class="normal-btn" type="warning" text="路线筛选" style="width: 30%;margin-top: 30rpx;"
+				@click="fulterClick(1)" color='#ff7f00'></u-button>
 			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
 			<view style="display: flex;">
 				<h3 style="margin-right: 20rpx;">点内配送</h3>
@@ -24,24 +24,30 @@
 			@scrolltolower="scrolltolower">
 			<view style="padding: 20rpx 40rpx;">
 				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:15rpx ;">
-					<view class="list-item">
-						<view class="itedisbox" @click=" arrClick(index,item)">
-							<view class="itedisshu">
+					<view style="display: flex;">
+
+						<view class="itedisshu">
+							{{type!=100?(type!=4? '取货点':'到货点'):(stype==1? '取货点':'到货点')}}
+						</view>
+						<view class="list-item">
+							<view class="itedisbox" @click=" arrClick(index,item)">
+								<!-- <view class="itedisshu">
 								{{type!=100?(type!=4? '取货点':'到货点'):(stype==1? '取货点':'到货点')}}
-							</view>
-							<view class="itediselse">
-								<view class="itedis">
-									<view class="specsMerchantName">
-										{{ type!=100? (type!=4? item.startNodeName:item.endNodeName):(stype==1? item.startNodeName:item.endNodeName)}}
+							</view> -->
+								<view class="itediselse">
+									<view class="itedis">
+										<view class="specsMerchantName">
+											{{ type!=100? (type!=4? item.startNodeName:item.endNodeName):(stype==1? item.startNodeName:item.endNodeName)}}
+										</view>
+										<view class="" style="color: #000;" v-if="item.orderCount">
+											共{{item.orderCount}}单
+										</view>
 									</view>
-									<view class="" style="color: #000;" v-if="item.orderCount">
-										共{{item.orderCount}}单
-									</view>
-								</view>
-								<view class="itedisa">
-									<span style="width: 90%;">{{item.nodeAddress}}</span>
-									<view>
-										{{!item.arrFlag?'展开':'收起'}}
+									<view class="itedisa">
+										<span style="width: 90%;">{{item.nodeAddress}}</span>
+										<view>
+											{{!item.arrFlag?'展开':'收起'}}
+										</view>
 									</view>
 								</view>
 							</view>
@@ -258,8 +264,7 @@
 														</view>
 													</view>
 												</view>
-												<view class="bu-list"
-													v-if=" checkPermi(['ddpsdhcz','ddpsqhcz']) ">
+												<view class="bu-list" v-if=" checkPermi(['ddpsdhcz','ddpsqhcz']) ">
 													<!-- <view class="bu-list"> -->
 													<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
 														v-if="type!=100" @change="checkboxChange">
@@ -1303,7 +1308,7 @@
 						if (this.type == 100) {
 							this.fncarriveFiveList()
 						} else {
-							this.batchList=[]
+							this.batchList = []
 							this.tidyshowB = false
 							this.tidyUp.tidyUpRemarkvalue = ''
 							this.list = []
@@ -1317,7 +1322,7 @@
 						}
 					}
 				})
-			
+
 			},
 			reset() {
 				this.selectList = []
@@ -1448,7 +1453,7 @@
 					},
 				})
 			},
-			isSelfChange(e){
+			isSelfChange(e) {
 				let that = this
 				uni.showModal({
 					content: e ? '确认搜索个人' : '确认搜索全部',
@@ -1569,7 +1574,7 @@
 										that.fncarriveFiveList()
 									} else {
 										that.list = []
-										that.batchList=[]
+										that.batchList = []
 										that.orderquery.pageNum = 1
 										that.orderqueryA.pageNum = 1
 										that.orderqueryB.pageNum = 1
@@ -1777,6 +1782,39 @@
 			margin: 0;
 		}
 
+		::v-deep .normal-btn .u-button__text {
+			color: #ff8428;
+			font-weight: 500;
+			font-size: 24rpx;
+			/* 减小字体大小 */
+			line-height: 1.3;
+			padding: 0 10rpx;
+		}
+
+		::v-deep .normal-btn.u-button {
+			background-color: #ffffff;
+			border: 1rpx solid #ff8428;
+			border-radius: 12rpx;
+			box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
+			transition: all 0.2s ease;
+			height: 80rpx;
+			/* 减小按钮高度 */
+			display: flex;
+			align-items: center;
+			justify-content: center;
+
+			/* 按钮背景渐变 */
+			background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
+
+			/* 点击效果 */
+			&:active {
+				transform: translateY(2rpx);
+				box-shadow: 0 3rpx 6rpx rgba(255, 132, 40, 0.2);
+				background-color: #fff0e0;
+				background-image: none;
+			}
+		}
+
 		.topscan {
 			display: flex;
 			align-items: center;
@@ -1787,18 +1825,37 @@
 			}
 		}
 	}
+.itedisshu {
+			writing-mode: vertical-rl;
+			letter-spacing: 6rpx;
+			background-color: #ff8428;
+			color: #ffffff;
+			width: 60rpx;
+			height: 160rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			line-height: 1.5;
+			font-size: 30rpx;
+			font-weight: bold;
+			border-radius: 12rpx;
+			box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
+			// background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
 
+		}
 	.list-item {
 		width: 100%;
 		min-height: 70rpx;
 		// height: auto;
-		background-color: #F59A23;
+		background-color: #ffffff;
 		// border-radius: 20rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
-		padding: 20rpx 25rpx;
+		padding: 5px 5px;
 		color: black;
 		font-weight: 600;
 		font-size: 30rpx;
+		color: #ff8428;
 
 
 		.itedisbox {
@@ -1823,7 +1880,7 @@
 
 		.itediselse {
 			width: 100%;
-			padding-left: 25rpx;
+			// padding-left: 25rpx;
 		}
 
 		.itedis {
@@ -1832,9 +1889,15 @@
 			align-items: center;
 			// padding-top: 25rpx;
 			// padding-left: 20rpx;
+			font-size: 32rpx !important;
+			font-weight: bold;
+			padding: 0 20rpx;
+			font-family: STSong;
+			padding: 5px;
 
 			.specsMerchantName {
-				width: 70%;
+				margin-left: -8px;
+				// width: 70%;
 				// white-space: nowrap;
 				// overflow: hidden;
 				// text-overflow: ellipsis;
@@ -1920,8 +1983,9 @@
 					font-size: 26rpx;
 					font-size: 500;
 					padding: 15rpx 30rpx;
-					background-color: #e52309;
+					background-color: #ff8428;
 					border-radius: 20rpx;
+					color: #fff;
 				}
 			}
 		}
@@ -1929,13 +1993,14 @@
 	}
 
 	.list-itema {
-		background-color: #FFB75E;
+		background-color:#ff8428;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
 		font-weight: 600;
 		font-size: 30rpx;
 		padding: 20rpx 10rpx;
+		color: #ffffff;
 		// display: flex;
 
 		.itedisbox {
@@ -1947,7 +2012,7 @@
 		.itedisshu {
 			writing-mode: vertical-rl;
 			letter-spacing: 8rpx;
-			background-color: #ccc;
+			background-color:#ffffff;
 			width: 60rpx;
 			height: 160rpx;
 			display: flex;
@@ -1955,6 +2020,8 @@
 			justify-content: center;
 			text-align: center;
 			line-height: 1.5;
+			color: black;
+			color:  #ff8428;
 
 		}
 
@@ -2024,12 +2091,13 @@
 		width: 100%;
 		min-height: 40rpx;
 		height: auto;
-		// background-color: #ccc;
-		background-color: #FFD47A;
+		background-color: #ffffff;
+		// background-color: #FFD47A;
 		color: black;
 		font-weight: 600;
 		font-size: 30rpx;
 		padding: 0rpx 10rpx;
+		color: #ff8428;
 
 		.itedisbox {
 			display: flex;
@@ -2040,7 +2108,7 @@
 		.itedisshu {
 			writing-mode: vertical-rl;
 			letter-spacing: 8rpx;
-			background-color: #ccc;
+			// background-color: #ff8428;
 			width: 60rpx;
 			height: 140rpx;
 			display: flex;
@@ -2068,12 +2136,12 @@
 	}
 
 	.list-arrived {
-		// background-color: #fff;
-		background-color: #f7e9c6;
+		background-color: #ff8428;
+		// background-color: #f7e9c6;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
-		color: #000;
+		color: #ffffff;
 		font-weight: 600;
 		font-size: 30rpx;
 		padding: 20rpx 10rpx;
@@ -2087,7 +2155,7 @@
 		.itedisshu {
 			writing-mode: vertical-rl;
 			letter-spacing: 8rpx;
-			background-color: #ccc;
+			background-color: #ffffff;
 			width: 60rpx;
 			height: 160rpx;
 			display: flex;
@@ -2095,6 +2163,7 @@
 			justify-content: center;
 			text-align: center;
 			line-height: 1.5;
+			color: #ff8428;
 		}
 
 		.reachboxinside {
@@ -2217,9 +2286,10 @@
 				font-size: 26rpx;
 				font-size: 500;
 				padding: 15rpx 30rpx;
-				background-color: #e52309;
+				background-color: #ff8428;
 				border-radius: 20rpx;
 				margin-right: 20rpx;
+				color: #fff;
 			}
 		}
 	}

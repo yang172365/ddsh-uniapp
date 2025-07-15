@@ -1,12 +1,12 @@
 <template>
 	<view class="container">
 		<view class="top-bu">
-			<u-button type="warning" text="商户筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
+			<u-button class="normal-btn" type="warning" text="商户筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
 				color='#ff7f00'></u-button>
-			<u-button v-if="[4, 8, 12].includes(type*1)" type="warning" text="小区筛选"
+			<u-button v-if="[4, 8, 12].includes(type*1)" class="normal-btn" type="warning" text="小区筛选"
 				style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)" color='#ff7f00'></u-button>
 			<u-button color='#ff7f00' v-if="checkPermi(['khfwhxcz']) && [3, 4, 7, 8, 11, 12].includes(type*1)"
-				type="warning" text="核 销" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"></u-button>
+				class="normal-btn" type="warning" text="核 销" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(3)"></u-button>
 			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
 			<view style="display: flex;margin-top: 30rpx;" v-if="type>=5 && type<=8">
 				<h3 style="margin-right: 20rpx;">全部</h3>
@@ -22,7 +22,7 @@
 					<view class="list-item">
 						<view class="itedisbox" @click=" arrClick(index,item)">
 							<view class="itedisshu">
-								客户服务商户名称
+								<!-- 客户服务商户名称 -->
 							</view>
 							<view class="itediselse">
 								<view class="itedis">
@@ -1051,6 +1051,37 @@
 		::v-deep .u-button {
 			margin: 0;
 		}
+		
+		::v-deep .normal-btn .u-button__text {
+		  color: #ff8428;
+		  font-weight: 500;
+		  font-size: 24rpx; /* 减小字体大小 */
+		  line-height: 1.3;
+		  padding: 0 10rpx;
+		}
+		
+		::v-deep .normal-btn.u-button {
+		  background-color: #ffffff;
+		  border: 1rpx solid #ff8428;
+		  border-radius: 12rpx;
+		  box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
+		  transition: all 0.2s ease;
+		  height: 80rpx; /* 减小按钮高度 */
+		  display: flex;
+		  align-items: center;
+		  justify-content: center;
+		
+		  /* 按钮背景渐变 */
+		  background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
+		
+		  /* 点击效果 */
+		  &:active {
+		    transform: translateY(2rpx);
+		    box-shadow: 0 3rpx 6rpx rgba(255, 132, 40, 0.2);
+		    background-color: #fff0e0;
+		    background-image: none;
+		  }
+		}
 
 		.topscan {
 			display: flex;
@@ -1067,13 +1098,14 @@
 		width: 100%;
 		min-height: 70rpx;
 		// height: auto;
-		background-color: #F59A23;
+		background-color: #ff8428;
 		// border-radius: 20rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
-		padding: 20rpx 25rpx;
+		padding: 5px 5px;
 		color: black;
 		font-weight: 600;
 		font-size: 30rpx;
+		color: #fff;
 
 
 		.itedisbox {
@@ -1082,23 +1114,23 @@
 			width: 100%;
 		}
 
-		.itedisshu {
-			writing-mode: vertical-lr;
-			letter-spacing: 8rpx;
-			background-color: #ccc;
-			width: 80rpx;
-			height: 160rpx;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			text-align: center;
-			line-height: 1.1;
+		// .itedisshu {
+		// 	writing-mode: vertical-lr;
+		// 	letter-spacing: 8rpx;
+		// 	background-color: #ccc;
+		// 	width: 80rpx;
+		// 	height: 160rpx;
+		// 	display: flex;
+		// 	align-items: center;
+		// 	justify-content: center;
+		// 	text-align: center;
+		// 	line-height: 1.1;
 
-		}
+		// }
 
 		.itediselse {
 			width: 100%;
-			padding-left: 25rpx;
+			// padding-left: 25rpx;
 		}
 
 		.itedis {
@@ -1107,9 +1139,15 @@
 			align-items: center;
 			// padding-top: 25rpx;
 			// padding-left: 20rpx;
+			font-size: 32rpx !important;
+			font-weight: bold;
+			padding: 0 20rpx;
+			font-family:STSong;
+			padding: 15px;
 
 			.specsMerchantName {
-				width: 70%;
+				margin-left: -8px;
+				// width: 70%;
 				// white-space: nowrap;
 				// overflow: hidden;
 				// text-overflow: ellipsis;
@@ -1170,8 +1208,9 @@
 					font-size: 26rpx;
 					font-size: 500;
 					padding: 15rpx 30rpx;
-					background-color: #e52309;
+					background-color: #ff8428;
 					border-radius: 20rpx;
+					color: #fff;
 				}
 			}
 		}
@@ -1194,10 +1233,23 @@
 			width: 100%;
 		}
 
+		// .itedisshu {
+		// 	writing-mode: vertical-rl;
+		// 	letter-spacing: 8rpx;
+		// 	background-color: #ccc;
+		// 	width: 60rpx;
+		// 	height: 160rpx;
+		// 	display: flex;
+		// 	align-items: center;
+		// 	justify-content: center;
+		// 	text-align: center;
+		// 	line-height: 1.5;
+
+		// }
 		.itedisshu {
 			writing-mode: vertical-rl;
 			letter-spacing: 8rpx;
-			background-color: #ccc;
+			background-color:#ffffff;
 			width: 60rpx;
 			height: 160rpx;
 			display: flex;
@@ -1205,7 +1257,10 @@
 			justify-content: center;
 			text-align: center;
 			line-height: 1.5;
-
+			color: black;
+			color:  #ff8428;
+			border-radius: 12rpx;
+		
 		}
 
 		.itediselse {
@@ -1373,9 +1428,10 @@
 				font-size: 26rpx;
 				font-size: 500;
 				padding: 15rpx 30rpx;
-				background-color: #e52309;
+				background-color: #ff8428;
 				border-radius: 20rpx;
 				margin-right: 20rpx;
+				color: #fff;
 			}
 		}
 	}
