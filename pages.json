@@ -245,6 +245,11 @@
 		"style": {
 			"navigationBarTitleText": "查看详情"
 		}
+	}, {
+		"path": "pages/ordercontrol/index",
+		"style": {
+			"navigationBarTitleText": "商户订单管理"
+		}
 	}],
 	"tabBar": {
 		"color": "#000000",

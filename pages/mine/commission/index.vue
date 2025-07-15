@@ -116,8 +116,8 @@
 								border="none"></u--input>
 							<u-icon slot="right" name="arrow-right"></u-icon>
 						</u-form-item>
-						<u-form-item label="订单状态:" borderBottom @click="dataClick(2)">
-							<u--input v-model="form.orderName" disabled disabledColor="#ffffff" placeholder="请选择订单状态"
+						<u-form-item label="结算状态:" borderBottom @click="dataClick(2)">
+							<u--input v-model="form.orderName" disabled disabledColor="#ffffff" placeholder="请选择结算状态"
 								border="none"></u--input>
 							<u-icon slot="right" name="arrow-right"></u-icon>
 						</u-form-item>
@@ -177,14 +177,17 @@
 				pickershow: false,
 				pickercolumns: [
 					[{
-						label: '有效',
+						label: '待生效',
+						value: 1
+					}, {
+						label: '待结算',
 						value: 2
 					}, {
-						label: '核销待确认',
+						label: '提现待确认',
 						value: 3
 					}, {
-						label: '已完成',
-						value: 7
+						label: '已结算',
+						value: 4
 					}]
 				]
 			}
@@ -201,14 +204,14 @@
 		filters: {
 			fliterOrderState(val) {
 				let str = ''
-				if (val == 2) {
-					str = '有效'
+				if (val == 1) {
+					str = '待生效'
+				} else if (val == 2) {
+					str = '待结算'
 				} else if (val == 3) {
-					str = '核销待确认'
-				} else if (val == 5) {
-					str = '取消'
-				} else if (val == 7) {
-					str = '完成'
+					str = '提现待确认'
+				} else if (val == 4) {
+					str = '已结算'
 				}
 				return str
 			}

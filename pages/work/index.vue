@@ -81,6 +81,12 @@
 						<text class="text">商户运维</text>
 					</view>
 				</uni-grid-item>
+				<uni-grid-item :index="12">
+					<view class="grid-item-box">
+						<uni-icons type="smallcircle-filled" size="30"></uni-icons>
+						<text class="text">商户订单管理</text>
+					</view>
+				</uni-grid-item>
 			</uni-grid>
 		</view>
 	</view>
@@ -118,6 +124,10 @@
 				if (index == 10 || index == 11) {
 					this.$tab.navigateTo(
 						'/pages/foundation/index?index=' + index
+					);
+				} else if (index == 12) {
+					this.$tab.navigateTo(
+						'/pages/ordercontrol/index'
 					);
 				} else {
 					this.$modal.showToast('模块建设中~')

@@ -618,5 +618,12 @@ export function myDiscountGoldCommission(params) {
 		params
 	})
 }
-
+//@@我的优惠金卡 - 我的优惠金卡、粉丝数量（商家端）  
+export function getCustomerInfo(params) {
+	return request({
+		url: `/bus/my/getCustomerInfo`  ,
+		method: 'get',
+		params
+	})
+}
 

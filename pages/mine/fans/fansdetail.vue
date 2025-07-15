@@ -78,10 +78,10 @@
 							</view>
 							<view class="info-t">
 								<view class="">
-									订单状态
+									结算状态
 								</view>
 								<view class="">
-									{{fans.orderState|fliterOrderState}}
+									{{fans.settlementState|fliterOrderState}}
 								</view>
 							</view>
 
@@ -161,17 +161,17 @@
 				pickershow: false,
 				pickercolumns: [
 					[{
-						label: '有效',
+						label: '待生效',
+						value: 1
+					}, {
+						label: '待结算',
 						value: 2
 					}, {
-						label: '核销待确认',
+						label: '提现待确认',
 						value: 3
 					}, {
-						label: '取消',
-						value: 5
-					}, {
-						label: '已完成',
-						value: 7
+						label: '已结算',
+						value: 4
 					}]
 				]
 			}
@@ -187,14 +187,14 @@
 		filters: {
 			fliterOrderState(val) {
 				let str = ''
-				if (val == 2) {
-					str = '有效'
+				if (val == 1) {
+					str = '待生效'
+				} else if (val == 2) {
+					str = '待结算'
 				} else if (val == 3) {
-					str = '核销待确认'
-				} else if (val == 5) {
-					str = '取消'
-				} else if (val == 7) {
-					str = '完成'
+					str = '提现待确认'
+				} else if (val == 4) {
+					str = '已结算'
 				}
 				return str
 			}
