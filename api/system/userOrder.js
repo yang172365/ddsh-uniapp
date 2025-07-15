@@ -508,7 +508,7 @@ export function customServiceWriteOffTwoList(params) {
 // @@生成我的分销二维码（商家端）
 export function myDistributionCode(params) {
 	return request({
-		url: '/bus/my/myDistributionCode/' + params,
+		url: '/bus/my/myDistributionCode',
 		method: 'get',
 		responseType: 'arraybuffer',
 		params
@@ -546,77 +546,3 @@ export function confirmArrivalGoods(data) {
 		data
 	})
 }
-// @@我的佣金（商家端）
-export function getCommissionList(params) {
-	return request({
-		url: '/bus/my/getCommissionList',
-		method: 'get',
-		params
-	})
-}
-// @@我的优惠金卡 - 列表（商家端） 
-export function getMyDiscountGoldList(params) {
-	return request({
-		url: '/bus/my/getMyDiscountGoldList',
-		method: 'get',
-		params
-	})
-}
-// @@领取优惠金卡（商家端）  
-export function receiveDiscountGold(data) {
-	return request({
-		url: '/bus/discountGold/receiveDiscountGold',
-		method: 'post',
-		data
-	})
-}
-// @@我的优惠金卡 - 详情（商家端）
-export function getMyDiscountGoldCardDetail(params) {
-	return request({
-		url: '/bus/my/getMyDiscountGoldCardDetail',
-		method: 'get',
-		params
-	})
-}
-// 查询我的优惠金卡使用详情
-export function getMyDiscountGoldCardUseDetail(params) {
-	return request({
-		url: '/bus/my/getMyDiscountGoldCardUseDetail',
-		method: 'get',
-		params
-	})
-}
-//获取优惠金卡兑换码
-export function getDiscountGoldExchangeCode(params) {
-	return request({
-		url: `/bus/my/getDiscountGoldExchangeCode`,
-		method: 'get',
-		params
-	})
-}
-//查询已经被分发优惠金卡的流转记录
-export function getMyDiscountGoldCardPathDetail(params) {
-	return request({
-		url: `/bus/my/getMyDiscountGoldCardPathDetail`,
-		method: 'get',
-		params
-	})
-}
-//获取优惠金分发兑换码
-export function getDiscountGoldGrantCode(params) {
-	return request({
-		url: `/bus/discountGold/getDiscountGoldGrantCode`,
-		method: 'get',
-		params
-	})
-}
-//查询我的优惠金卡佣金
-export function myDiscountGoldCommission(params) {
-	return request({
-		url: `/bus/my/myDiscountGoldCommission`  ,
-		method: 'get',
-		params
-	})
-}
-
-

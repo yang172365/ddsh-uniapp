@@ -28,7 +28,6 @@ const user = {
 		sysUserClassVo: storage.get('sysUserClassVo') || {},
 		userData: (storage.get('userData') && JSON.parse(storage.get('userData'))) || {},
 		userClass: (storage.get('userClass') && JSON.parse(storage.get('userClass'))) || [],
-		mainType: storage.get('mainType') || '',
 	},
 
 	mutations: {
@@ -62,11 +61,7 @@ const user = {
 		SET_PERMISSIONS: (state, permissions) => {
 			state.permissions = permissions
 			storage.set('permissions', permissions)
-		},
-		SET_MAIN_TYPE: (state, mainType) => {
-			state.mainType = mainType
-			storage.set('mainType', mainType)
-		},
+		}
 	},
 
 	actions: {
@@ -103,13 +98,10 @@ const user = {
 						commit('SET_PERMISSIONS', res.permissions)
 						commit('SET_SYSUSERCLASSVO', res.sysUserClassVo)
 					} else {
-						commit('SET_PERMISSIONS', res.permissions)
 						commit('SET_ROLES', ['ROLE_DEFAULT'])
 					}
-					commit('SET_SYSROLES', res.sysRole)
 					// console.log(res.roles, 'sss', res.permissions)
 					commit('SET_USER_DATA', user)
-					commit('SET_MAIN_TYPE', res.sysRole.mainType)
 					resolve(res)
 				}).catch(error => {
 					reject(error)

@@ -82,64 +82,6 @@ const request = config => {
 					toast(msg)
 					reject(code)
 				}
-				if (requestConfig.responseType){
-					function utf8ArrayBufferToString(buffer) {
-						const bytes = new Uint8Array(buffer);
-						let str = '';
-						let i = 0;
-						while (i < bytes.length) {
-							let c = bytes[i++];
-							if (c < 0x80) {
-								// 单字节字符
-								str += String.fromCharCode(c);
-							} else if (c < 0xe0) {
-								// 双字节字符
-								const c2 = bytes[i++];
-								str += String.fromCharCode(((c & 0x1f) << 6) | (c2 & 0x3f));
-							} else if (c < 0xf0) {
-								// 三字节字符
-								const c2 = bytes[i++];
-								const c3 = bytes[i++];
-								str += String.fromCharCode(((c & 0x0f) << 12) | ((c2 &
-									0x3f) << 6) | (c3 & 0x3f));
-							} else {
-								// 四字节字符（如 emoji）
-								const c2 = bytes[i++];
-								const c3 = bytes[i++];
-								const c4 = bytes[i++];
-								const codePoint = ((c & 0x07) << 18) | ((c2 & 0x3f) << 12) |
-									((c3 & 0x3f) << 6) | (c4 & 0x3f);
-								// 使用 fromCodePoint 处理大于 0xFFFF 的字符
-								str += String.fromCodePoint(codePoint);
-							}
-						}
-						return str;
-					}
-					const arrayBuffer = res.data;
-					console.log('arrayBuffer',arrayBuffer);
-					let data;
-					try {
-						// 尝试解析 JSON 数据
-						data = JSON.parse(utf8ArrayBufferToString(arrayBuffer));
-					} catch (error) {
-						// 捕获解析错误
-						console.error('Error parsing JSON:', error);
-						// 设置一个默认值或进行其他处理
-						data = {
-							code: 200
-						}; // 或者你可以设置一个默认值，例如一个空对象
-					}
-					if (data.code != 200) {
-						uni.showModal({
-							title: data.msg,
-							icon: 'none',
-							showCancel: false,
-							success() {
-								uni.navigateBack()
-							}
-						})
-					}
-				}
 				resolve(res.data)
 			})
 			.catch(error => {

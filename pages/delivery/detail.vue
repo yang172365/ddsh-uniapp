@@ -13,9 +13,10 @@
 								<view class="">
 								</view>
 							</view>
-							<view class="bu-l" v-if="type!=2 && checkPermi(['ddpsqhcz','ddpsdhcz']) "
+							<view class="bu-l"
+								v-if=" checkPermi(['ddpsqhcz','ddpsdhcz']) "
 								@click.stop="pickupClick">
-								{{this.type==3 ||this.type==1?'取 货':'到 货'}}
+								{{info.pickupStatus==1?'取 货':'到 货'}}
 							</view>
 						</view>
 						<view class="info-t">
@@ -381,7 +382,7 @@
 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
 			<view class="tidyboxB">
 				<h4 style="margin-bottom: 10rpx;">
-					{{arrFlag?'到货：到货位置输入(可以为空)': apitype==1? '理货：商品规格位置输入(可以为空)':apitype==2?'作废:作废原因(可以为空)':'发货:发货位置输入(可以为空)'}}
+					{{ apitype==1? '理货：商品规格位置输入(可以为空)':apitype==2?'作废:作废原因(可以为空)':'发货:发货位置输入(可以为空)'}}
 				</h4>
 				<u--textarea style="margin-bottom: 30rpx;" v-model="optPosition"
 					:placeholder="apitype==1?'请输入放置位置':apitype==2?'请输入作废理由':'请输入放置位置'"></u--textarea>
@@ -422,9 +423,7 @@
 				batchList: [],
 				type: '',
 				pickFlag: false,
-				arrivedFlag: false,
-				arrFlag: false,
-				merchantLineIdList: []
+				arrivedFlag: false
 			}
 		},
 		filters: {
@@ -533,12 +532,7 @@
 			},
 			subClick() {
 				let queryList = []
-				if (this.arrFlag) {
-					queryList = {
-						merchantLineIdList: this.merchantLineIdList,
-						optPosition: this.optPosition
-					}
-				} else if (!this.apFlag) {
+				if (!this.apFlag) {
 					let query = {
 						childOrderId: this.itemQuery.childOrderId,
 						childOrderGoodsId: this.itemQuery.childOrderGoodsId,
@@ -552,9 +546,7 @@
 					})
 					queryList = this.specsIdList
 				}
-				console.log('queryList', queryList);
-				let api = this.arrFlag ? arriveGoods : deliveryGoodsCance
-				api(queryList).then(res => {
+				deliveryGoodsCance(queryList).then(res => {
 					if (res.code == 200) {
 						uni.showToast({
 							title: '提交成功',
@@ -568,7 +560,6 @@
 			},
 			tidycloseB() {
 				this.tidyshowB = false
-				this.arrFlag = false
 			},
 			tidyopenB() {},
 			handlePhone(Phone) {
@@ -652,13 +643,6 @@
 			pickupClick() {
 				let merchantLineIdList = []
 				merchantLineIdList.push(this.info.merchantLineId)
-				this.merchantLineIdList = merchantLineIdList
-				if (this.type == 4) {
-					this.tidyshowB = true
-					this.arrFlag = true
-					this.optPosition = ''
-					return
-				}
 				let that = this
 				uni.showModal({
 					content: this.type == 4 ? '确认到货' : '确认取货',

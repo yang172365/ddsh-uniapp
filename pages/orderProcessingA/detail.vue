@@ -146,7 +146,7 @@
 							查看配送信息
 						</view>
 						<view class="bu-l" @click.stop="cargoClick(info,3)"
-							v-if="checkPermi(indextype==5? ['shddqhfhcz']:['shddfhfhcz']) &&  orderType!=7 && indextype!=1000 && !info.realDeliveryTime && !info.cancelOrderTime">
+							v-if="checkPermi(indextype==5? ['shddqhfhcz']:['shddfhfhcz'])">
 							发 货
 						</view>
 					</view>
@@ -313,7 +313,7 @@
 									</view>
 									<view class="bu-list" v-if="orderType!=7">
 										<view class="bu-l"
-											v-if="checkPermi(indextype==5? ['shddqhlhcz']:['shddfhlhcz']) && item.tidyUpStatus==1 && !item.cancelOrderTime && indextype!=1000"
+											v-if="checkPermi(indextype==5? ['shddqhlhcz']:['shddfhlhcz'])"
 											@click.stop="cargoClick(item,1)">
 											理 货
 										</view>
@@ -352,15 +352,8 @@
 		</u-popup>
 		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
 			<view class="tidyboxC">
-				<view class="resMsgscroll">
-					<view v-for="(item,index) in resMsg" :key="index" class="resMsgbox">
-						<view v-for="(itema,indexa) in item.line" :key="indexa"
-							:style="{ color: itema.status  ? '#17a2b8' : '' }">
-							{{itema.val}}
-							<view class="dottedline" v-if="itema.status">
-							</view>
-						</view>
-					</view>
+				<view v-for="(item,index) in resMsg" :key="index">
+					{{item}}
 				</view>
 				<view class="bu-l" @click="printClick(info)">
 					打 印
@@ -483,8 +476,14 @@
 								}
 							})
 						}
+						console.log('product', this.product);
+						console.log('semiproduct', this.semiproduct);
 						let productList = Object.values(this.product).flat();
 						let semiproductList = Object.values(this.semiproduct).flat();
+						console.log("this.product", this.product);
+						console.log("this.semiproduct", this.semiproduct);
+						console.log("this.product", productList);
+						console.log("this.semiproduct", semiproductList);
 						this.info = res.data
 					}
 				})
@@ -495,20 +494,6 @@
 				}).then(res => {
 					console.log('res', res);
 					this.tidyshowC = true
-					res.data.forEach(item => {
-						item.line = []
-						item.lineList.forEach(itema => {
-							item.line.push({
-								val: itema
-							})
-						})
-						if (item.line.length > 5 && item.statusMessage) {
-							item.line.splice(5, 0, {
-								val: item.statusMessage,
-								status: 1
-							});
-						}
-					})
 					this.resMsg = res.data
 				})
 			},
@@ -793,29 +778,6 @@
 			width: 150rpx;
 			line-height: 80rpx;
 			margin-top: 20rpx;
-		}
-
-		.resMsgscroll {
-			max-height: 70vh;
-			height: auto;
-			overflow-y: auto;
-			padding: 0 5rpx;
-
-			.resMsgbox {
-				padding: 20rpx 30rpx;
-				// border: 1rpx solid red;
-				box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.7);
-				border-radius: 20rpx;
-				margin-bottom: 20rpx;
-				color: #666;
-				font-size: 30rpx;
-
-				.dottedline {
-					border-top: 1px dashed #000;
-					width: 100%;
-					height: 0;
-				}
-			}
 		}
 	}
 

@@ -15,13 +15,14 @@
 			}
 		},
 		onLoad() {
-			console.log('aaaaa',this.$store.state);
-			myDistributionCode(this.$store.state.user.mainType==1?4:3).then(res => {
-				console.log('res',res);
+			myDistributionCode().then(res => {
 				const base64 = uni.arrayBufferToBase64(res);
 				const qrcodeUrl = `data:image/png;base64,${base64}`;
 				this.avatar = qrcodeUrl
 			}).catch(rev => {
+				// setTimeout(() => {
+				// 	uni.navigateBack()
+				// }, 2000)
 			})
 		}
 	}

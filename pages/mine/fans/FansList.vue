@@ -3,7 +3,6 @@
 		<view class="top-bu">
 			<u-button type="warning" text="筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick"
 				color='#ff7f00'></u-button>
-			<span>粉丝数量:{{alltotal}}</span>
 		</view>
 		<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
 			@scrolltolower="scrolltolower">
@@ -14,20 +13,15 @@
 					</view>
 					<view class="fanscontent">
 						<view class="contfirst">
-							<view style="flex: 1;">
-								{{fans.fansNickName}}
+							<view class="">
+								{{fans.fansName}}
 							</view>
 							<view class="">
 								订单数量:{{fans.fansOrderCount}}
 							</view>
 						</view>
-						<view style="display: flex;align-items: center;justify-content: space-between;">
-							<view class="">
-								{{fans.fansName}}
-							</view>
-							<view class="contthird">
-								累计收益:{{fans.income}}
-							</view>
+						<view class="contthird">
+							累计收益:{{fans.income}}
 						</view>
 						<view class="contsecond">
 							绑定时间:{{fans.fansCreateTime}}
@@ -45,22 +39,22 @@
 				<h3>筛 选</h3>
 				<u--form labelPosition="left" :model="form" ref="scanForm">
 					<view class="">
-						<u-form-item label="关联时间:" borderBottom @click="dataClick">
-							<u--input v-model="form.keyTime" disabled disabledColor="#ffffff" placeholder="请选择关联时间"
+						<u-form-item label="关键字:" prop="keyWord" borderBottom>
+							<u--input v-model="form.keyWord" disabledColor="#ffffff" placeholder="请输入关键字"
 								border="none"></u--input>
-							<u-icon slot="right" name="arrow-right"></u-icon>
 						</u-form-item>
 					</view>
 				</u--form>
 				<view class="" style="display: flex;margin-bottom: 20rpx;">
-					<u-button type="primary" text="查 询" style="width: 30%;margin-top: 30rpx;" @click="find"></u-button>
-					<u-button type="primary" text="重 置" style="width: 30%;margin-top: 30rpx;" @click="reset"></u-button>
+					<u-button type="primary" text="查 询" style="width: 30%;margin-top: 30rpx;"
+						@click="find"></u-button>
+					<u-button type="primary" text="重 置" style="width: 30%;margin-top: 30rpx;"
+						@click="reset"></u-button>
 				</view>
+
 			</view>
 		</u-popup>
-		<u-calendar :show="calendarShow" :defaultDate="defaultDateMultiple" :minDate="minDate" :maxDate="maxDate"
-			:monthNum="50" :mode="mode" @confirm="calendarconfirm" @close="calendarclose" :closeOnClickOverlay="true"
-			:allowSameDay="true"></u-calendar>
+
 	</view>
 </template>
 
@@ -69,30 +63,18 @@
 		getFansList,
 		getFansOrderList
 	} from "@/api/system/userOrder"
-	const d = new Date()
-	const year = d.getFullYear()
-	let month = d.getMonth() + 1
-	month = month < 10 ? `0${month}` : month
-	const date = d.getDate()
 	export default {
 		data() {
 			return {
 				form: {
 					pageNum: 1,
 					pageSize: 10,
-					keyTime: '',
-					startTime: '',
-					endTime: '',
+					keyWord:''
 				},
 				alltotal: 0,
 				mFlag: false,
 				fansList: [],
-				tidyshow: false,
-				calendarShow: false,
-				defaultDateMultiple: [],
-				minDate: `${year-2}-${1}-${1}`,
-				maxDate: `${year}-${month}-${date}`,
-				mode: 'range',
+				tidyshow: false
 			}
 		},
 		onLoad() {
@@ -124,36 +106,18 @@
 			},
 			tidyopen() {},
 			fulterClick() {
-				this.tidyshow = true
+				this.tidyshow=true
 			},
-			find() {
-				this.form.pageNum = 1
-				this.fansList = []
-				this.tidyshow = false
+			find(){
+				this.form.pageNum=1
+				this.fansList =[]
+				this.tidyshow=false
 				this.fncgetFansList()
 			},
-			reset() {
-				this.form.keyTime = ''
-				this.form.startTime = ''
-				this.form.endTime = ''
-				this.defaultDateMultiple=[]
+			reset(){
+				this.form.keyWord=''
 				this.find()
-			},
-			dataClick() {
-				this.tidyshow = false
-				this.calendarShow = true
-			},
-			calendarconfirm(e) {
-				this.defaultDateMultiple=e
-				this.form.keyTime = e[0] + ' - ' + e[e.length - 1]
-				this.form.startTime = e[0]
-				this.form.endTime = e[e.length - 1] + ' 23:59:59'
-				this.calendarclose()
-			},
-			calendarclose() {
-				this.tidyshow = true
-				this.calendarShow = false
-			},
+			}
 		}
 	}
 </script>
@@ -172,14 +136,12 @@
 			flex-flow: row wrap;
 			justify-content: space-between;
 			align-items: baseline;
-			span{
-				font-size: 36rpx;
-				font-weight: 500;
-				color: #f12729;
-			}
+
 			::v-deep .u-button {
 				margin: 0;
 			}
+
+
 		}
 
 		.scrlist {
@@ -262,12 +224,10 @@
 		padding: 40rpx 50rpx;
 		box-sizing: border-box;
 	}
-
 	::v-deep .u-form-item__body__left {
 		width: auto !important;
 	}
-
-	::v-deep .u-popup {
+	::v-deep .u-popup{
 		flex: 0;
 	}
 </style>

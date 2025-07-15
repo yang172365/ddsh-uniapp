@@ -1,5 +1,5 @@
 <template>
-	<view class="container">
+	<view class="">
 		<view class="" style="padding: 20rpx 30rpx;">
 			<view class="fansinfo">
 				<view class="fansAvatar">
@@ -7,23 +7,15 @@
 				</view>
 				<view class="fanscontent">
 					<view class="contfirst">
-						<view style="flex: 1;">
-							{{info.fansNickName}}
-						</view>
-						<view>
-							订单数量:{{alltotal}}
-						</view>
-					</view>
-					<!-- 	<view class="contthird">
-						累计收益:{{info.income}}
-					</view> -->
-					<view style="display: flex;align-items: center;justify-content: space-between;">
 						<view class="">
 							{{info.fansName}}
 						</view>
-						<view class="contthird">
-							累计收益:{{allIncome}}
+						<view class="">
+							订单数量:{{info.fansOrderCount}}
 						</view>
+					</view>
+					<view class="contthird">
+						累计收益:{{info.income}}
 					</view>
 					<view class="contsecond">
 						绑定时间:{{info.fansCreateTime}}
@@ -32,11 +24,6 @@
 				</view>
 			</view>
 		</view>
-		<view class="top-bu">
-			<u-button type="warning" text="筛选" style="width: 30%;margin:10rpx 0;" @click="fulterClick"
-				color='#ff7f00'></u-button>
-		</view>
-
 		<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
 			@scrolltolower="scrolltolower">
 			<view class="" style="padding: 10rpx 30rpx;" v-for="fans in fansList" :key="fans.orderId">
@@ -81,7 +68,7 @@
 									订单状态
 								</view>
 								<view class="">
-									{{fans.orderState|fliterOrderState}}
+									{{fans.orderState==2?'有效':fans.orderState}}
 								</view>
 							</view>
 
@@ -89,38 +76,57 @@
 					</view>
 				</view>
 			</view>
+
+			<!-- 	<view class="fansbox" v-for="fans in fansList" :key="fans.fansId" @click="fansClick(fans)">
+				<view class="fanslist">
+					<view class="fansline">
+						<view class="">
+							订单号
+						</view>
+						<view class="">
+							{{fans.orderId}}
+						</view>
+					</view>
+					<view class="fansline">
+						<view class="">
+							下单时间
+						</view>
+						<view class="">
+							{{fans.orderId}}
+						</view>
+					</view>
+					<view class="fansline">
+						<view class="">
+							核销时间
+						</view>
+						<view class="">
+							{{fans.orderId}}
+						</view>
+					</view>
+					<view class="fansline">
+						<view class="">
+							收益
+						</view>
+						<view class="">
+							{{fans.orderId}}
+						</view>
+					</view>
+					<view class="fansline">
+						<view class="">
+							订单状态
+						</view>
+						<view class="">
+							{{fans.orderId}}
+						</view>
+					</view>
+
+				</view>
+			</view>
+			 -->
 			<view class="moret" v-if="mFlag">
 				暂无更多
 			</view>
 		</scroll-view>
-		<u-popup :show="tidyshow" @close="tidyclose" @open="tidyopen" mode="center" :round="20">
-			<view class="tidyboxA">
-				<h3>筛 选</h3>
-				<u--form labelPosition="left" :model="form" ref="scanForm">
-					<view class="">
-						<u-form-item label="下单时间:" borderBottom @click="dataClick(1)">
-							<u--input v-model="form.keyTime" disabled disabledColor="#ffffff" placeholder="请选择下单时间"
-								border="none"></u--input>
-							<u-icon slot="right" name="arrow-right"></u-icon>
-						</u-form-item>
-						<u-form-item label="订单状态:" borderBottom @click="dataClick(2)">
-							<u--input v-model="form.orderName" disabled disabledColor="#ffffff" placeholder="请选择订单状态"
-								border="none"></u--input>
-							<u-icon slot="right" name="arrow-right"></u-icon>
-						</u-form-item>
-					</view>
-				</u--form>
-				<view class="" style="display: flex;margin-bottom: 20rpx;">
-					<u-button type="primary" text="查 询" style="width: 30%;margin-top: 30rpx;" @click="find"></u-button>
-					<u-button type="primary" text="重 置" style="width: 30%;margin-top: 30rpx;" @click="reset"></u-button>
-				</view>
-			</view>
-		</u-popup>
-		<u-calendar :show="calendarShow" :defaultDate="defaultDateMultiple" :minDate="minDate" :maxDate="maxDate"
-			:monthNum="50" :mode="mode" @confirm="calendarconfirm" @close="calendarclose" :closeOnClickOverlay="true"
-			:allowSameDay="true"></u-calendar>
-		<u-picker :show="pickershow" ref="uPicker" keyName="label" :columns="pickercolumns" @confirm="pickerconfirm"
-			@cancel="pickercancel"></u-picker>
 	</view>
 </template>
 
@@ -128,76 +134,30 @@
 	import {
 		getFansOrderList
 	} from "@/api/system/userOrder"
-	const d = new Date()
-	const year = d.getFullYear()
-	let month = d.getMonth() + 1
-	month = month < 10 ? `0${month}` : month
-	const date = d.getDate()
 	export default {
 		data() {
 			return {
 				form: {
 					pageNum: 1,
-					pageSize: 10,
-					keyTime: '',
-					startTime: '',
-					endTime: '',
-					orderName: '',
-					orderState: '',
+					pageSize: 10
 				},
 				alltotal: 0,
-				allIncome: 0,
 				mFlag: false,
 				fansList: [],
 				info: {
 
-				},
-				tidyshow: false,
-				calendarShow: false,
-				defaultDateMultiple: [],
-				minDate: `${year-2}-${1}-${1}`,
-				maxDate: `${year}-${month}-${date}`,
-				mode: 'range',
-				pickershow: false,
-				pickercolumns: [
-					[{
-						label: '有效',
-						value: 2
-					}, {
-						label: '核销待确认',
-						value: 3
-					}, {
-						label: '取消',
-						value: 5
-					}, {
-						label: '已完成',
-						value: 7
-					}]
-				]
+				}
 			}
 		},
 		onLoad(query) {
+			console.log('oopopp', query);
 			if (query.dataJson) {
 				this.info = JSON.parse(decodeURIComponent(query.dataJson))
 				this.form.customerId = this.info.fansId
 				this.fansList = []
 				this.fncgetFansOrderList()
 			}
-		},
-		filters: {
-			fliterOrderState(val) {
-				let str = ''
-				if (val == 2) {
-					str = '有效'
-				} else if (val == 3) {
-					str = '核销待确认'
-				} else if (val == 5) {
-					str = '取消'
-				} else if (val == 7) {
-					str = '完成'
-				}
-				return str
-			}
+
 		},
 		methods: {
 			fncgetFansOrderList() {
@@ -205,7 +165,6 @@
 					if (res.code == 200) {
 						this.fansList = this.fansList.concat(res.rows)
 						this.alltotal = res.total
-						this.allIncome = res.rows && res.rows.length ? res.rows[0].allIncome : 0
 					}
 				})
 			},
@@ -217,69 +176,13 @@
 					this.mFlag = true
 				}
 			},
-			fulterClick() {
-				this.tidyshow = true
-			},
-			tidyclose() {
-				this.tidyshow = false
-			},
-			tidyopen() {},
-			find() {
-				this.form.pageNum = 1
-				this.fansList = []
-				this.tidyshow = false
-				this.fncgetFansOrderList()
-			},
-			reset() {
-				this.form.keyTime = ''
-				this.form.startTime = ''
-				this.form.endTime = ''
-				this.form.orderName = ''
-				this.form.orderState = ''
-				this.defaultDateMultiple = []
-				this.find()
-			},
-			dataClick(type) {
-				this.tidyshow = false
-				if (type == 1) {
-					this.calendarShow = true
-				} else {
-					this.pickershow = true
-				}
-			},
-			calendarconfirm(e) {
-				this.defaultDateMultiple = e
-				this.form.keyTime = e[0] + ' - ' + e[e.length - 1]
-				this.form.startTime = e[0]
-				this.form.endTime = e[e.length - 1] + ' 23:59:59'
-				this.calendarclose()
-			},
-			calendarclose() {
-				this.tidyshow = true
-				this.calendarShow = false
-			},
-			pickerconfirm(e) {
-				console.log(e);
-				this.form.orderName = e.value[0].label
-				this.form.orderState = e.value[0].value
-				this.pickercancel()
-			},
-			pickercancel() {
-				this.tidyshow = true
-				this.pickershow = false
-			}
+
 		}
 	}
 </script>
 
 
 <style lang="scss" scoped>
-	.container {
-		display: flex;
-		flex-direction: column;
-		height: 93vh;
-	}
-
 	.fansinfo {
 		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 		width: 100%;
@@ -330,22 +233,8 @@
 
 	}
 
-	.top-bu {
-		height: 100rpx;
-		padding: 0 30rpx;
-		display: flex;
-		flex-flow: row wrap;
-		justify-content: space-between;
-		align-items: baseline;
-
-		::v-deep .u-button {
-			margin: 0;
-		}
-	}
-
 	.scrlist {
-		// height: calc(100vh - 380rpx);
-		flex: 1;
+		height: calc(100vh - 380rpx);
 		overflow-y: auto;
 		// padding: 0 10rpx;
 		box-sizing: border-box;
@@ -365,7 +254,7 @@
 
 			.infoboxa {
 				color: #999;
-				font-size: 29rpx;
+				font-size: 26rpx;
 				font-weight: 500;
 
 
@@ -406,22 +295,5 @@
 			padding-top: 20rpx;
 			font-size: 24rpx;
 		}
-	}
-
-	.tidyboxA {
-		height: auto;
-		max-height: 80vh;
-		width: 85vw;
-		overflow-y: auto;
-		padding: 40rpx 50rpx;
-		box-sizing: border-box;
-	}
-
-	::v-deep .u-form-item__body__left {
-		width: auto !important;
-	}
-
-	::v-deep .u-popup {
-		flex: 0;
 	}
 </style>
