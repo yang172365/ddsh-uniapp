@@ -495,8 +495,14 @@
 		</u-popup>
 		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
 			<view class="tidyboxC">
-				<view v-for="(item,index) in resMsg" :key="index">
-					{{item}}
+				<view class="resMsgscroll">
+					<view v-for="(item,index) in resMsg" :key="index" class="resMsgbox">
+						<view v-for="(itema,indexa) in item.line" :key="indexa">
+							{{itema.val}}
+							<view class="dottedline" v-if="itema.status">
+							</view>
+						</view>
+					</view>
 				</view>
 				<view class="bu-l" @click="printClick(info)">
 					打 印
@@ -509,10 +515,6 @@
 
 <script>
 	import {
-		apShoppingorderDetail,
-		compute,
-		delivery,
-		cance,
 		getMerchantLineDetail,
 		printChildOrderLineInfo,
 		customServiceSortingThreeList,
@@ -553,23 +555,23 @@
 			}
 		},
 		computed: {
-		    shouldShowButtons() {
-		      return this.showBatchCancelButton || this.showSortCompleteButton || this.showVerifyButton;
-		    },
-		    showBatchCancelButton() {
-		      const permiKey = [1,5,9].includes(this.indextype) ? 'khfwrkzf' : 
-		                      [2,6,10].includes(this.indextype) ? 'khfwfjzf' : 'khfwhxzf';
-		      return this.checkPermi([permiKey]) && this.batchList.length;
-		    },
-		    showSortCompleteButton() {
-		      return this.infoList.length  && 
-		             this.checkPermi(['khfwfjcz']);
-		    },
-		    showVerifyButton() {
-		      return this.infoList.length  && 
-		             this.checkPermi(['khfwhxcz']);
-		    }
-		  },
+			shouldShowButtons() {
+				return this.showBatchCancelButton || this.showSortCompleteButton || this.showVerifyButton;
+			},
+			showBatchCancelButton() {
+				const permiKey = [1, 5, 9].includes(this.indextype) ? 'khfwrkzf' : [2, 6, 10].includes(this.indextype) ?
+					'khfwfjzf' : 'khfwhxzf';
+				return this.checkPermi([permiKey]) && this.batchList.length;
+			},
+			showSortCompleteButton() {
+				return this.infoList.length &&
+					this.checkPermi(['khfwfjcz']);
+			},
+			showVerifyButton() {
+				return this.infoList.length &&
+					this.checkPermi(['khfwhxcz']);
+			}
+		},
 		filters: {
 			flitercustomServiceState(val) {
 				let str = ''
@@ -636,12 +638,11 @@
 			this.indextype = op.type * 1
 			this.fncapShoppingorderDetail({
 				shoppingOrderId: op.shoppingOrderId,
-				childOrderId:op.childOrderId,
+				childOrderId: op.childOrderId,
 				pageNum: 1,
 				pageSize: 30,
 			})
 			this.orderType = op.orderType
-
 		},
 		methods: {
 			writesuccress(data) {
@@ -670,13 +671,17 @@
 				this.semiproduct = {}
 				this.batchList = []
 				this.specsIdList = []
+				if (this.op && this.op.orderType) {
+					op.orderType = this.op.orderType
+				}
 				customServiceSortingThreeList(op).then(res => {
-					console.log('resres',res);
+					console.log('resres', res);
 					if (res.code == 200) {
 						if (res.rows?.length) {
 							res.rows.forEach(item => {
 								if (item.commodityInfo?.length) {
-									if(!this.op.shoppingOrderId)this.op.shoppingOrderId=item.commodityInfo[0].shoppingOrderId
+									if (!this.op.shoppingOrderId) this.op.shoppingOrderId = item
+										.commodityInfo[0].shoppingOrderId
 									item.commodityInfo.forEach(commodityitem => {
 										const {
 											commodityId
@@ -782,6 +787,19 @@
 				}).then(res => {
 					console.log('res', res);
 					this.tidyshowC = true
+					res.data.forEach(item => {
+						item.line = []
+						item.lineList.forEach(itema => {
+							item.line.push({
+								val: itema
+							})
+						})
+						if (item.line.length > 5 && item.statusMessage) {
+							item.line.splice(5, 0, {
+								val: item.statusMessage
+							});
+						}
+					})
 					this.resMsg = res.data
 				})
 			},
@@ -1090,6 +1108,29 @@
 			width: 150rpx;
 			line-height: 80rpx;
 			margin-top: 20rpx;
+		}
+
+		.resMsgscroll {
+			max-height: 70vh;
+			height: auto;
+			overflow-y: auto;
+			padding: 0 5rpx;
+
+			.resMsgbox {
+				padding: 20rpx 30rpx;
+				// border: 1rpx solid red;
+				box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.7);
+				border-radius: 20rpx;
+				margin-bottom: 20rpx;
+				color: #666;
+				font-size: 30rpx;
+
+				.dottedline {
+					border-top: 1px dashed #000;
+					width: 100%;
+					height: 0;
+				}
+			}
 		}
 	}
 

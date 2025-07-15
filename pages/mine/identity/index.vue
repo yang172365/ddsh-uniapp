@@ -181,6 +181,7 @@
 			changeUserClass(id) {
 				this.classId = id
 				const userClass = this.userClassVos.find(item => item.classId === id)
+				this.$store.commit('SET_MAIN_TYPE', userClass.mainType)
 				const merchantTypeData = userClass.merchantType.split(',')
 				let str = ''
 				if (merchantTypeData.length > 1) {

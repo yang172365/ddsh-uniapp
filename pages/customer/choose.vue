@@ -151,13 +151,13 @@ export default {
           if (firstKey == 'shoppingOrderId') {
             that.$tab.navigateTo(
               '/pages/customer/detail?shoppingOrderId=' + resultmerchantLineId +
-              '&type=100'
+              '&type=100'+'&orderType=8'
             );
           } else if (firstKey == 'childOrderId') {
             console.log('resultchildOrderId2', resultchildOrderId);
             that.$tab.navigateTo(
               '/pages/customer/detail?childOrderId=' + resultchildOrderId +
-              '&type=100'
+              '&type=100'+'&orderType=8'
             );
           } else {
             uni.showToast({
