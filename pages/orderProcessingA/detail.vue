@@ -1066,7 +1066,7 @@
 					font-size: 26rpx;
 					font-size: 500;
 					padding: 15rpx 30rpx;
-					background-color: #e52309;
+					background-color: #ff8428;
 					border-radius: 20rpx;
 					margin-right: 20rpx;
 				}
@@ -1108,7 +1108,7 @@
 				font-size: 26rpx;
 				font-size: 500;
 				padding: 15rpx 30rpx;
-				background-color: #e52309;
+				background-color: #ff8428;
 				border-radius: 20rpx;
 			}
 		}

@@ -1986,7 +1986,7 @@
 	}
 
 	.lista-arrived {
-		background-color: #fff;
+		background-color: #f6f6f6;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
@@ -2002,7 +2002,7 @@
 		}
 
 		.reachboxinsidea {
-			background-color: #F5F5F5;
+			background-color: #ffffff;
 			padding: 20rpx 10rpx;
 
 			.infoboxa {

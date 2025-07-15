@@ -933,7 +933,7 @@
 					color: white;
 					font-size: 26rpx;
 					font-size: 500;
-					background-color: #e52309;
+					background-color: #ff8428;
 					border-radius: 30rpx;
 					margin-right: 20rpx;
 					text-align: center;
