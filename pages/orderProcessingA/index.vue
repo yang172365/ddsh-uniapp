@@ -1567,7 +1567,7 @@
 		// border-radius: 20rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 		padding: 5px 0px;
-		color: black;
+		// color: black;
 		font-weight: 600;
 		font-size: 30rpx;
 		color: #fff;

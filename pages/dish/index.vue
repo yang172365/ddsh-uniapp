@@ -1,9 +1,9 @@
 <template>
 	<view class="">
 		<view class="top-bu">
-			<u-button type="primary" text="商家筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
+			<u-button class="normal-btn" type="primary" text="商家筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(1)"
 				color='#ff7f00'></u-button>
-			<u-button type="primary" text="菜品筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)"
+			<u-button class="normal-btn" type="primary" text="菜品筛选" style="width: 30%;margin-top: 30rpx;" @click="fulterClick(2)"
 				color='#ff7f00'></u-button>
 		</view>
 		<view style="padding: 20rpx 40rpx;">
@@ -537,7 +537,7 @@
 		height: calc(100vh - 250rpx);
 
 		.allbox {
-			background-color: #fff;
+			background-color: #e5e0dc;
 			border-radius: 15rpx;
 			box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 			overflow: hidden;
@@ -546,15 +546,16 @@
 				width: 100%;
 				min-height: 70rpx;
 				// height: auto;
-				background-color: #ffd020;
+				background-color: #ff8428;
 				// border-radius: 20rpx;
-				// box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
-				padding: 20rpx 25rpx;
+				box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+				padding: 10rpx 0rpx;
 				display: flex;
 				justify-content: space-between;
-				color: black;
-				font-weight: 500;
-				font-size: 28rpx;
+				color: #fff;
+				font-weight: 600;
+				font-size: 30rpx;
+				padding: 30rpx;
 			}
 
 			.list-itema {
@@ -597,7 +598,7 @@
 							font-size: 26rpx;
 							font-weight: 500;
 							padding: 15rpx 30rpx;
-							background-color: #e52309;
+							background-color: #ff8428;
 							border-radius: 30rpx;
 							margin-right: 20rpx;
 							text-align: center;
@@ -615,7 +616,7 @@
 						font-size: 26rpx;
 						font-size: 500;
 						padding: 15rpx 30rpx;
-						background-color: #e52309;
+						background-color: #ff8428;
 						border-radius: 30rpx;
 						margin-right: 20rpx;
 						text-align: center;
@@ -650,4 +651,37 @@
 	.u-checkbox {
 		margin-right: 20rpx;
 	}
+	::v-deep .normal-btn .u-button__text {
+		color: #ff8428;
+		font-weight: 500;
+		font-size: 24rpx;
+		/* 减小字体大小 */
+		line-height: 1.3;
+		padding: 0 10rpx;
+	}
+	
+	::v-deep .normal-btn.u-button {
+		background-color: #ffffff;
+		border: 1rpx solid #ff8428;
+		border-radius: 12rpx;
+		box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
+		transition: all 0.2s ease;
+		height: 80rpx;
+		/* 减小按钮高度 */
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	
+		/* 按钮背景渐变 */
+		background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
+	
+		/* 点击效果 */
+		&:active {
+			transform: translateY(2rpx);
+			box-shadow: 0 3rpx 6rpx rgba(255, 132, 40, 0.2);
+			background-color: #fff0e0;
+			background-image: none;
+		}
+	}
+	
 </style>
