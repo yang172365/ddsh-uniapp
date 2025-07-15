@@ -88,7 +88,7 @@
 													口袋号
 												</view>
 												<view class="">
-													{{itemd.pocketNumber}}
+													{{itemd.childPocketNumber}}
 												</view>
 											</view>
 											<view class="info-t">

@@ -264,21 +264,26 @@
 														</view>
 													</view>
 												</view>
-												<view class="bu-list" v-if=" checkPermi(['ddpsdhcz','ddpsqhcz']) ">
+												<view class="bu-list" v-if="checkPermi(['ddpsdhcz','ddpsqhcz']) ">
 													<!-- <view class="bu-list"> -->
 													<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
-														v-if="type!=100" @change="checkboxChange">
+														v-if="type!=2" @change="checkboxChange">
 														<u-checkbox activeColor="#e52309"
-															:disabled="type==4 && itemd.pickupStatus!=2"
+															:disabled="(type==4 || stype==2)&& itemd.pickupStatus!=2"
 															:customStyle="{marginBottom: '8px'}">
 														</u-checkbox>
 													</u-checkbox-group>
 													<view style="display: flex;align-items: center;">
 														<view class="bu-l"
-															@click.stop="type==4 ? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
-															:style="{backgroundColor:type==4 && itemd.pickupStatus!=2?'#ccc':''}"
-															v-if="checkPermi([type==4?'ddpsdhcz':type==3?'ddpsqhcz':itemd.pickupStatus==1 ?'ddpsqhcz':'ddpsdhcz'])">
-															{{type==4?'到 货':type==3?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
+															@click.stop="fncgetMerchantLineDetail(itemd)">
+															查看配送信息
+														</view>
+														<view class="bu-l"
+															@click.stop="type==4 || stype==2? itemd.pickupStatus==2 ?pickupClick(itemd):'':pickupClick(itemd)"
+															:style="{backgroundColor:(type==4 || stype==2) && itemd.pickupStatus!=2?'#ccc':''}"
+															style="margin-left: 10rpx;"
+															v-if="checkPermi([type==4?'ddpsdhcz':type==3?'ddpsqhcz':itemd.pickupStatus==1 ?'ddpsqhcz':'ddpsdhcz']) && type!=2">
+															{{type==4 || stype==2?'到 货':type==3 ||type==1 ||  stype==1?'取 货':itemd.pickupStatus==1 ?'取 货':'到 货'}}
 														</view>
 														<!-- 					<view class="bu-l" style="margin-left: 20rpx;"
 															v-if="checkPermi(['ddpszfcz'])"
@@ -471,6 +476,31 @@
 				</view>
 			</view>
 		</u-popup>
+		<u-popup :show="tidyshowD" @close="tidycloseD" @open="tidyopenD" mode="center" :round="20">
+			<view class="tidyboxC">
+				<view class="resMsgscroll">
+					<view v-for="(item,index) in resMsg" :key="index" class="resMsgbox"
+						:style="{border:item.merchantLineId==rmerchantLineId?'1px solid red':''}">
+						<view v-for="(itema,indexa) in item.line" :key="indexa"
+							:style="{ color: itema.status  ? '#17a2b8' : '' }">
+							<view class="valbox">
+								<view class="">
+									{{itema.val}}
+									<span class="" v-if="item.merchantLineId==rmerchantLineId && itema.status">
+										(当前位置)
+									</span>
+								</view>
+								<view class="valImg" v-if="item.merchantLineId==rmerchantLineId && itema.status">
+									<image src="/static/images/dqwz.png" mode=""></image>
+								</view>
+							</view>
+							<view class="dottedline" v-if="itema.status">
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</u-popup>
 		<u-picker :show="show" ref="uPicker" keyName="label" :defaultIndex="[0]" :loading="loading" :columns="columns"
 			@confirm="confirm" @change="changeHandler" @cancel="show=false"></u-picker>
 		<u-calendar :show="calendarshow" mode="range" @confirm="calendarconfirm" @close="calendarclose"></u-calendar>
@@ -485,14 +515,6 @@
 		levelTwoTreeData,
 		flevelOneTreeData,
 		flevelTwoTreeData,
-		apShoppingChildOrderList,
-		DetailOneList,
-		commodityList,
-		DetailTwoList,
-		commoditySpecsList,
-		compute,
-		delivery,
-		cance,
 		awaitingPickupList,
 		awaitingPickupTwoList,
 		awaitingPickupThreeList,
@@ -506,7 +528,8 @@
 		arriveFiveList,
 		pickUpGoods,
 		arriveGoods,
-		deliveryGoodsCance
+		deliveryGoodsCance,
+		getMerchantLineDetail
 	} from "@/api/system/userOrder"
 	import {
 		getDicts,
@@ -627,7 +650,9 @@
 				stype: '',
 				merchantLineIdList: [],
 				arrFlag: false,
-				apFlag: false
+				apFlag: false,
+				resMsg: '',
+				rmerchantLineId: ''
 			}
 		},
 		onLoad(op) {
@@ -1743,6 +1768,30 @@
 					...data
 				}
 				this.fncapShoppingChildOrderList()
+			},
+			fncgetMerchantLineDetail(item) {
+				this.rmerchantLineId = item.merchantLineId
+				getMerchantLineDetail({
+					childOrderId: item.childOrderId,
+				}).then(res => {
+					console.log('res', res);
+					this.tidyshowD = true
+					res.data.forEach(item => {
+						item.line = []
+						item.lineList.forEach(itema => {
+							item.line.push({
+								val: itema
+							})
+						})
+						if (item.line.length > 5 && item.statusMessage) {
+							item.line.splice(5, 0, {
+								val: item.statusMessage,
+								status: 1
+							});
+						}
+					})
+					this.resMsg = res.data
+				})
 			}
 		}
 	}
@@ -1825,25 +1874,27 @@
 			}
 		}
 	}
-.itedisshu {
-			writing-mode: vertical-rl;
-			letter-spacing: 6rpx;
-			background-color: #ff8428;
-			color: #ffffff;
-			width: 60rpx;
-			height: 160rpx;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			text-align: center;
-			line-height: 1.5;
-			font-size: 30rpx;
-			font-weight: bold;
-			border-radius: 12rpx;
-			box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
-			// background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
 
-		}
+	.itedisshu {
+		writing-mode: vertical-rl;
+		letter-spacing: 6rpx;
+		background-color: #ff8428;
+		color: #ffffff;
+		width: 60rpx;
+		height: 160rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		line-height: 1.5;
+		font-size: 30rpx;
+		font-weight: bold;
+		border-radius: 12rpx;
+		box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
+		// background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
+
+	}
+
 	.list-item {
 		width: 100%;
 		min-height: 70rpx;
@@ -1993,7 +2044,7 @@
 	}
 
 	.list-itema {
-		background-color:#ff8428;
+		background-color: #ff8428;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
@@ -2012,7 +2063,7 @@
 		.itedisshu {
 			writing-mode: vertical-rl;
 			letter-spacing: 8rpx;
-			background-color:#ffffff;
+			background-color: #ffffff;
 			width: 60rpx;
 			height: 160rpx;
 			display: flex;
@@ -2021,7 +2072,7 @@
 			text-align: center;
 			line-height: 1.5;
 			color: black;
-			color:  #ff8428;
+			color: #ff8428;
 
 		}
 
@@ -2402,6 +2453,71 @@
 			line-height: 68rpx;
 			font-weight: 600;
 			margin: auto;
+		}
+	}
+
+	.tidyboxC {
+		padding: 20rpx 30rpx;
+		box-sizing: border-box;
+		width: 80vw;
+		min-height: 40rpx;
+		height: auto;
+
+		.bu-l {
+			color: white;
+			font-size: 26rpx;
+			font-size: 500;
+			background-color: #e52309;
+			border-radius: 30rpx;
+			margin-right: 20rpx;
+			text-align: center;
+			height: 80rpx;
+			width: 150rpx;
+			line-height: 80rpx;
+			margin-top: 20rpx;
+		}
+
+		.resMsgscroll {
+			max-height: 85vh;
+			height: auto;
+			overflow-y: auto;
+			padding: 0 5rpx;
+
+			.resMsgbox {
+				padding: 20rpx 30rpx;
+				// border: 1rpx solid red;
+				box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.7);
+				border-radius: 20rpx;
+				margin-bottom: 20rpx;
+				color: #666;
+				font-size: 30rpx;
+
+				.valbox {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+
+					span {
+						color: red;
+					}
+
+					.valImg {
+						width: 60rpx;
+						height: 60rpx;
+
+						image {
+							width: 100%;
+							height: 100%;
+						}
+					}
+				}
+
+				.dottedline {
+					border-top: 1px dashed #000;
+					width: 100%;
+					height: 0;
+				}
+			}
 		}
 	}
 

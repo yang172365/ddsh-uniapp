@@ -205,7 +205,7 @@
 		"style": {
 			"navigationBarTitleText": "订单详情(客户服务)"
 		}
-	} ,{
+	}, {
 		"path": "pages/semiproducts/index",
 		"style": {
 			"navigationBarTitleText": "平台半成品"
@@ -229,6 +229,21 @@
 		"path": "pages/mine/fans/fansdetail",
 		"style": {
 			"navigationBarTitleText": "我的粉丝"
+		}
+	}, {
+		"path": "pages/mine/commission/index",
+		"style": {
+			"navigationBarTitleText": "我的佣金"
+		}
+	}, {
+		"path": "pages/mine/discounted/index",
+		"style": {
+			"navigationBarTitleText": "我的优惠金卡"
+		}
+	}, {
+		"path": "pages/mine/discounted/detail",
+		"style": {
+			"navigationBarTitleText": "查看详情"
 		}
 	}],
 	"tabBar": {
