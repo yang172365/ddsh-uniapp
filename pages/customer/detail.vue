@@ -262,7 +262,7 @@
 										查看配送信息
 									</view>
 									<view class="bu-l" @click.stop="positionChange(info,1)"
-										v-if="checkPermi([[1,5,9].includes(indextype)?'khfwrkcz':[2,6,10].includes(indextype)?'khfwfjcz':'khfwhxrkcz']) ">
+										v-if="checkPermi([[1,5,9].includes(indextype)?'khfwrkcz':[2,6,10].includes(indextype)?'khfwfjcz':'khfwhxrkcz']) && (info.merchantOrderState==4 || info.merchantOrderState == 30)">
 										入 库
 									</view>
 								</view>
@@ -556,6 +556,9 @@
 		},
 		computed: {
 			shouldShowButtons() {
+				console.log('showBatchCancelButton', this.showBatchCancelButton);
+				console.log('showSortCompleteButton', this.showSortCompleteButton);
+				console.log('showVerifyButton', this.showVerifyButton);
 				return this.showBatchCancelButton || this.showSortCompleteButton || this.showVerifyButton;
 			},
 			showBatchCancelButton() {
@@ -564,11 +567,11 @@
 				return this.checkPermi([permiKey]) && this.batchList.length;
 			},
 			showSortCompleteButton() {
-				return this.infoList.length &&
+				return this.infoList.length && this.info.orderStatus == 21 &&
 					this.checkPermi(['khfwfjcz']);
 			},
 			showVerifyButton() {
-				return this.infoList.length &&
+				return this.infoList.length && this.info.orderStatus == 3 && this.info.orderStatus == 4 &&
 					this.checkPermi(['khfwhxcz']);
 			}
 		},

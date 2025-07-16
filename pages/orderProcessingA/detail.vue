@@ -50,7 +50,7 @@
 								订单号
 							</view>
 							<view class="">
-								{{info.billCode}}
+								{{info.childOrderCode}}
 							</view>
 						</view>
 						<view class="info-t">
@@ -58,7 +58,7 @@
 								口袋号
 							</view>
 							<view class="">
-								{{info.pocketNumber}}
+								{{info.childPocketNumber}}
 							</view>
 						</view>
 						<view class="info-t" v-if="info.optPosition">

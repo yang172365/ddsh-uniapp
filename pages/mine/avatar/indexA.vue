@@ -158,7 +158,6 @@
 				uni.getImageInfo({
 					src: _this.imageSrc,
 					success: function success(res) {
-						console.log(res,'123124afawfawf')
 						IMG_RATIO = res.width / res.height
 						if (IMG_RATIO >= 1) {
 							IMG_REAL_W = SCREEN_WIDTH

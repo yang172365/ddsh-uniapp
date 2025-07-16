@@ -83,7 +83,7 @@
 					success: function(res) {
 						console.log('res',res);
 						_this.avatarfile = res.tempFiles[0]
-						// _this.$tab.navigateTo('/pages/mine/avatar/indexA?img='+_this.avatarfile.path )
+						_this.$tab.navigateTo('/pages/mine/avatar/indexA?img='+_this.avatarfile.path )
 						_this.avatarFlag = true
 					},
 				})
