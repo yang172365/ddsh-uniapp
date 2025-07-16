@@ -17,35 +17,18 @@
 				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 					<view class="list-item">
 						<view class="itedisbox" @click="arrClick(index,item)">
-							<view class="itedisshu">
-								<!-- 中转商户 -->
-							</view>
 							<view class="itediselse">
 								<view class="itedis">
 									<view class="specsMerchantName">
 										{{item.orderMerchantName}}
 									</view>
-									<view class="" style="color: #000;" v-if="item.orderCount">
+									<view class="" style="color: #fff;" v-if="item.orderCount">
 										共{{item.orderCount}}单
 									</view>
 								</view>
 								<view class="itedisa">
-									<!-- <span style="width: 70%;">{{item.orderMerchantAddress}}</span> -->
-									<!-- 	<view class="contact"
-									@click.stop="handlenavigation(item.lat,item.lng,type!=100? (type!=4? item.startNodeName:item.endNodeName):(stype==1? item.startNodeName:item.endNodeName),item.nodeAddress)">
-									导航
-								</view> -->
-									<!-- <view class="itedisicon"
-										@click.stop="handlenavigation(item.orderMerchantLat,item.orderMerchantLng,item.orderMerchantName,item.orderMerchantAddress)">
-										<image src="/static/images/naviga.png" mode=""></image>
-									</view> -->
-									<!-- <view class="itedisicon" @click.stop="handlePhone(item.orderMerchantPhone)">
-										<image src="/static/images/contact.png" mode=""></image>
-									</view> -->
 									<view>
 										{{!item.arrFlag?'展开':'收起'}}
-										<!-- 					<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20"
-														color="#000"></u-icon> -->
 									</view>
 								</view>
 							</view>
@@ -55,30 +38,19 @@
 						v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
 						<view class="list-itema" @click=" arrClickA(index,indexa,itema)">
 							<view class="itedisbox">
-								<view class="itedisshu">
-									送货商户
-								</view>
 								<view class="itediselse">
 									<view class="itedis">
 										<view class="specsMerchantName">
 											{{itema.deliveryMerchantName}}
 										</view>
-										<view class="" style="color: #000;" v-if="itema.orderCount">
+										<view class="" style="color: #fff;" v-if="itema.orderCount">
 											共{{itema.orderCount}}单
 										</view>
-										<!-- 	<view class="contact"
-										@click.stop="handlePhone(type!=100? (type!=4? itema.merchantPhone:itema.endMerchantPhone):(stype==1? itema.merchantPhone:itema.endMerchantPhone))">
-										联系商家
-									</view> -->
 									</view>
 									<view class="itedis">
 										<view class="specsMerchantName">
 											{{itema.deliveryMerchantAddress}}
 										</view>
-										<!-- 	<view class="contact"
-										@click.stop="handlenavigation(type!=100? (type!=4? itema.merchantLat:itema.endMerchantLat):(stype==1? itema.merchantLat:itema.endMerchantLat),type!=100? (type!=4? itema.merchantLng:itema.endMerchantLng):(stype==1? itema.merchantLng:itema.endMerchantLng),type!=100? (type!=4? itema.merchantName:itema.endMerchantName):(stype==1? itema.merchantName:itema.endMerchantName),type!=100? (type!=4? itema.merchantAddress:itema.endMerchantAddress):(stype==1? itema.merchantAddress:itema.endMerchantAddress))">
-										导航
-									</view> -->
 										<view class="itedisicon"
 											@click.stop="handlenavigation(itema.deliveryMerchantLat,itema.deliveryMerchantLng,itema.deliveryMerchantName,itema.deliveryMerchantAddress)">
 											<image src="/static/images/naviga.png" mode=""></image>
@@ -88,11 +60,8 @@
 										</view>
 										<view>
 											{{!itema.arrFlag?'展开':'收起'}}
-											<!-- 				<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20"
-												color="#000"></u-icon> -->
 										</view>
 									</view>
-									<!-- <view class="dottedline" v-if="!itema.arrFlag"></view> -->
 								</view>
 							</view>
 						</view>
@@ -100,9 +69,6 @@
 							<view class="list-arrived" v-for="(itemc,indexc) in itema.reachList" v-if="itema.arrFlag"
 								:key="indexc" @click.stop=" arrClickB(index,indexa,indexc,itemc)">
 								<view class="itedisbox">
-									<view class="itedisshu">
-										取货商户
-									</view>
 									<view class="reachboxinside">
 										<view class="itedis">
 											<view class="specsMerchantName" style="width: 70%;">
@@ -126,9 +92,7 @@
 											</view>
 											<view>
 												{{!itemc.arrFlag?'展开':'收起'}}
-
 											</view>
-
 										</view>
 									</view>
 								</view>
@@ -223,7 +187,6 @@
 												</view>
 											</view>
 											<view class="bu-list" v-if="checkPermi(['shddzzwzqh','shddzzdhcz'])">
-												<!-- <view class="bu-list"> -->
 												<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
 													v-if="type!=100" @change="checkboxChange">
 													<u-checkbox activeColor="#e52309"
@@ -263,9 +226,6 @@
 			<view class="bu-l" @click="positionChange(null,true)">
 				批量到货
 			</view>
-			<!-- 		<view class="bu-l" @click="canceClick(null,true)">
-				批量作废
-			</view> -->
 		</view>
 		<u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
 			<view class="tidyboxA">
@@ -567,7 +527,6 @@
 				this.childquery.pageNum = 1
 				orderTransferThreeList(this.childquery).then(res => {
 					if (res.code == 200) {
-						// let data = res.rows[0]
 						let list = []
 						res.rows.forEach(item => {
 							list.push({
@@ -586,14 +545,11 @@
 									deliveryMerchantAddress: item.deliveryMerchantAddress,
 									reachList: [{
 										arrFlag: true,
-										pickUpMerchantName: item
-											.pickUpMerchantName,
-										pickUpMerchantPhone: item
-											.pickUpMerchantPhone,
+										pickUpMerchantName: item.pickUpMerchantName,
+										pickUpMerchantPhone: item.pickUpMerchantPhone,
 										pickUpMerchantLat: item.pickUpMerchantLat,
 										pickUpMerchantLng: item.pickUpMerchantLng,
-										pickUpMerchantAddress: item
-											.pickUpMerchantAddress,
+										pickUpMerchantAddress: item.pickUpMerchantAddress,
 										reachLista: [item]
 									}]
 								}]
@@ -631,16 +587,11 @@
 					}
 					orderTransferTwoList(query).then(res => {
 						if (res.code == 200) {
-							// this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
 							this.$set(this.list[index]['goodsList'][indexA], 'reachList', res.rows)
 						}
 					})
 				}
-				this.$set(this.list[index]['goodsList'][indexA], 'arrFlag', !this.list[index]['goodsList'][
-					indexA
-				][
-					'arrFlag'
-				])
+				this.$set(this.list[index]['goodsList'][indexA], 'arrFlag', !this.list[index]['goodsList'][indexA]['arrFlag'])
 			},
 			arrClickB(index, indexA, indexB, item) {
 				if (this.type != 100 && !this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
@@ -654,20 +605,12 @@
 					}
 					orderTransferThreeList(query).then(res => {
 						if (res.code == 200) {
-							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'reachLista', res
-								.rows)
-							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'allTotal', res
-								.total)
+							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'reachLista', res.rows)
+							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'allTotal', res.total)
 						}
 					})
 				}
-				this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'arrFlag', !this.list[index][
-					'goodsList'
-				][
-					indexA
-				]['reachList'][indexB][
-					'arrFlag'
-				])
+				this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'arrFlag', !this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag'])
 			},
 			isSelfChange(e) {
 				let that = this
@@ -695,8 +638,7 @@
 			},
 			todetail(item) {
 				this.$tab.navigateTo(
-					'/pages/orderProcessingA/detail?childOrderId=' + item.childOrderId + '&orderType=1' +
-					'&indextype=1000'
+					'/pages/orderProcessingA/detail?childOrderId=' + item.childOrderId + '&orderType=1' + '&indextype=1000'
 				);
 			},
 			checkboxChange() {
@@ -709,15 +651,13 @@
 								itemb.reachLista && itemb.reachLista.forEach(itemc => {
 									if (itemc.checkboxValue?.length) {
 										this.batchList.push({
-											merchantLineId: itemc
-												.merchantLineId,
+											merchantLineId: itemc.merchantLineId,
 										})
 									}
 								})
 							})
 						})
 					})
-					console.log('this.batchList', this.batchList);
 				})
 			},
 			tidyclose() {
@@ -766,9 +706,7 @@
 						merchantLineIdList: this.itemdFlag ? [this.merchantLineId] : merchantLineIdList,
 						optPosition: this.tidyUp.tidyUpRemarkvalue
 					}
-
 				}
-
 				api(query).then(res => {
 					if (res.code == 200) {
 						uni.showToast({
@@ -825,7 +763,6 @@
 				this.makeCall(Phone)
 			},
 			makeCall(phoneNumber) {
-				// console.log(phoneNumber)
 				plus.android.requestPermissions(
 					['android.permission.CALL_PHONE'],
 					function(resultObj) {
@@ -904,8 +841,7 @@
 							...this.orderquery,
 							...this.query
 						}
-						let api = this.type == 4 ? arriveList : awaitingPickupList
-						api(query).then(res => {
+						orderTransferMerchantList(query).then(res => {
 							if (res.code == 200) {
 								this.list = this.list.concat(res.rows)
 							}
@@ -913,7 +849,6 @@
 					} else {
 						this.mFlag = true
 					}
-
 				}, 200);
 			},
 			scrolltolowerreachListaa(index, indexA, indexB) {
@@ -922,10 +857,7 @@
 					clearTimeout(debounce);
 				}
 				debounce = setTimeout(() => {
-					if (this.list[index]['goodsList'][indexA]['reachList'][indexB][
-							'reachLista'
-						].length < this.list[index]['goodsList'][indexA]['reachList'][indexB]
-						.allTotal) {
+					if (this.list[index]['goodsList'][indexA]['reachList'][indexB]['reachLista'].length < this.list[index]['goodsList'][indexA]['reachList'][indexB].allTotal) {
 						this.orderqueryC.pageNum++
 						let query = {
 							...this.orderqueryC,
@@ -933,18 +865,11 @@
 						}
 						orderTransferThreeList(query).then(res => {
 							if (res.code == 200) {
-								// this.list = this.list.concat(res.rows)
-								this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB],
-									'reachLista', this.list[index]['goodsList'][indexA][
-										'reachList'
-									][indexB].reachLista.concat(res.rows));
+								this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'reachLista', this.list[index]['goodsList'][indexA]['reachList'][indexB].reachLista.concat(res.rows));
 							}
 						})
 					} else {
-						// this.mFlag = true
-						this.$set(this.list[index]['goodsList'][indexA][
-							'reachList'
-						][indexB], 'mFlag', true)
+						this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'mFlag', true)
 					}
 				}, 200);
 			},
@@ -971,7 +896,6 @@
 				getMerchantLineDetail({
 					childOrderId: item.childOrderId,
 				}).then(res => {
-					console.log('res', res);
 					this.tidyshowC = true
 					res.data.forEach(item => {
 						item.line = []
@@ -1004,7 +928,6 @@
 	.listscroll {
 		margin-top: 20rpx;
 		flex: 1;
-		// height: calc(100vh - 350rpx);
 		overflow: auto;
 	}
 
@@ -1032,7 +955,6 @@
 			color: #ff8428;
 			font-weight: 500;
 			font-size: 24rpx;
-			/* 减小字体大小 */
 			line-height: 1.3;
 			padding: 0 10rpx;
 		}
@@ -1044,15 +966,11 @@
 			box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
 			transition: all 0.2s ease;
 			height: 80rpx;
-			/* 减小按钮高度 */
 			display: flex;
 			align-items: center;
 			justify-content: center;
-
-			/* 按钮背景渐变 */
 			background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
 
-			/* 点击效果 */
 			&:active {
 				transform: translateY(2rpx);
 				box-shadow: 0 3rpx 6rpx rgba(255, 132, 40, 0.2);
@@ -1060,7 +978,6 @@
 				background-image: none;
 			}
 		}
-
 
 		.topscan {
 			display: flex;
@@ -1073,66 +990,15 @@
 		}
 	}
 
-	// .list-item {
-	// 	width: 100%;
-	// 	min-height: 70rpx;
-	// 	// height: auto;
-	// 	background-color: #F5F5F5;
-	// 	// border-radius: 20rpx;
-	// 	box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
-	// 	padding: 20rpx 25rpx;
-	// 	color: black;
-	// 	font-weight: 600;
-	// 	font-size: 30rpx;
-
-	// 	.itedis {
-	// 		display: flex;
-	// 		justify-content: space-between;
-	// 		align-items: center;
-	// 		padding-top: 25rpx;
-
-	// 		.specsMerchantName {
-	// 			width: 70%;
-	// 			// white-space: nowrap;
-	// 			// overflow: hidden;
-	// 			// text-overflow: ellipsis;
-	// 		}
-
-	// 		.contact {
-	// 			color: white;
-	// 			text-align: center;
-	// 			height: 60rpx;
-	// 			line-height: 60rpx;
-	// 			width: 150rpx;
-	// 			background: linear-gradient(45deg, #ff9500, #ffd700);
-	// 			border-radius: 30rpx;
-	// 		}
-
-	// 		.navig {
-	// 			margin-left: 20rpx;
-	// 			color: #383838;
-	// 			text-align: center;
-	// 			height: 60rpx;
-	// 			line-height: 60rpx;
-	// 			width: 150rpx;
-	// 			background: #F5F5F5;
-	// 			border-radius: 30rpx;
-	// 		}
-	// 	}
-	// }
 	.list-item {
 		width: 100%;
 		min-height: 70rpx;
-		// height: auto;
 		background-color: #ff8428;
-		// border-radius: 20rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 		padding: 10px 10px;
-		color: black;
+		color: #fff;
 		font-weight: 600;
 		font-size: 30rpx;
-		color: #fff;
-
 
 		.itedisbox {
 			display: flex;
@@ -1140,65 +1006,24 @@
 			width: 100%;
 		}
 
-		// .itedisshu {
-		// 	writing-mode: vertical-rl;
-		// 	letter-spacing: 8rpx;
-		// 	background-color: #ccc;
-		// 	width: 60rpx;
-		// 	height: 160rpx;
-		// 	display: flex;
-		// 	align-items: center;
-		// 	justify-content: center;
-		// 	text-align: center;
-		// 	line-height: 1.5;
-
-		// }
-
 		.itediselse {
 			width: 100%;
-			// padding-left: 25rpx;
 		}
 
 		.itedis {
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
-
-			// padding-top: 25rpx;
-			// padding-left: 20rpx;
-
 			font-size: 32rpx !important;
 			font-weight: bold;
 			padding: 0 20rpx;
 			font-family: STSong;
-			// padding-bottom: 10px;
 
 			.specsMerchantName {
 				width: 80%;
-				// white-space: nowrap;
-				// overflow: hidden;
-				// text-overflow: ellipsis;
-			}
-
-			.contact {
-				color: white;
-				text-align: center;
-				height: 60rpx;
-				line-height: 60rpx;
-				width: 150rpx;
-				background: linear-gradient(45deg, #ff9500, #ffd700);
-				border-radius: 30rpx;
-			}
-
-			.navig {
-				margin-left: 20rpx;
-				color: #383838;
-				text-align: center;
-				height: 60rpx;
-				line-height: 60rpx;
-				width: 150rpx;
-				background: #F5F5F5;
-				border-radius: 30rpx;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
 			}
 		}
 
@@ -1207,15 +1032,8 @@
 			font-size: 30rpx;
 			font-weight: 400;
 			display: flex;
-			justify-content: space-between;
-			margin-left: 290px;
-
-			.itedisicon {
-				image {
-					width: 50rpx;
-					height: 50rpx;
-				}
-			}
+			justify-content: flex-end;
+			padding: 0 20rpx;
 		}
 	}
 
@@ -1260,13 +1078,15 @@
 			.bu-list {
 				padding: 0 25rpx;
 				display: flex;
-				justify-content: space-between;
+				justify-content: flex-start;
+				flex-wrap: wrap;
+				gap: 10rpx;
+				margin-top: 20rpx;
 
 				.bu-l {
-					// text-align: center;
 					color: white;
 					font-size: 26rpx;
-					font-size: 500;
+					font-weight: 500;
 					padding: 15rpx 15rpx;
 					background-color: #ff8428;
 					border-radius: 20rpx;
@@ -1274,7 +1094,6 @@
 				}
 			}
 		}
-
 	}
 
 	.list-itema {
@@ -1285,7 +1104,6 @@
 		font-weight: 600;
 		font-size: 30rpx;
 		padding: 20rpx 10rpx;
-		// display: flex;
 
 		.itedisbox {
 			display: flex;
@@ -1293,25 +1111,9 @@
 			width: 100%;
 		}
 
-		.itedisshu {
-			writing-mode: vertical-rl;
-			letter-spacing: 8rpx;
-			background-color: #fff;
-			width: 60rpx;
-			height: 160rpx;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			text-align: center;
-			line-height: 1.5;
-			color: #ff8428;
-			border-radius: 12rpx;
-
-		}
-
 		.itediselse {
 			width: 100%;
-			padding-left: 25rpx;
+			padding: 0 10rpx;
 		}
 
 		.itedis {
@@ -1319,88 +1121,33 @@
 			justify-content: space-between;
 			align-items: center;
 			font-size: 30rpx;
-			// padding: 20rpx 0;
+			padding: 10rpx 0;
+			color: #fff;
 
 			.specsMerchantName {
 				width: 60%;
-				// white-space: nowrap;
-				// overflow: hidden;
-				// text-overflow: ellipsis;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
 			}
 
 			.itedisicon {
 				image {
 					width: 50rpx;
 					height: 50rpx;
+					margin: 0 5rpx;
 				}
 			}
-
-			.contact {
-				color: white;
-				text-align: center;
-				height: 60rpx;
-				line-height: 60rpx;
-				width: 150rpx;
-				background: linear-gradient(45deg, #ff9500, #ffd700);
-				border-radius: 30rpx;
-			}
-
-			.navig {
-				margin-left: 20rpx;
-				color: #383838;
-				text-align: center;
-				height: 60rpx;
-				line-height: 60rpx;
-				width: 150rpx;
-				background: #F5F5F5;
-				border-radius: 30rpx;
-			}
-
 		}
 
 		.itedis:nth-child(2) {
-			margin-top: 40rpx;
+			margin-top: 10rpx;
 			font-size: 26rpx;
 			font-weight: 400;
 		}
-
-		.dottedline {
-			border-top: 1px solid #ccc;
-			width: 100%;
-			height: 0;
-		}
-	}
-
-
-	.reachbox {
-		width: 100%;
-		min-height: 40rpx;
-		height: auto;
-		background-color: #fff;
-		color: #696969;
-		font-weight: 6 00;
-		font-size: 26rpx;
-		padding: 10rpx 34rpx;
-
-		.reachboxinside {
-			background-color: #F5F5F5;
-			padding: 20rpx 25rpx;
-			border-top: 1px dashed #cbcbcb;
-
-			.itedis {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				padding: 20rpx 0;
-
-			}
-		}
-
-
 	}
 
 	.list-arrived {
-		// background-color: #fff;
 		background-color: #f7e9c6;
 		width: 100%;
 		min-height: 70rpx;
@@ -1416,26 +1163,9 @@
 			width: 100%;
 		}
 
-		.itedisshu {
-			writing-mode: vertical-rl;
-			letter-spacing: 8rpx;
-			background-color: #fff;
-			width: 60rpx;
-			height: 160rpx;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			text-align: center;
-			line-height: 1.5;
-			color: #ff8428;
-			border-radius: 12rpx;
-		}
-
 		.reachboxinside {
 			width: 100%;
-			// background-color: #FFE196;
 			padding: 20rpx 25rpx;
-			// border-top: 1px dashed #cbcbcb;
 
 			.itedis {
 				display: flex;
@@ -1447,35 +1177,15 @@
 					image {
 						width: 50rpx;
 						height: 50rpx;
+						margin: 0 5rpx;
 					}
 				}
 
 				.specsMerchantName {
 					width: 53%;
-					// white-space: nowrap;
-					// overflow: hidden;
-					// text-overflow: ellipsis;
-				}
-
-				.contact {
-					color: white;
-					text-align: center;
-					height: 60rpx;
-					line-height: 60rpx;
-					width: 150rpx;
-					background: linear-gradient(45deg, #ff9500, #ffd700);
-					border-radius: 30rpx;
-				}
-
-				.navig {
-					margin-left: 20rpx;
-					color: #383838;
-					text-align: center;
-					height: 60rpx;
-					line-height: 60rpx;
-					width: 150rpx;
-					background: #F5F5F5;
-					border-radius: 30rpx;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
 				}
 			}
 
@@ -1484,10 +1194,31 @@
 				font-weight: 400;
 			}
 		}
-
 	}
 
+	.reachbox {
+		width: 100%;
+		min-height: 40rpx;
+		height: auto;
+		background-color: #fff;
+		color: #696969;
+		font-weight: 600;
+		font-size: 26rpx;
+		padding: 10rpx 34rpx;
 
+		.reachboxinside {
+			background-color: #F5F5F5;
+			padding: 20rpx 25rpx;
+			border-top: 1px dashed #cbcbcb;
+
+			.itedis {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 20rpx 0;
+			}
+		}
+	}
 
 	.listB {
 		background-color: #e4b835;
@@ -1542,12 +1273,10 @@
 			}
 		}
 
-
 		.bu-list {
 			display: flex;
 
 			.bu-l {
-				// text-align: center;
 				color: white;
 				font-size: 26rpx;
 				font-size: 500;
@@ -1598,7 +1327,6 @@
 		height: 90vh;
 		width: 90vw;
 		overflow-y: auto;
-
 	}
 
 	.tidyboxA {
@@ -1700,7 +1428,6 @@
 
 			.resMsgbox {
 				padding: 20rpx 30rpx;
-				// border: 1rpx solid red;
 				box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.7);
 				border-radius: 20rpx;
 				margin-bottom: 20rpx;
