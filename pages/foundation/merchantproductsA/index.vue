@@ -12,11 +12,11 @@
 			<scroll-view class="scrlistA" scroll-y="true" :show-scrollbar="false" scroll-with-animation
 				@scrolltolower="scrolltolowerRightA">
 				<view class="allbox" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
-					<view class="list-item">
+					<view class="list-item"  @click="arrClick(index,item)">
 						<view class="">
 							{{'【'+item.commodityName+'】' +item.merchantName }}
 						</view>
-						<view @click="arrClick(index,item)">
+						<view>
 							<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
 						</view>
 					</view>
@@ -1256,6 +1256,8 @@
 		font-weight: 500;
 		font-size: 26rpx;
 		padding: 20rpx 34rpx;
+		background-color: #ffffff;
+		border: 0.39rem solid #d7d8da;
 
 		.itema-box {
 			display: flex;
