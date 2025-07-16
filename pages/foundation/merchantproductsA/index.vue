@@ -12,20 +12,26 @@
 			<scroll-view class="scrlistA" scroll-y="true" :show-scrollbar="false" scroll-with-animation
 				@scrolltolower="scrolltolowerRightA">
 				<view class="allbox" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
-					<view class="list-item"  @click="arrClick(index,item)">
-						<view class="">
+					<!-- 标题栏（图标替换为展开/收起文字） -->
+					<view class="list-item" @click="arrClick(index,item)">
+						<view class="title-content">
 							{{'【'+item.commodityName+'】' +item.merchantName }}
 						</view>
-						<view>
-							<u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
+						<view class="expand-btn" :class="{active: item.arrFlag}">
+							<text>{{ item.arrFlag ? '收起' : '展开' }}</text>
 						</view>
 					</view>
 
+					<!-- 展开详情区域 -->
 					<view class="list-itema" v-if="item.arrFlag">
+						<!-- 图片和操作按钮容器 -->
 						<view class="itema-box">
+							<!-- 商品图片 -->
 							<view class="itema-Img">
-								<image :src="item.listImg[0]" />
+								<image :src="item.listImg[0]" mode="aspectFill" />
 							</view>
+							
+							<!-- 操作按钮组 -->
 							<view class="itema-butts">
 								<view class="bu-l" @click="editupdate(item)"
 									v-if="item.id && item.readStatus == 1 && checkPermi([halfFlag?'bus:commodityMerchant:edit':'bus:commodityMerchantUser:edit'])">
@@ -46,19 +52,25 @@
 									锁定
 								</view>
 							</view>
+							
+							<!-- 查看规格按钮 -->
 							<view class="lookspec" @click="specificationsClick(item)">
 								查看规格
 							</view>
 						</view>
-						<view class="" style="margin-top: 20rpx;">
+						
+						<!-- 状态信息 -->
+						<view class="status-info" style="margin-top: 20rpx;">
 							{{item.realyStatus | fliterrealyStatus}}
-							<text style="color:red;margin-left: 20rpx;">{{item.statusMessage}}</text>
+							<text class="status-message" style="color:red;margin-left: 20rpx;">{{item.statusMessage}}</text>
 						</view>
+						
+						<!-- 商品信息和状态切换 -->
 						<view class="itemb-box">
 							<view class="commodityName">
 								商品名称:{{item.commodityName}}
 							</view>
-							<view class="" style="margin-left: 20rpx;margin-right: 40rpx;">
+							<view class="storage-status" style="margin-left: 20rpx;margin-right: 40rpx;">
 								{{item.inStorage==1?'已入库':'未入库'}}
 							</view>
 							<view class="bu-l" @click="stateClick(item)">
@@ -74,6 +86,7 @@
 			</scroll-view>
 		</view>
 
+		<!-- 规格弹窗 -->
 		<u-popup :show="tidyshow" @close="tidyclose" @open="tidyopen" mode="center" :round="20">
 			<view class="tidybox">
 				<view class="list-itemb">
@@ -134,6 +147,8 @@
 
 			</view>
 		</u-popup>
+		
+		<!-- 筛选弹窗 -->
 		<u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
 			<view class="tidyboxA">
 				<h3>{{ddtype==1?'商家筛选':ddtype==2?'商品筛选':'状态筛选'}}</h3>
@@ -219,6 +234,8 @@
 				</u--form>
 			</view>
 		</u-popup>
+		
+		<!-- 理货弹窗 -->
 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
 			<view class="tidyboxB">
 				<h4 style="margin-bottom: 10rpx;">理货：商品规格位置输入(可以为空)</h4>
@@ -229,6 +246,8 @@
 				</view>
 			</view>
 		</u-popup>
+		
+		<!-- 编辑弹窗 -->
 		<u-popup :show="tidyshowC" @close="tidycloseC" @open="tidyopenC" mode="center" :round="20">
 			<view class="tidyboxC">
 				<view class="inp">
@@ -279,6 +298,7 @@
 				</view>
 			</view>
 		</u-popup>
+		
 		<u-picker :show="show" ref="uPicker" keyName="label" :defaultIndex="[0]" :loading="loading" :columns="columns"
 			@confirm="confirm" @change="changeHandler" @cancel="show=false"></u-picker>
 		<u-calendar :show="calendarshow" mode="range" @confirm="calendarconfirm" @close="calendarclose"></u-calendar>
@@ -524,10 +544,6 @@
 				api(apiquery).then(res => {
 					if (res.code == 200) {
 						res.rows.forEach(item => {
-							// JSON.parse(item.thumbnail).forEach(itema => {
-							// 	itema = 'https://paysz.hzqiyun.com/prod-api' + itema
-							// 	console.log(itema);
-							// })
 							if (item.thumbnail) {
 								item.listImg = JSON.parse(item.thumbnail).map(itema => {
 									return config.baseUrl + itema
@@ -539,14 +555,10 @@
 								})
 							}
 							item.locked = item.isLocked == 1 ? true : false
-							// levelTwoTreeData(item.commoditySuperiorCategoryId).then(ress => {
-							// 	if (item.commoditySubordinateCategoryId == ress.value) {
-							// 		item.commoditySubordinateCategoryName = ress.label
-							// 	}
-							// })
-							// item.sourceName = this.returnName(this.sourceList, item.source)
-							// item.commodityTypeName = this.returnName(this.commodity_typeList, item
-							// 	.commodityType)
+							// 初始化展开状态（默认收起）
+							if (item.arrFlag === undefined) {
+								item.arrFlag = false
+							}
 						})
 						this.list = this.list.concat(res.rows)
 						console.log('this.list', this.list);
@@ -560,24 +572,7 @@
 				);
 			},
 			arrClick(index, item) {
-				console.log('item', item);
-				// if (!this.list[index]['arrFlag']) {
-				// 	this.orderqueryA.specsMerchantId = item.specsMerchantId
-				// 	let api = this.type == 6 || this.type == 3 || this.type == 4 ? DetailOneList : DetailTwoList;
-				// 	let apiquery = {
-				// 		...this.query,
-				// 		...this.orderqueryA
-				// 	};
-				// 	api(apiquery).then(res => {
-				// 		if (res.code == 200) {
-				// 			this.$set(this.list[index], 'goodsList', res.rows)
-				// 			this.$set(this.list[index], 'allTotal', res.total)
-
-				// 		}
-				// 	})
-				// }
 				this.$set(this.list[index], 'arrFlag', !this.list[index]['arrFlag'])
-
 			},
 			arrClickA(index, indexA, item) {
 				if (!this.list[index]['goodsList'][indexA]['arrFlag']) {
@@ -629,31 +624,6 @@
 				this.tidyshow = false
 			},
 			tidycloseA() {
-				// this.query = {
-				// 	merchantName: '',
-				// 	areaIdList: [],
-				// 	areaIdName: '',
-				// 	commodityCategoryName: '',
-				// 	commodityCategoryType: '',
-				// 	commoditySuperiorCategoryName: '',
-				// 	commoditySuperiorCategoryId: '',
-				// 	commoditySubordinateCategoryName: '',
-				// 	commoditySubordinateCategoryId: '',
-				// 	commoditySuperiorCategoryNameA: '',
-				// 	commoditySuperiorCategoryIdA: '',
-				// 	commoditySubordinateCategoryNameA: '',
-				// 	commoditySubordinateCategoryIdA: '',
-				// 	commodityName: '',
-				// 	commodityNameA: '',
-				// 	commodityType: '',
-				// 	foodName: '',
-				// 	startComputeTime: '',
-				// 	endComputeTime: '',
-				// 	inStorage: '',
-				// 	shelves: '',
-				// 	circulation: '',
-				// 	saleElsewhere: '',
-				// }
 				this.show = false
 				this.tidyshowA = false
 			},
@@ -664,7 +634,6 @@
 			tidyopenA() {},
 			tidyopenB() {},
 			todetail(item) {
-				console.log(item);
 				this.$tab.navigateTo(
 					'/pages/orderProcessingA/detail?childOrderId=' + item.childOrderId + '&orderType=' + this
 					.orderqueryA.orderType
@@ -713,16 +682,13 @@
 				this.show = false
 			},
 			changeHandler(e) {
-				// uni.hideKeyboard();
 				const {
 					columnIndex,
 					index,
 					indexs,
-					// 微信小程序无法将picker实例传出来，只能通过ref操作
 					picker = this.$refs.uPicker
 				} = e
 				if (this.changeFlag && columnIndex != 3) {
-					// 模拟网络请求
 					uni.$u.sleep(500).then(() => {
 						let list1 = []
 						let list2 = []
@@ -818,7 +784,6 @@
 							}
 
 						})
-						// this.columns[0] = list0
 						this.$refs.uPicker.setColumnValues(0, list0)
 						this.$refs.uPicker.setColumnValues(1, list1)
 						this.$refs.uPicker.setColumnValues(2, list2)
@@ -835,7 +800,6 @@
 				if (ntype == 1) {
 					let api = 'commodity_type'
 					getDicts(api).then(res => {
-						console.log('res', res);
 						if (res.code == 200) {
 							let list0 = []
 							res.data.forEach(item => {
@@ -849,7 +813,6 @@
 					})
 				} else if (ntype == 2) {
 					levelOneTreeData().then(res => {
-						console.log('res', res);
 						if (res.code == 200) {
 							let list0 = []
 							res.data.forEach(item => {
@@ -903,23 +866,8 @@
 				}
 			},
 			cargoClick(item) {
-				// console.log(this.list);
-				// const specsIdList = []
-				// this.list.forEach(item => {
-				// 	item.goodsList.forEach(itema => {
-				// 		itema.detailList.forEach(itemb => {
-				// 			console.log('itemb', typeof itemb.checkboxValue);
-				// 			// console.log('itemb', itemb.checkboxValue.length);
-				// 			console.log('itemb', itemb.checkboxValue);
-				// 			if (itemb.checkboxValue?.length) {
-				// 				specsIdList.push(itemb.specsId)
-				// 			}
-				// 		})
-				// 	})
-				// })
-				// console.log('specsIdList', specsIdList);
-				// this.tidyUp.childOrderId = item.childOrderId
-				// this.tidyUp.specsId = item.specsId
+				this.tidyUp.childOrderId = item.childOrderId
+				this.tidyUp.specsId = item.specsId
 				this.tidyshowB = true
 			},
 			cancelClick(item) {
@@ -969,7 +917,6 @@
 				this.fncapShoppingChildOrderList()
 			},
 			calendarconfirm(e) {
-				console.log(e);
 				this.$set(this.query, 'startComputeTime', e[0])
 				this.$set(this.query, 'endComputeTime', e[1])
 				this.calendarTitle = e[0] + '~' + e[e.length - 1]
@@ -1036,7 +983,7 @@
 			removeCommodity(item) {
 				let that = this
 				uni.showModal({
-					content: '确认该商品?',
+					content: '确认删除该商品?',
 					icon: 'none',
 					success(res) {
 						if (res.confirm) {
@@ -1089,7 +1036,6 @@
 					message: "上传中",
 				})
 				uploadImgA(data).then(res => {
-					console.log('res', res);
 					if (res.code == 200) {
 						this['listImg'].splice(this['listImg'].length - 1, 1);
 						this['listImg'].push({
@@ -1109,7 +1055,6 @@
 					message: "上传中",
 				})
 				uploadImgA(data).then(res => {
-					console.log('res', res);
 					if (res.code == 200) {
 						this['groupImg'].splice(this['groupImg'].length - 1, 1);
 						this['groupImg'].push({
@@ -1126,16 +1071,14 @@
 				this.tidyshowC = true
 			},
 			initEditor(editor) {
-				this.editorIns = editor // 保存编辑器实例
+				this.editorIns = editor
 				this.preRender()
 			},
 			inputOver(e) {
-				// 可以在此处获取到编辑器已编辑的内容
 				this.queryupdate.commodityDetails = e.html
 			},
 			preRender() {
 				setTimeout(() => {
-					// 异步获取后端数据后，初始化编辑器内容
 					this.editorIns.setContents({
 						html: this.queryupdate.commodityDetails
 					})
@@ -1153,7 +1096,6 @@
 								id: item.id,
 								isLocked: item.locked ? 0 : 1,
 							}).then(res => {
-								console.log(res);
 								if (res.code == 200) {
 									that.list = []
 									that.orderquery.pageNum = 1
@@ -1177,7 +1119,6 @@
 			},
 			tidyconC() {
 				let that = this
-				console.log(11111, this.queryupdate);
 				let thumbnail = this.listImg.map(val => {
 					return val.fileName
 				})
@@ -1216,7 +1157,6 @@
 		display: flex;
 		flex-flow: row wrap;
 		justify-content: space-between;
-
 	}
 
 	.scrlistA {
@@ -1224,32 +1164,50 @@
 	}
 
 	.allbox {
-		background-color:#e5e0dc;
+		background-color: #f8f8f8;
 		border-radius: 15rpx;
-		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+		box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
 		overflow: hidden;
+		margin-bottom: 20rpx;
 	}
 
+	// 标题栏样式（图标替换为文字）
 	.list-item {
 		width: 100%;
 		min-height: 70rpx;
-		// height: auto;
 		background-color: #ff8428;
-		// border-radius: 20rpx;
-		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
-		padding: 10rpx 0rpx;
+		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.1);
 		display: flex;
 		justify-content: space-between;
+		align-items: center;
 		color: #fff;
 		font-weight: 600;
 		font-size: 30rpx;
 		padding: 30rpx;
+		cursor: pointer;
+
+		.title-content {
+			flex: 1;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			padding-right: 20rpx;
+		}
+
+		.expand-btn {
+			padding: 8rpx 20rpx;
+			background-color: rgba(255,255,255,0.2);
+			border-radius: 20rpx;
+			transition: all 0.2s ease;
+
+			&.active {
+				background-color: rgba(255,255,255,0.3);
+			}
+		}
 	}
 
+	// 展开详情区域
 	.list-itema {
-		// display: flex;
-		// justify-content: space-between;
-		// align-items: center;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
@@ -1257,92 +1215,125 @@
 		font-size: 26rpx;
 		padding: 20rpx 34rpx;
 		background-color: #ffffff;
-		border: 0.39rem solid #d7d8da;
+		animation: fadeIn 0.3s ease-in-out;
 
 		.itema-box {
 			display: flex;
+			padding: 10rpx 0;
+			align-items: center;
 
 			.itema-Img {
-				width: 200rpx;
-				height: 200rpx;
+				width: 220rpx;
+				height: 220rpx;
+				border-radius: 10rpx;
+				overflow: hidden;
+				box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
 
 				image {
 					width: 100%;
 					height: 100%;
+					object-fit: cover;
+					transition: transform 0.3s ease;
+				}
+
+				&:hover image {
+					transform: scale(1.05);
 				}
 			}
 
 			.itema-butts {
 				display: flex;
 				flex-direction: column;
-				justify-content: space-between;
 				margin-left: 30rpx;
+				flex: 1;
+				gap: 15rpx;
 
 				.bu-l {
 					color: white;
 					font-size: 26rpx;
-					font-size: 500;
-					padding: 15rpx 30rpx;
+					font-weight: 500;
+					padding: 12rpx 20rpx;
 					background-color: #ff8428;
 					border-radius: 30rpx;
-					margin-right: 20rpx;
 					text-align: center;
-					margin-bottom: 20rpx;
-				}
+					border: none;
+					transition: all 0.2s ease;
+					cursor: pointer;
 
+					&:hover {
+						background-color: #ff6a00;
+						transform: translateY(-2rpx);
+					}
+				}
 			}
 
 			.lookspec {
 				color: white;
-				height: 200rpx;
+				min-width: 120rpx;
+				height: 240rpx;
+				line-height: 240rpx;
 				background-color: #ff8428;
 				border-radius: 30rpx;
-				padding: 0 30rpx;
-				line-height: 200rpx;
+				text-align: center;
+				margin-left: 20rpx;
+				transition: all 0.2s ease;
+				cursor: pointer;
+
+				&:hover {
+					background-color: #ff6a00;
+				}
 			}
 		}
 
+		.status-info {
+			margin-top: 20rpx;
+			line-height: 1.5;
+		}
+
 		.itemb-box {
-			// margin-top: 30rpx;
 			display: flex;
+			justify-content: space-between;
 			align-items: center;
+			margin-top: 20rpx;
+			padding-top: 20rpx;
+			border-top: 1rpx solid #f5f5f5;
 
 			.commodityName {
+				width: 280rpx;
 				white-space: nowrap;
 				overflow: hidden;
 				text-overflow: ellipsis;
-				width: 280rpx;
+				color: #333;
+			}
+
+			.storage-status {
+				color: #666;
+				margin: 0 20rpx;
 			}
 
 			.bu-l {
 				color: white;
 				font-size: 26rpx;
-				font-size: 500;
-				padding: 15rpx 30rpx;
+				font-weight: 500;
+				padding: 12rpx 30rpx;
 				background-color: #ff8428;
 				border-radius: 30rpx;
-				margin-right: 20rpx;
 				text-align: center;
+				transition: all 0.2s ease;
+				cursor: pointer;
+
+				&:hover {
+					background-color: #ff6a00;
+					transform: translateY(-2rpx);
+				}
 			}
 		}
-	}
-
-	.scrlist {
-		max-height: 75vh;
-	}
-
-	.listB {
-		background-color: #fff;
-		margin-top: 10rpx;
-		border-radius: 20rpx;
-		color: #727272;
 	}
 
 	.moret {
 		text-align: center;
 		color: #ccc;
-		padding-bottom: 20rpx;
-		padding-top: 20rpx;
+		padding: 20rpx 0;
 		font-size: 24rpx;
 	}
 
@@ -1398,10 +1389,9 @@
 			display: flex;
 
 			.bu-l {
-				// text-align: center;
 				color: white;
 				font-size: 26rpx;
-				font-size: 500;
+				font-weight: 500;
 				padding: 15rpx 30rpx;
 				background-color: #ff8428;
 				border-radius: 20rpx;
@@ -1410,26 +1400,14 @@
 		}
 	}
 
-	.nline {
-		margin: auto;
-		width: 100%;
-		height: 1rpx;
-		// box-shadow: 0 1rpx 0 #000;
-		background-image: repeating-linear-gradient(to right, #D2D2D2, #D2D2D2);
-		background-repeat: repeat-x;
-		// background-size: 8px 1px;
-	}
-
 	.tidybox {
 		height: 90vh;
 		width: 90vw;
 		overflow-y: auto;
-
 	}
 
 	.tidyboxA {
 		height: auto;
-
 		width: 70vw;
 		overflow-y: auto;
 		padding: 40rpx 50rpx;
@@ -1476,14 +1454,6 @@
 		width: auto !important;
 	}
 
-	::v-deep .u-checkbox__icon-wrap--square {
-		border-radius: 50%;
-	}
-
-	::v-deep .u-checkbox__label--active {
-		background-color: green !important;
-	}
-
 	::v-deep .u-radio,
 	.u-checkbox {
 		margin-right: 20rpx;
@@ -1493,7 +1463,6 @@
 		color: #ff8428;
 		font-weight: 500;
 		font-size: 24rpx;
-		/* 减小字体大小 */
 		line-height: 1.3;
 		padding: 0 10rpx;
 	}
@@ -1505,20 +1474,27 @@
 		box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
 		transition: all 0.2s ease;
 		height: 80rpx;
-		/* 减小按钮高度 */
 		display: flex;
 		align-items: center;
 		justify-content: center;
-	
-		/* 按钮背景渐变 */
 		background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
 	
-		/* 点击效果 */
 		&:active {
 			transform: translateY(2rpx);
 			box-shadow: 0 3rpx 6rpx rgba(255, 132, 40, 0.2);
 			background-color: #fff0e0;
 			background-image: none;
+		}
+	}
+	
+	@keyframes fadeIn {
+		from {
+			opacity: 0;
+			transform: translateY(-10rpx);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
 		}
 	}
 </style>

@@ -10,41 +10,52 @@
             <scroll-view class="scrlistA" scroll-y="true" :show-scrollbar="false" scroll-with-animation
                 @scrolltolower="scrolltolowerRightA">
                 <view class="allbox" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
-                    <!-- 修改点1: 将点击事件移至整个list-item -->
+                    <!-- 标题栏（替换图标为展开/收起文字） -->
                     <view class="list-item" @click="arrClick(index,item)">
-                        <view class="">
+                        <view class="title-content">
                             {{'【'+item.foodName+'】' +item.merchantName }}
                         </view>
-                        <view>
-                            <u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
+                        <view class="expand-control">
+                            <text class="expand-text">{{ item.arrFlag ? '收起' : '展开' }}</text>
                         </view>
                     </view>
 
+                    <!-- 展开详情区域 -->
                     <view class="list-itema" v-if="item.arrFlag">
                         <view class="itema-box">
                             <view class="itema-Img">
-                                <image :src="item.listImg[0]" />
+                                <image :src="item.listImg[0]" mode="aspectFill" />
                             </view>
                             <view class="itema-butts">
-                                <view class="">
-                                    站点名称:{{item.siteName}}
+                                <!-- 信息列表 -->
+                                <view class="info-row">
+                                    <text class="info-label">站点名称:</text>
+                                    <text class="info-value">{{item.siteName}}</text>
                                 </view>
-                                <view class="">
-                                    一级类目:{{item.foodSuperiorCategoryName}}
+                                <view class="info-row">
+                                    <text class="info-label">一级类目:</text>
+                                    <text class="info-value">{{item.foodSuperiorCategoryName}}</text>
                                 </view>
-                                <view class="">
-                                    二级类目:{{item.foodSubordinateCategoryName}}
+                                <view class="info-row">
+                                    <text class="info-label">二级类目:</text>
+                                    <text class="info-value">{{item.foodSubordinateCategoryName}}</text>
                                 </view>
-                                <view class="">
-                                    分类来源:{{sourceList.filter(itema=>itema.dictValue==item.source)[0].dictLabel}}
+                                <view class="info-row">
+                                    <text class="info-label">分类来源:</text>
+                                    <text class="info-value">{{sourceList.filter(itema=>itema.dictValue==item.source)[0].dictLabel}}</text>
                                 </view>
-                                <view class="bu-l" @click="addClick(item)"
-                                    v-if="checkPermi([halfFlag?'bus:foodMerchant:add':'bus:merchantSemiFinishedUser:add']) && item.readStatus==1">
-                                    新增半成品
+                                
+                                <!-- 新增半成品按钮 -->
+                                <view class="add-btn-container">
+                                    <view class="bu-l" @click="addClick(item)"
+                                        v-if="checkPermi([halfFlag?'bus:foodMerchant:add':'bus:merchantSemiFinishedUser:add']) && item.readStatus==1">
+                                        新增半成品
+                                    </view>
                                 </view>
                             </view>
-
                         </view>
+                        
+                        <!-- 操作按钮区 -->
                         <view class="item-butts">
                             <view class="bu-l" @click="halflist(item)">
                                 半成品列表
@@ -130,9 +141,9 @@
                         </view>
                     </view>
                     <view class="" style="display: flex;">
-                        <u-button type="primary" text="查 询" style="width: 30%;margin-top: 30rpx;"
+                        <u-button class="query-btn" type="primary" text="查 询" style="width: 30%;margin-top: 30rpx;"
                             @click="findquery"></u-button>
-                        <u-button type="primary" text="重 置" style="width: 30%;margin-top: 30rpx;"
+                        <u-button class="reset-btn" type="primary" text="重 置" style="width: 30%;margin-top: 30rpx;"
                             @click="reset"></u-button>
                     </view>
                 </u--form>
@@ -199,6 +210,21 @@
                 allList: [],
                 columns: [],
                 halfFlag: true,
+                shelveslist: [
+                    { name: '', label: '全部' },
+                    { name: 1, label: '上架' },
+                    { name: 0, label: '未上架' }
+                ],
+                circulationlist: [
+                    { name: '', label: '全部' },
+                    { name: 2, label: '可流转' },
+                    { name: 1, label: '不可流转' }
+                ],
+                saleElsewherelist: [
+                    { name: '', label: '全部' },
+                    { name: 1, label: '是' },
+                    { name: 2, label: '否' }
+                ]
             }
         },
         onLoad(op) {
@@ -241,6 +267,7 @@
                                 })
                             }
                             item.isInStorage = item.inStorage == 0 ? false : true
+                            if (item.arrFlag === undefined) item.arrFlag = false
                         })
                         this.list = this.list.concat(res.rows)
                         this.allTotal = res.total
@@ -249,10 +276,10 @@
             },
             scrolltolowerRightA() {
                 if (this.list.length < this.allTotal) {
-                    this.orderquery.pageNum++
-                    this.fncfoodSemiFinishedList()
+                    this.orderquery.pageNum++;
+                    this.fncfoodSemiFinishedList();
                 } else {
-                    this.mFlag = true
+                    this.mFlag = true;
                 }
             },
             arrClick(index, item) {
@@ -265,8 +292,8 @@
                     icon: 'none',
                     success(res) {
                         if (res.confirm) {
-                            let delapi = this.halfFlag ? removeSemiFinished : removeFoodMerchantUser
-                            removeSemiFinished(item.id).then(res => {
+                            let delapi = that.halfFlag ? removeSemiFinished : removeFoodMerchantUser
+                            delapi(item.id).then(res => {
                                 if (res.code == 200) {
                                     that.list = []
                                     that.orderquery.pageNum = 1
@@ -277,7 +304,6 @@
                                     })
                                 }
                             })
-
                         }
                     },
                 })
@@ -343,13 +369,10 @@
                                             if (indexb == 0) {
                                                 getAllStreets(itemb.value).then(resa => {
                                                     if (resa.code == 200) {
-                                                        resa.data.forEach((itemc,
-                                                            indexc) => {
+                                                        resa.data.forEach((itemc, indexc) => {
                                                             list3.push({
-                                                                label: itemc
-                                                                    .label,
-                                                                value: itemc
-                                                                    .value,
+                                                                label: itemc.label,
+                                                                value: itemc.value,
                                                             })
                                                         })
                                                     }
@@ -359,9 +382,7 @@
                                     }
                                 })
                             }
-
                         })
-                        // this.columns[0] = list0
                         this.$refs.uPicker.setColumnValues(0, list0)
                         this.$refs.uPicker.setColumnValues(1, list1)
                         this.$refs.uPicker.setColumnValues(2, list2)
@@ -393,16 +414,13 @@
                 this.show = false
             },
             changeHandler(e) {
-                // uni.hideKeyboard();
                 const {
                     columnIndex,
                     index,
                     indexs,
-                    // 微信小程序无法将picker实例传出来，只能通过ref操作
                     picker = this.$refs.uPicker
                 } = e
                 if (this.changeFlag && columnIndex != 3) {
-                    // 模拟网络请求
                     uni.$u.sleep(500).then(() => {
                         let list1 = []
                         let list2 = []
@@ -424,13 +442,10 @@
                                     if (indexb == indexs[2]) {
                                         getAllStreets(itemb.value).then(resa => {
                                             if (resa.code == 200) {
-                                                resa.data.forEach((itemc,
-                                                    indexc) => {
+                                                resa.data.forEach((itemc, indexc) => {
                                                     list3.push({
-                                                        label: itemc
-                                                            .label,
-                                                        value: itemc
-                                                            .value,
+                                                        label: itemc.label,
+                                                        value: itemc.value,
                                                     })
                                                 })
                                             }
@@ -531,40 +546,53 @@
         display: flex;
         flex-flow: row wrap;
         justify-content: space-between;
-
     }
 
     .scrlistA {
         height: calc(100vh - 250rpx);
 
         .allbox {
-            background-color: #e5e0dc;
+            background-color: #f8f8f8;
             border-radius: 15rpx;
-            box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+            box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
             overflow: hidden;
+            margin-bottom: 20rpx;
 
             .list-item {
                 width: 100%;
                 min-height: 70rpx;
-                // height: auto;
                 background-color: #ff8428;
-                // border-radius: 20rpx;
-                box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
-                padding: 10rpx 0rpx;
+                box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.1);
                 display: flex;
                 justify-content: space-between;
+                align-items: center;
                 color: #fff;
                 font-weight: 600;
                 font-size: 30rpx;
                 padding: 30rpx;
-                // 修改点2: 添加指针样式，提升交互体验
                 cursor: pointer;
+
+                .title-content {
+                    flex: 1;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    padding-right: 20rpx;
+                }
+
+                .expand-control {
+                    padding: 8rpx 20rpx;
+                    background-color: rgba(255, 255, 255, 0.2);
+                    border-radius: 20rpx;
+                    transition: all 0.2s ease;
+                    
+                    &:active {
+                        background-color: rgba(255, 255, 255, 0.3);
+                    }
+                }
             }
 
             .list-itema {
-                // display: flex;
-                // justify-content: space-between;
-                // align-items: center;
                 width: 100%;
                 min-height: 70rpx;
                 height: auto;
@@ -572,41 +600,73 @@
                 font-size: 26rpx;
                 padding: 20rpx 34rpx;
                 background-color: #ffffff;
-                border: 0.39rem solid #d7d8da;
+                animation: fadeIn 0.3s ease-in-out;
 
                 .itema-box {
                     display: flex;
+                    padding: 10rpx 0;
 
                     .itema-Img {
-                        width: 200rpx;
-                        height: 200rpx;
+                        width: 220rpx;
+                        height: 220rpx;
+                        border-radius: 10rpx;
+                        overflow: hidden;
+                        box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
 
                         image {
                             width: 100%;
                             height: 100%;
+                            object-fit: cover;
                         }
                     }
 
                     .itema-butts {
                         display: flex;
                         flex-direction: column;
-                        justify-content: space-between;
                         margin-left: 30rpx;
-                        position: relative;
-                        width: 380rpx;
+                        flex: 1;
+
+                        .info-row {
+                            display: flex;
+                            margin-bottom: 16rpx;
+                            line-height: 1.5;
+                            align-items: center;
+                        }
+
+                        .info-label {
+                            width: 160rpx;
+                            color: #666;
+                            font-size: 26rpx;
+                        }
+
+                        .info-value {
+                            flex: 1;
+                            color: #333;
+                            font-size: 26rpx;
+                            word-break: break-word;
+                        }
+
+                        .add-btn-container {
+                            margin-top: 15rpx;
+                        }
 
                         .bu-l {
-                            position: absolute;
-                            right: 0;
-                            bottom: 0;
                             color: white;
                             font-size: 26rpx;
                             font-weight: 500;
                             padding: 15rpx 30rpx;
                             background-color: #ff8428;
                             border-radius: 30rpx;
-                            margin-right: 20rpx;
                             text-align: center;
+                            border: none;
+                            transition: all 0.2s ease;
+                            cursor: pointer;
+                            display: inline-block;
+
+                            &:hover {
+                                background-color: #ff6a00;
+                                transform: translateY(-2rpx);
+                            }
                         }
                     }
                 }
@@ -615,17 +675,31 @@
                     display: flex;
                     justify-content: space-between;
                     margin-top: 20rpx;
+                    padding-top: 20rpx;
+                    border-top: 1rpx solid #f5f5f5;
 
                     .bu-l {
                         color: white;
                         font-size: 26rpx;
-                        font-size: 500;
+                        font-weight: 500;
                         padding: 15rpx 30rpx;
                         background-color: #ff8428;
                         border-radius: 30rpx;
                         margin-right: 20rpx;
                         text-align: center;
                         min-width: 170rpx;
+                        border: none;
+                        transition: all 0.2s ease;
+                        cursor: pointer;
+
+                        &:hover {
+                            background-color: #ff6a00;
+                            transform: translateY(-2rpx);
+                        }
+
+                        &:last-child {
+                            margin-right: 0;
+                        }
                     }
                 }
             }
@@ -642,7 +716,6 @@
 
     .tidyboxA {
         height: auto;
-
         width: 70vw;
         overflow-y: auto;
         padding: 40rpx 50rpx;
@@ -656,11 +729,11 @@
     .u-checkbox {
         margin-right: 20rpx;
     }
+
     ::v-deep .normal-btn .u-button__text {
         color: #ff8428;
         font-weight: 500;
         font-size: 24rpx;
-        /* 减小字体大小 */
         line-height: 1.3;
         padding: 0 10rpx;
     }
@@ -672,15 +745,11 @@
         box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
         transition: all 0.2s ease;
         height: 80rpx;
-        /* 减小按钮高度 */
         display: flex;
         align-items: center;
         justify-content: center;
-    
-        /* 按钮背景渐变 */
         background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
     
-        /* 点击效果 */
         &:active {
             transform: translateY(2rpx);
             box-shadow: 0 3rpx 6rpx rgba(255, 132, 40, 0.2);
@@ -688,5 +757,27 @@
             background-image: none;
         }
     }
+
+    ::v-deep .query-btn.u-button {
+        background-color: #ff8428;
+        color: white;
+        border: none;
+    }
+
+    ::v-deep .reset-btn.u-button {
+        background-color: #f5f5f5;
+        color: #666;
+        border: none;
+    }
     
-</style>    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10rpx);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>

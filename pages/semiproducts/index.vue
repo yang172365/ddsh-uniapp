@@ -12,54 +12,61 @@
             <scroll-view class="scrlistA" scroll-y="true" :show-scrollbar="false" scroll-with-animation
                          @scrolltolower="scrolltolowerRightA">
                 <view class="allbox" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
-                    <!-- 将 arrClick 方法绑定到 list-item 上 -->
-                    <view class="list-item" @click="arrClick(index,item)">
-                        <view class="">
+                    <!-- 标题栏（移除图标） -->
+                    <view class="list-item" @click="handleExpand(index, item)">
+                        <view class="title-text">
                             {{'【'+item.foodName+'】' +item.merchantName }}
                         </view>
-                        <view>
-                            <u-icon :name="!item.arrFlag?'arrow-down':'arrow-up'" size="20" color="#fff"></u-icon>
+                        <view class="expand-btn" :class="{active: item.arrFlag}">
+                            <text>{{ item.arrFlag? '收起' : '展开' }}</text>
                         </view>
                     </view>
 
-                    <view class="list-itema" v-if="item.arrFlag">
-                        <view class="itema-box">
-                            <view class="itema-Img">
-                                <image :src="item.listImg[0]" />
+                    <!-- 商品详情区域 -->
+                    <view class="list-itema animated" v-if="item.arrFlag">
+                        <!-- 商品信息卡片 -->
+                        <view class="product-card">
+                            <view class="card-header">
+                                <view class="product-image">
+                                    <image :src="item.listImg[0]" mode="aspectFill" />
+                                </view>
+                                <view class="product-info">
+                                    <view class="info-row">
+                                        <text class="info-label">半成品名称:</text>
+                                        <text class="info-value">{{item.semiFinishedName}}</text>
+                                    </view>
+                                    <view class="info-row">
+                                        <text class="info-label">一级类目:</text>
+                                        <text class="info-value">{{item.foodSuperiorCategoryName}}</text>
+                                    </view>
+                                    <view class="info-row">
+                                        <text class="info-label">二级类目:</text>
+                                        <text class="info-value">{{item.foodSubordinateCategoryName}}</text>
+                                    </view>
+                                    <view class="info-row">
+                                        <text class="info-label">分类来源:</text>
+                                        <text class="info-value">{{sourceList.filter(itema=>itema.dictValue==item.source)[0].dictLabel}}</text>
+                                    </view>
+                                    <view class="info-row">
+                                        <u-button class="spec-button" type="primary" text="查看规格" @click="specificationsClick(item)" />
+                                    </view>
+                                </view>
                             </view>
-                            <view class="itema-butts">
-                                <view class="">
-                                    半成品名称:{{item.semiFinishedName}}
-                                </view>
-                                <view class="">
-                                    一级类目:{{item.foodSuperiorCategoryName}}
-                                </view>
-                                <view class="">
-                                    二级类目:{{item.foodSubordinateCategoryName}}
-                                </view>
-                                <view class="">
-                                    分类来源:{{sourceList.filter(itema=>itema.dictValue==item.source)[0].dictLabel}}
-                                </view>
-                                <view class="bu-l" @click="specificationsClick(item)">
-                                    查看规格
-                                </view>
-                            </view>
+                        </view>
 
+                        <!-- 状态信息 -->
+                        <view class="status-info" :class="{'white-bg': item.realyStatus === 4}">
+                            <view class="status-tag" :class="getStatusClass(item.realyStatus)">
+                                {{item.realyStatus | fliterrealyStatus}}
+                            </view>
+                            <text class="status-message">{{item.statusMessage}}</text>
                         </view>
-                        <view class="" style="margin-top: 20rpx;">
-                            {{item.realyStatus | fliterrealyStatus}}
-                            <text style="color:red;margin-left: 20rpx;">{{item.statusMessage}}</text>
-                        </view>
-                        <view class="item-butts">
-                            <view class="bu-l" @click="editupdate(item)" v-if="item.readStatus == 1">
-                                编辑
-                            </view>
-                            <view class="bu-l" @click="stateClick(item)">
-                                状态切换
-                            </view>
-                            <view class="bu-l" @click="del(item)" v-if="item.readStatus == 1">
-                                删除
-                            </view>
+
+                        <!-- 操作按钮 -->
+                        <view class="action-buttons">
+                            <u-button class="action-btn" type="primary" text="编辑" @click="editupdate(item)" v-if="item.readStatus == 1" />
+                            <u-button class="action-btn" type="primary" text="状态切换" @click="stateClick(item)" />
+                            <u-button class="action-btn" type="primary" text="删除" @click="del(item)" v-if="item.readStatus == 1" />
                         </view>
                     </view>
 
@@ -69,6 +76,7 @@
                 </view>
             </scroll-view>
         </view>
+        <!-- 筛选弹窗 -->
         <u-popup :show="tidyshowA" @close="tidycloseA" @open="tidyopenA" mode="center" :round="20">
             <view class="tidyboxA">
                 <h3>{{ddtype==1?'商家筛选':ddtype==2?'半成品筛选':'状态筛选'}}</h3>
@@ -277,6 +285,29 @@ export default {
         }
     },
     methods: {
+        // 展开/收起处理方法
+        handleExpand(index, item) {
+            // 触发展开/收起状态切换
+            this.$set(this.list[index], 'arrFlag',!item.arrFlag);
+            
+            // 额外逻辑
+            if (this.list[index].arrFlag) {
+                console.log(`展开第${index}项`, item);
+            } else {
+                console.log(`收起第${index}项`, item);
+            }
+        },
+        
+        // 获取状态标签样式类名
+        getStatusClass(status) {
+            switch(status) {
+                case 1: return 'status-out'; // 出库
+                case 2: return 'status-down'; // 下架
+                case 3: return 'status-up'; // 上架
+                case 5: return 'status-sale'; // 外售
+                default: return 'status-flow'; // 流转
+            }
+        },
         fncgetDicts(type) {
             getDicts(type).then(res => {
                 if (res.code == 200) {
@@ -294,6 +325,11 @@ export default {
             api(apiquery).then(res => {
                 if (res.code == 200) {
                     res.rows.forEach(item => {
+                        // 初始化展开状态（默认收起）
+                        if (item.arrFlag === undefined) {
+                            item.arrFlag = false;
+                        }
+                        
                         if (item.thumbnail) {
                             item.listImg = JSON.parse(item.thumbnail).map(itema => {
                                 return config.baseUrl + itema;
@@ -321,10 +357,6 @@ export default {
                 this.mFlag = true;
             }
         },
-        arrClick(index, item) {
-            console.log('item', item);
-            this.$set(this.list[index], 'arrFlag', !this.list[index]['arrFlag']);
-        },
         del(item) {
             let that = this;
             uni.showModal({
@@ -332,7 +364,7 @@ export default {
                 icon: 'none',
                 success(res) {
                     if (res.confirm) {
-                        let delapi = this.halfFlag ? deleteFoodSemiFinished : deleteFoodSemiFinishedUser;
+                        let delapi = that.halfFlag ? deleteFoodSemiFinished : deleteFoodSemiFinishedUser;
                         delapi(item.id).then(res => {
                             if (res.code == 200) {
                                 that.list = [];
@@ -375,8 +407,7 @@ export default {
             this.show = false;
             this.tidyshowA = false;
         },
-        tidyopenA() {
-        },
+        tidyopenA() {},
         sjClick() {
             uni.hideKeyboard();
             this.show = true;
@@ -413,13 +444,10 @@ export default {
                                         if (indexb == 0) {
                                             getAllStreets(itemb.value).then(resa => {
                                                 if (resa.code == 200) {
-                                                    resa.data.forEach((itemc,
-                                                                       indexc) => {
+                                                    resa.data.forEach((itemc, indexc) => {
                                                         list3.push({
-                                                            label: itemc
-                                                                .label,
-                                                            value: itemc
-                                                                .value
+                                                            label: itemc.label,
+                                                            value: itemc.value
                                                         });
                                                     });
                                                 }
@@ -431,7 +459,6 @@ export default {
                         }
 
                     });
-                    // this.columns[0] = list0
                     this.$refs.uPicker.setColumnValues(0, list0);
                     this.$refs.uPicker.setColumnValues(1, list1);
                     this.$refs.uPicker.setColumnValues(2, list2);
@@ -463,16 +490,13 @@ export default {
             this.show = false;
         },
         changeHandler(e) {
-            // uni.hideKeyboard();
             const {
                 columnIndex,
                 index,
                 indexs,
-                // 微信小程序无法将picker实例传出来，只能通过ref操作
                 picker = this.$refs.uPicker
             } = e;
             if (this.changeFlag && columnIndex != 3) {
-                // 模拟网络请求
                 uni.$u.sleep(500).then(() => {
                     let list1 = [];
                     let list2 = [];
@@ -496,13 +520,10 @@ export default {
                                 if (indexb == indexs[2]) {
                                     getAllStreets(itemb.value).then(resa => {
                                         if (resa.code == 200) {
-                                            resa.data.forEach((itemc,
-                                                               indexc) => {
+                                            resa.data.forEach((itemc, indexc) => {
                                                 list3.push({
-                                                    label: itemc
-                                                        .label,
-                                                    value: itemc
-                                                        .value
+                                                    label: itemc.label,
+                                                    value: itemc.value
                                                 });
                                             });
                                         }
@@ -601,7 +622,6 @@ export default {
 .top-bu {
     padding: 0 30rpx;
     display: flex;
-    flex-flow: row wrap;
     justify-content: space-between;
 }
 
@@ -609,92 +629,197 @@ export default {
     height: calc(100vh - 250rpx);
 
    .allbox {
-        background-color: #e5e0dc;
-        border-radius: 15rpx;
-        box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
-        overflow: hidden;
+        margin-bottom:30rpx ;
 
        .list-item {
             width: 100%;
-            min-height: 70rpx;
-            // height: auto;
             background-color: #ff8428;
-            // border-radius: 20rpx;
             box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
-            padding: 10rpx 0rpx;
-            display: flex;
-            justify-content: space-between;
             color: #fff;
             font-weight: 600;
             font-size: 30rpx;
             padding: 30rpx;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 12rpx 12rpx 0 0;
+            cursor: pointer;
+
+           .title-text {
+                flex: 1;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                padding-right: 20rpx;
+            }
+
+            // 移除图标相关样式，优化按钮样式
+           .expand-btn {
+                padding: 8rpx 20rpx;
+                background-color: rgba(255,255,255,0.2);
+                border-radius: 20rpx;
+                transition: all 0.2s ease;
+
+                &.active {
+                    background-color: rgba(255,255,255,0.3);
+                }
+            }
         }
 
        .list-itema {
-            // display: flex;
-            // justify-content: space-between;
-            // align-items: center;
-            width: 100%;
-            min-height: 70rpx;
-            height: auto;
-            font-weight: 500;
-            font-size: 26rpx;
-            padding: 20rpx 34rpx;
+            animation: fadeIn 0.3s ease-in-out;
+            padding: 20rpx;
             background-color: #ffffff;
-            border: 0.39rem solid #d7d8da;
+            border: 1rpx solid #f5f5f5;
+            border-top: none;
+            border-radius: 0 0 12rpx 12rpx;
+            box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.05);
 
-           .itema-box {
-                display: flex;
+           .product-card {
+                background-color: #fff;
+                border-radius: 12rpx;
+                box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+                margin-bottom: 20rpx;
+                overflow: hidden;
 
-               .itema-Img {
-                    width: 200rpx;
-                    height: 200rpx;
+               .card-header {
+                    display: flex;
+                    padding: 20rpx;
+                }
+
+               .product-image {
+                    width: 220rpx;
+                    height: 220rpx;
+                    border-radius: 10rpx;
+                    overflow: hidden;
+                    box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
 
                     image {
                         width: 100%;
                         height: 100%;
+                        object-fit: cover;
                     }
                 }
 
-               .itema-butts {
+               .product-info {
+                    flex: 1;
+                    margin-left: 20rpx;
                     display: flex;
                     flex-direction: column;
                     justify-content: space-between;
-                    margin-left: 30rpx;
-                    position: relative;
-                    width: 380rpx;
+                }
 
-                   .bu-l {
-                        position: absolute;
-                        right: 0;
-                        bottom: 0;
-                        color: white;
-                        font-size: 26rpx;
-                        font-weight: 500;
-                        padding: 15rpx 30rpx;
-                        background-color: #ff8428;
-                        border-radius: 30rpx;
-                        margin-right: 20rpx;
-                        text-align: center;
+               .info-row {
+                    display: flex;
+                    align-items: center;
+                    margin-bottom: 12rpx;
+                }
+
+               .info-label {
+                    width: 180rpx;
+                    color: #666;
+                    font-size: 26rpx;
+                }
+
+               .info-value {
+                    flex: 1;
+                    color: #333;
+                    font-size: 26rpx;
+                }
+
+               .spec-button {
+                    width: 160rpx;
+                    height: 60rpx;
+                    line-height: 60rpx;
+                    text-align: center;
+                    background-color: #ff8428;
+                    color: white;
+                    border-radius: 30rpx;
+                    font-size: 26rpx;
+                    margin-top: 10rpx;
+                    transition: all 0.2s ease;
+                    border: none;
+
+                    &:hover {
+                        background-color: #ff6a00;
+                        transform: translateY(-2rpx);
                     }
                 }
             }
 
-           .item-butts {
+           .status-info {
+                display: flex;
+                align-items: center;
+                padding: 15rpx 20rpx;
+                border-radius: 10rpx;
+                margin-bottom: 20rpx;
+                transition: background-color 0.3s ease;
+            }
+
+           .white-bg {
+                background-color: #ffffff;
+            }
+
+           .status-tag {
+                padding: 6rpx 20rpx;
+                border-radius: 16rpx;
+                font-size: 24rpx;
+                margin-right: 20rpx;
+                white-space: nowrap;
+            }
+
+           .status-up {
+                background-color: #e8f5e9;
+                color: #2e7d32;
+            }
+
+           .status-down {
+                background-color: #ffebee;
+                color: #c62828;
+            }
+
+           .status-out {
+                background-color: #fff8e1;
+                color: #ff6f00;
+            }
+
+           .status-sale {
+                background-color: #f3e5f5;
+                color: #7b1fa2;
+            }
+
+           .status-flow {
+                background-color: #ffffff;
+                color: #333;
+                border: 1rpx solid #eee;
+            }
+
+           .status-message {
+                color: #ff4d4f;
+                font-size: 26rpx;
+            }
+
+           .action-buttons {
                 display: flex;
                 justify-content: space-between;
-                margin-top: 20rpx;
+                padding: 10rpx 0;
+            }
 
-               .bu-l {
-                    color: white;
-                    font-size: 26rpx;
-                    font-size: 500;
-                    padding: 15rpx 30rpx;
-                    background-color: #ff8428;
-                    border-radius: 30rpx;
-                    margin-right: 20rpx;
-                    text-align: center;
-                    min-width: 170rpx;
+           .action-btn {
+                flex: 1;
+                margin: 0 10rpx;
+                height: 70rpx;
+                line-height: 70rpx;
+                border-radius: 35rpx;
+                font-size: 28rpx;
+                transition: all 0.2s ease;
+                background-color: #ff8428;
+                color: white;
+                border: none;
+
+                &:hover {
+                    background-color: #ff6a00;
+                    transform: translateY(-2rpx);
                 }
             }
         }
@@ -709,9 +834,19 @@ export default {
     }
 }
 
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10rpx);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .tidyboxA {
     height: auto;
-
     width: 70vw;
     overflow-y: auto;
     padding: 40rpx 50rpx;
@@ -730,7 +865,6 @@ export default {
     color: #ff8428;
     font-weight: 500;
     font-size: 24rpx;
-    /* 减小字体大小 */
     line-height: 1.3;
     padding: 0 10rpx;
 }
@@ -742,15 +876,11 @@ export default {
     box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
     transition: all 0.2s ease;
     height: 80rpx;
-    /* 减小按钮高度 */
     display: flex;
     align-items: center;
     justify-content: center;
-
-    /* 按钮背景渐变 */
     background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
 
-    /* 点击效果 */
     &:active {
         transform: translateY(2rpx);
         box-shadow: 0 3rpx 6rpx rgba(255, 132, 40, 0.2);

@@ -21,9 +21,6 @@
 				<view class="" v-for="(item,index) in list" :key="index" style="margin-bottom:30rpx ;">
 					<view class="list-item">
 						<view class="itedisbox" @click=" arrClick(index,item)">
-							<view class="itedisshu">
-								<!-- 客户服务商户名称 -->
-							</view>
 							<view class="itediselse">
 								<view class="itedis">
 									<view class="specsMerchantName">
@@ -41,20 +38,7 @@
 						v-if="item.arrFlag && (type == 1 || type == 5 || type == 9)">
 						<view class="" v-for="(itema,indexa) in item.goodsList" v-if="item.arrFlag  " :key="indexa">
 							<view class="list-itema" @click="arrClickA(index,indexa,itema)">
-								<!-- 		<view class="itedis">
-									<view class="specsMerchantName">
-										{{itema.specsMerchantName}}
-									</view>
-									<view>
-										<u-icon :name="!itema.arrFlag?'arrow-down':'arrow-up'" size="20"
-											color="#000"></u-icon>
-									</view>
-								</view>
-								<view class="dottedline" v-if="!itema.arrFlag"></view> -->
 								<view class="itedisbox">
-									<view class="itedisshu">
-										商户名称
-									</view>
 									<view class="itediselse">
 										<view class="itedis">
 											<view class="specsMerchantName">
@@ -121,8 +105,7 @@
 													{{itemd.communityName}}
 												</view>
 											</view>
-											<view class="info-t"
-												v-if="itemd.serveType==1 && itemd.communityBuildingName">
+											<view class="info-t" v-if="itemd.serveType==1 && itemd.communityBuildingName">
 												<view class="">
 													楼栋名称
 												</view>
@@ -283,7 +266,7 @@
 			</view>
 		</u-popup>
 		<u-popup :show="tidyshowB" @close="tidycloseB" @open="tidyopenB" mode="center" :round="20">
-			<view class="tidyboxB">
+			<view class="tidyboxA">
 				<h4 style="margin-bottom: 10rpx;">{{tidyshowFlag?'入库：入库位置(可以为空)':'分拣：客户订单位置(可以为空)'}}</h4>
 				<u--textarea style="margin-bottom: 30rpx;" v-model="tidyUp.tidyUpRemarkvalue"
 					placeholder="请输入放置位置"></u--textarea>
@@ -403,7 +386,6 @@
 					pageSize: 10,
 				},
 				shoppingOrderId: '',
-				childOrderId: '',
 				tidyshowFlag: false,
 				isSelf: false,
 			}
@@ -624,17 +606,12 @@
 					}
 					customServiceInStoreThreeList(query).then(res => {
 						if (res.code == 200) {
-							// this.$set(this.list[index]['goodsList'][indexA], 'detailList', res.rows)
 							this.$set(this.list[index]['goodsList'][indexA], 'reachList', res.rows)
 							this.$set(this.list[index]['goodsList'][indexA], 'allTotal', res.total)
 						}
 					})
 				}
-				this.$set(this.list[index]['goodsList'][indexA], 'arrFlag', !this.list[index]['goodsList'][
-					indexA
-				][
-					'arrFlag'
-				])
+				this.$set(this.list[index]['goodsList'][indexA], 'arrFlag', !this.list[index]['goodsList'][indexA]['arrFlag'])
 			},
 			arrClickB(index, indexA, indexB, item) {
 				if (!this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag']) {
@@ -647,18 +624,11 @@
 					}
 					orderTransferThreeList(query).then(res => {
 						if (res.code == 200) {
-							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'reachLista', res
-								.rows)
+							this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'reachLista', res.rows)
 						}
 					})
 				}
-				this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'arrFlag', !this.list[index][
-					'goodsList'
-				][
-					indexA
-				]['reachList'][indexB][
-					'arrFlag'
-				])
+				this.$set(this.list[index]['goodsList'][indexA]['reachList'][indexB], 'arrFlag', !this.list[index]['goodsList'][indexA]['reachList'][indexB]['arrFlag'])
 			},
 			isSelfChange(e) {
 				let that = this
@@ -687,18 +657,11 @@
 			todetail(item) {
 				if (this.type == 1 || this.type == 5 || this.type == 9) {
 					this.$tab.navigateTo(
-						'/pages/customer/detail?shoppingOrderId=' + item.shoppingOrderId + '&childOrderId=' + item
-						.childOrderId + '&selDay=' + item
-						.selDay + '&pocketNumber=' + item
-						.pocketNumber + '&type=' + this
-						.type
+						'/pages/customer/detail?shoppingOrderId=' + item.shoppingOrderId + '&childOrderId=' + item.childOrderId + '&selDay=' + item.selDay + '&pocketNumber=' + item.pocketNumber + '&type=' + this.type
 					);
 				} else {
 					this.$tab.navigateTo(
-						'/pages/customer/detail?shoppingOrderId=' + item.shoppingOrderId + '&selDay=' + item
-						.selDay + '&pocketNumber=' + item
-						.pocketNumber + '&type=' + this
-						.type
+						'/pages/customer/detail?shoppingOrderId=' + item.shoppingOrderId + '&selDay=' + item.selDay + '&pocketNumber=' + item.pocketNumber + '&type=' + this.type
 					);
 				}
 			},
@@ -731,7 +694,6 @@
 					this.qnum = ''
 					this.tidyshowC = true
 				} else {
-					// this.tidyshowA = true
 					this.$refs.write.init()
 				}
 			},
@@ -794,8 +756,6 @@
 				this.orderqueryC.pageNum = 1
 				this.orderqueryD.pageNum = 1
 				this.fncapShoppingChildOrderList()
-				// this.tidyshowC = false
-				// this.tidyshowA = true
 			},
 			handlePhone(val) {
 				if (!val.deliveryMerchantPhone) {
@@ -808,7 +768,6 @@
 				this.makeCall(val.deliveryMerchantPhone)
 			},
 			makeCall(phoneNumber) {
-				// console.log(phoneNumber)
 				plus.android.requestPermissions(
 					['android.permission.CALL_PHONE'],
 					function(resultObj) {
@@ -916,8 +875,7 @@
 						};
 						customServiceSortingTwoList(apiquery).then(res => {
 							if (res.code == 200) {
-								this.$set(this.list[index], 'goodsList', this.list[index].goodsList.concat(
-									res.rows));
+								this.$set(this.list[index], 'goodsList', this.list[index].goodsList.concat(res.rows));
 							}
 						})
 					} else {
@@ -931,10 +889,7 @@
 					clearTimeout(debounce);
 				}
 				debounce = setTimeout(() => {
-					if (this.list[index]['goodsList'][indexA].reachList.length < this.list[index]['goodsList'][
-							indexA
-						]
-						.allTotal) {
+					if (this.list[index]['goodsList'][indexA].reachList.length < this.list[index]['goodsList'][indexA].allTotal) {
 						this.orderqueryB.pageNum++
 						let apiquery = {
 							...this.query,
@@ -942,10 +897,7 @@
 						};
 						customServiceInStoreThreeList(apiquery).then(res => {
 							if (res.code == 200) {
-								this.$set(this.list[index]['goodsList'][indexA], 'reachList', this.list[
-									index][
-									'goodsList'
-								][indexA].reachList.concat(res.rows));
+								this.$set(this.list[index]['goodsList'][indexA], 'reachList', this.list[index]['goodsList'][indexA].reachList.concat(res.rows));
 							}
 						})
 					} else {
@@ -966,13 +918,6 @@
 						this.tidyshowFlag = true
 					} else {
 						this.$refs.write.init(itemd)
-						// this.tidyshowA = true
-						// this.Writequery.shoppingOrderId = itemd.id
-						// this.Writequery.pocketNumber = itemd.pocketNumber
-						// this.Writequery.selDay = itemd.selDay
-						// this.defaultDateMultiple = [itemd.selDay]
-						// this.Writequery.orderNum = ''
-						// this.Writequery.phoneNum = ''
 					}
 				} else {
 					console.log('盒子不可点击');
@@ -1027,7 +972,6 @@
 
 	.listscroll {
 		margin-top: 20rpx;
-		// height: calc(100vh - 350rpx);
 		flex: 1;
 		overflow: auto;
 	}
@@ -1055,7 +999,7 @@
 		::v-deep .normal-btn .u-button__text {
 		  color: #ff8428;
 		  font-weight: 500;
-		  font-size: 24rpx; /* 减小字体大小 */
+		  font-size: 24rpx;
 		  line-height: 1.3;
 		  padding: 0 10rpx;
 		}
@@ -1066,15 +1010,12 @@
 		  border-radius: 12rpx;
 		  box-shadow: 0 6rpx 12rpx rgba(255, 132, 40, 0.15);
 		  transition: all 0.2s ease;
-		  height: 80rpx; /* 减小按钮高度 */
+		  height: 80rpx;
 		  display: flex;
 		  align-items: center;
 		  justify-content: center;
-		
-		  /* 按钮背景渐变 */
 		  background-image: linear-gradient(to bottom, #ffffff, #fff8f0);
 		
-		  /* 点击效果 */
 		  &:active {
 		    transform: translateY(2rpx);
 		    box-shadow: 0 3rpx 6rpx rgba(255, 132, 40, 0.2);
@@ -1097,16 +1038,12 @@
 	.list-item {
 		width: 100%;
 		min-height: 70rpx;
-		// height: auto;
 		background-color: #ff8428;
-		// border-radius: 20rpx;
 		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
 		padding: 5px 5px;
-		color: black;
+		color: #fff;
 		font-weight: 600;
 		font-size: 30rpx;
-		color: #fff;
-
 
 		.itedisbox {
 			display: flex;
@@ -1114,50 +1051,27 @@
 			width: 100%;
 		}
 
-		// .itedisshu {
-		// 	writing-mode: vertical-lr;
-		// 	letter-spacing: 8rpx;
-		// 	background-color: #ccc;
-		// 	width: 80rpx;
-		// 	height: 160rpx;
-		// 	display: flex;
-		// 	align-items: center;
-		// 	justify-content: center;
-		// 	text-align: center;
-		// 	line-height: 1.1;
-
-		// }
-
 		.itediselse {
 			width: 100%;
-			// padding-left: 25rpx;
 		}
 
 		.itedis {
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
-			// padding-top: 25rpx;
-			// padding-left: 20rpx;
 			font-size: 32rpx !important;
 			font-weight: bold;
-			padding: 0 20rpx;
-			font-family:STSong;
 			padding: 15px;
+			font-family: STSong;
 
 			.specsMerchantName {
-				margin-left: -8px;
-				// width: 70%;
-				// white-space: nowrap;
-				// overflow: hidden;
-				// text-overflow: ellipsis;
+				width: 70%;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
 			}
-
-
 		}
-
 	}
-
 
 	.lista-arrived {
 		background-color: #f6f6f6;
@@ -1203,7 +1117,6 @@
 				justify-content: space-between;
 
 				.bu-l {
-					// text-align: center;
 					color: white;
 					font-size: 26rpx;
 					font-size: 500;
@@ -1214,18 +1127,17 @@
 				}
 			}
 		}
-
 	}
 
 	.list-itema {
-		background-color: #FFB75E;
 		width: 100%;
 		min-height: 70rpx;
 		height: auto;
+		background-color: #FFB75E;
+		box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.2);
+		padding: 5px 5px;
 		font-weight: 600;
 		font-size: 30rpx;
-		padding: 20rpx 10rpx;
-		// display: flex;
 
 		.itedisbox {
 			display: flex;
@@ -1233,53 +1145,26 @@
 			width: 100%;
 		}
 
-		// .itedisshu {
-		// 	writing-mode: vertical-rl;
-		// 	letter-spacing: 8rpx;
-		// 	background-color: #ccc;
-		// 	width: 60rpx;
-		// 	height: 160rpx;
-		// 	display: flex;
-		// 	align-items: center;
-		// 	justify-content: center;
-		// 	text-align: center;
-		// 	line-height: 1.5;
-
-		// }
-		.itedisshu {
-			writing-mode: vertical-rl;
-			letter-spacing: 8rpx;
-			background-color:#ffffff;
-			width: 60rpx;
-			height: 160rpx;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			text-align: center;
-			line-height: 1.5;
-			color: black;
-			color:  #ff8428;
-			border-radius: 12rpx;
-		
-		}
-
 		.itediselse {
 			width: 100%;
-			padding-left: 25rpx;
+			padding: 0;
 		}
 
 		.itedis {
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
-			font-size: 30rpx;
-			// padding: 20rpx 0;
+			font-size: 32rpx !important;
+			font-weight: bold;
+			padding: 15px;
+			font-family: STSong;
+			color: #fff;
 
 			.specsMerchantName {
-				width: 60%;
-				// white-space: nowrap;
-				// overflow: hidden;
-				// text-overflow: ellipsis;
+				width: 70%;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
 			}
 		}
 	}
@@ -1290,7 +1175,7 @@
 		height: auto;
 		background-color: #fff;
 		color: #696969;
-		font-weight: 6 00;
+		font-weight: 600;
 		font-size: 26rpx;
 		padding: 10rpx 34rpx;
 
@@ -1304,11 +1189,8 @@
 				justify-content: space-between;
 				align-items: center;
 				padding: 20rpx 0;
-
 			}
 		}
-
-
 	}
 
 	.list-arrived {
@@ -1334,9 +1216,9 @@
 
 				.specsMerchantName {
 					width: 53%;
-					// white-space: nowrap;
-					// overflow: hidden;
-					// text-overflow: ellipsis;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
 				}
 
 				.contact {
@@ -1361,9 +1243,7 @@
 				}
 			}
 		}
-
 	}
-
 
 	.listB {
 		background-color: #e4b835;
@@ -1418,12 +1298,10 @@
 			}
 		}
 
-
 		.bu-list {
 			display: flex;
 
 			.bu-l {
-				// text-align: center;
 				color: white;
 				font-size: 26rpx;
 				font-size: 500;
@@ -1474,7 +1352,6 @@
 		height: 90vh;
 		width: 90vw;
 		overflow-y: auto;
-
 	}
 
 	.tidyboxA {
@@ -1558,9 +1435,6 @@
 		}
 	}
 
-	// ::v-deep .u-button{
-	// 	margin: 0;
-	// }
 	::v-deep .u-form-item__body__left {
 		width: auto !important;
 	}
