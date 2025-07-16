@@ -1,204 +1,226 @@
 <template>
 	<view class="u-page">
-		<!-- <h3>{{merchantName+'商家 '+commodityName+' 商品 '}}规格管理</h3> -->
-		<h2 style="text-align: center;">商品-规格管理</h2>
-		<h2 style="text-align: center;">{{'【'+commodityName+'】' +merchantName}}</h2>
+		<h2 style="text-align: center; margin: 20rpx 0 15rpx; color: #333; font-weight: 600; font-size: 34rpx;">商品-规格管理</h2>
+		<h2 style="text-align: center; margin: 0 0 25rpx; color: #666; font-size: 26rpx;">{{'【'+commodityName+'】' +merchantName}}</h2>
 		<view class="pagebox">
+			<!-- 基础规格标题栏 -->
 			<view class="linbox">
 				<h3>基础规格</h3>
-				<view class="bu-l" @click="add(1)"
+				<view class="add-btn" @click="add(1)"
 					v-if="!baseSpecs.length && checkPermi(['bus:commodityMerchantSpecs:addSpecsOne'])">
 					新增规格
 				</view>
 			</view>
+			
+			<!-- 基础规格列表 -->
 			<view class="box" v-for="(item,index) in baseSpecs" :key="item.id">
 				<view class="boxone">
 					<view class="leftbox">
-						<image :src="item.imgUrl[0]" mode=""></image>
+						<image 
+							:src="item.imgUrl[0] || '/static/default-img.png'" 
+							mode="widthFix" 
+							class="specs-img"
+							:class="{'img-loading': !item.imgUrl[0]}"
+						></image>
 					</view>
 					<view class="rightbox">
-						<h3><span style="color:#ff7f00">标签:</span>{{item.info1}}</h3>
-						<h3><span style="color:#ff7f00">备注:</span>{{item.remark}}</h3>
-						<h3><span style="color:#ff7f00">规格名称:</span>{{item.specsName}}</h3>
+						<h3><span class="label">标签:</span>{{item.info1 || '无'}}</h3>
+						<h3><span class="label">备注:</span>{{item.remark || '无'}}</h3>
+						<h3><span class="label">规格名称:</span>{{item.specsName}}</h3>
 					</view>
 				</view>
-				<view class="" style="margin-top: 20rpx;">
+				
+				<view class="info-section" style="margin-top: 15rpx;">
 					<view class="textd">
-						<h3><span style="color:#ff7f00">规格/单位:</span>{{item.specsNum+'/'+item.unitName}}</h3>
-						<h3><span style="color:#ff7f00">成本价:</span>{{item.inPrice}}元</h3>
+						<h3><span class="label">规格/单位:</span><span class="info-text">{{item.specsNum+'/'+item.unitName}}</span></h3>
+						<h3><span class="label">成本价:</span><span class="price-text info-text">{{item.inPrice}}</span>元</h3>
 					</view>
 					<view class="textd">
-						<h3><span style="color:#ff7f00">VIP价:</span>{{item.vipPrice}}元</h3>
-						<h3><span style="color:#ff7f00">价格:</span>{{item.price}}元</h3>
+						<h3><span class="label">VIP价:</span><span class="vip-price info-text">{{item.vipPrice}}</span>元</h3>
+						<h3><span class="label">售价:</span><span class="sale-price info-text">{{item.price}}</span>元</h3>
 					</view>
-					<view class="">
-						<h3><span style="color:#ff7f00">理货时长:</span>{{item.tallyTime}}分</h3>
+					<view class="single-info">
+						<h3><span class="label">理货时长:</span><span class="info-text">{{item.tallyTime}}分</span></h3>
 					</view>
 				</view>
-				<h4 style="margin: 30rpx 0;">销售方式</h4>
-				<view class="">
+				
+				<!-- 销售方式区域 -->
+				<div class="section-divider"></div>
+				<h4 class="section-title">销售方式</h4>
+				<view class="info-section">
 					<view class="textd">
-						<h3>{{item.saleType == 1?"常规":item.saleType == 2?'次日达':'预定'}}</h3>
-						<h3 v-if="item.saleType == 1 && item.canSaleOne==1"><span
-								style="color:#ff7f00">延长天数:</span>{{item.saleDaysOne}}</h3>
+						<h3><span class="sale-type-badge">{{item.saleType == 1?"常规":item.saleType == 2?'次日达':'预定'}}</span></h3>
+						<h3 v-if="item.saleType == 1 && item.canSaleOne==1"><span class="label">延长天数:</span><span class="info-text">{{item.saleDaysOne}}</span></h3>
 					</view>
 					<view class="textd" v-if="item.saleType == 1">
-						<h3><span style="color:#ff7f00">库存:</span>{{item.stockShow}}</h3>
-						<h3><span style="color:#ff7f00">已购未发货:</span>{{item.stockBuyUnshipped}}</h3>
+						<h3><span class="label">库存:</span><span class="info-text">{{item.stockShow}}</span></h3>
+						<h3><span class="label">已购未发货:</span><span class="info-text">{{item.stockBuyUnshipped}}</span></h3>
 					</view>
 					<view class="textd">
-						<h3><span style="color:#ff7f00">预售库存:</span>{{item.stockPresale}}</h3>
-						<h3><span style="color:#ff7f00">已购:</span>{{item.stockPresaleBuy}}</h3>
+						<h3><span class="label">预售库存:</span><span class="info-text">{{item.stockPresale}}</span></h3>
+						<h3><span class="label">已购:</span><span class="info-text">{{item.stockPresaleBuy}}</span></h3>
 					</view>
-					<view class="textd">
+					<view class="textd multi-line">
 						<h3 v-if="item.saleType == 1 && item.inventorySetting.includes('2')">
-							<span style="color:#ff7f00">下单截止时间:</span>{{item.orderOneEndTime}}
+							<span class="label">下单截止时间:</span><span class="info-text">{{item.orderOneEndTime}}</span>
 						</h3>
-						<h3 v-if="item.saleType==2"><span style="color:#ff7f00">下单截止时间:</span>{{item.orderTwoEndTime}}
+						<h3 v-if="item.saleType==2"><span class="label">下单截止时间:</span><span class="info-text">{{item.orderTwoEndTime}}</span>
 						</h3>
-						<h3 v-if="item.saleType==3"><span style="color:#ff7f00">下单截止时间:</span>{{item.orderThreeEndTime}}
+						<h3 v-if="item.saleType==3"><span class="label">下单截止时间:</span><span class="info-text">{{item.orderThreeEndTime}}</span>
 						</h3>
 						<h3 v-if="(item.saleType == 1 || item.saleType == 2) && item.inventorySetting.includes('2')">
-							<span style="color:#ff7f00">备货时长:</span>{{item.stockTime}}
+							<span class="label">备货时长:</span><span class="info-text">{{item.stockTime}}</span>
 						</h3>
-						<h3 v-if="item.saleType == 3"><span style="color:#ff7f00">备货天数:</span>{{item.tallyDays}}</h3>
+						<h3 v-if="item.saleType == 3"><span class="label">备货天数:</span><span class="info-text">{{item.tallyDays}}</span></h3>
 					</view>
 				</view>
+				
+				<div class="section-divider"></div>
 				<view class="bottbu">
-					<view class="bu-l" @click="editFoundation(item)"
+					<view class="action-btn" @click="editFoundation(item)"
 						v-if="checkPermi(['bus:commodityMerchantSpecs:updateBaseSpecs'])">
 						基础信息
 					</view>
-					<view class="bu-l" @click="editServe(item)"
+					<view class="action-btn" @click="editServe(item)"
 						v-if="checkPermi(['bus:commodityMerchantSpecs:updateSpecsInfo'])">
 						规格信息
 					</view>
-					<view class="bu-l"
+					<view class="action-btn"
 						v-if="item.shareStock != 1 && checkPermi(['bus:commodityMerchantSpecs:updateSpecsSaleType'])"
 						@click="editIdea(item)">
 						销售方式
 					</view>
-					<view class="bu-l"
+					<view class="action-btn"
 						v-if="item.shareStock != 1 && checkPermi(['bus:commodityMerchantSpecs:updateStock'])"
 						@click="setUpStock(item)">
 						设置库存
 					</view>
-					<view class="bu-l" @click="setUpBargain(item)"
+					<view class="action-btn" @click="setUpBargain(item)"
 						v-if="checkPermi(['bus:commodityMerchantSpecs:updateSpecialPrice'])">
 						设置特价
 					</view>
-					<view class="bu-l"
+					<view class="action-btn"
 						v-if="item.bargain != 0 && checkPermi(['bus:commodityMerchantSpecs:closeSpecialPrice'])"
 						@click="changeBargain(item)">
 						关闭特价
 					</view>
-					<view class="bu-l" @click="deleteSpecs(item)"
+					<view class="action-btn" @click="deleteSpecs(item)"
 						v-if="checkPermi(['bus:commodityMerchantSpecs:removeSpecsOne'])">
 						删 除
 					</view>
 				</view>
 			</view>
-			<view class="linbox">
+			
+			<!-- 销售规格标题栏 -->
+			<view class="linbox" style="margin-top: 25rpx;">
 				<h3>销售规格</h3>
-				<view class="bu-l" @click="add(2)" v-if="checkPermi(['bus:commodityMerchantSpecs:addSpecsOne'])">
+				<view class="add-btn" @click="add(2)" v-if="checkPermi(['bus:commodityMerchantSpecs:addSpecsOne'])">
 					新增规格
 				</view>
 			</view>
+			
+			<!-- 销售规格列表 -->
 			<view class="box" v-for="(item,index) in specsList" :key="item.id">
 				<view class="boxone">
 					<view class="leftbox">
-						<image :src="item.imgUrl[0]" mode=""></image>
+						<image 
+							:src="item.imgUrl[0] || '/static/default-img.png'" 
+							mode="widthFix" 
+							class="specs-img"
+							:class="{'img-loading': !item.imgUrl[0]}"
+						></image>
 					</view>
 					<view class="rightbox">
-						<h3><span style="color:#ff7f00">标签:</span>{{item.info1}}</h3>
-						<h3><span style="color:#ff7f00">备注:</span>{{item.remark}}</h3>
-						<h3><span style="color:#ff7f00">规格名称:</span>{{item.specsName}}</h3>
+						<h3><span class="label">标签:</span>{{item.info1 || '无'}}</h3>
+						<h3><span class="label">备注:</span>{{item.remark || '无'}}</h3>
+						<h3><span class="label">规格名称:</span>{{item.specsName}}</h3>
 					</view>
 				</view>
-				<view class="boxtwo">
-					<!-- <h3>{{item.saleElsewhere==1?'允许':item.circulation==2?'可流转':item.shelves==1?'上架':''}}</h3> -->
-					<view class="">
-						<view class="" style="margin-top: 20rpx;">
-							{{item.realyStatus | fliterrealyStatus}}
-							<text style="color:red;margin-left: 20rpx;">{{item.statusMessage}}</text>
-						</view>
+				
+				<view class="status-bar">
+					<view class="status-badge">
+						{{item.realyStatus | fliterrealyStatus}}
 					</view>
-					<view class="bu-l" @click="stateClick(item)">
+					<text class="status-message" style="color:red;margin-left: 15rpx;">{{item.statusMessage}}</text>
+					<view class="state-btn" @click="stateClick(item)">
 						状态切换
 					</view>
 				</view>
 
-				<view class="" style="margin-top: 20rpx;">
+				<view class="info-section" style="margin-top: 10rpx;">
 					<view class="textd">
-						<h3><span style="color:#ff7f00">规格/单位:</span>{{item.specsNum+'/'+item.unitName}}</h3>
-						<h3><span style="color:#ff7f00">成本价:</span>{{item.inPrice}}元</h3>
+						<h3><span class="label">规格/单位:</span><span class="info-text">{{item.specsNum+'/'+item.unitName}}</span></h3>
+						<h3><span class="label">成本价:</span><span class="price-text info-text">{{item.inPrice}}</span>元</h3>
 					</view>
 					<view class="textd">
-						<h3><span style="color:#ff7f00">VIP价:</span>{{item.vipPrice}}元</h3>
-						<h3><span style="color:#ff7f00">价格:</span>{{item.price}}元</h3>
+						<h3><span class="label">VIP价:</span><span class="vip-price info-text">{{item.vipPrice}}</span>元</h3>
+						<h3><span class="label">售价:</span><span class="sale-price info-text">{{item.price}}</span>元</h3>
 					</view>
-					<view class="">
-						<h3><span style="color:#ff7f00">理货时长:</span>{{item.tallyTime}}分</h3>
+					<view class="single-info">
+						<h3><span class="label">理货时长:</span><span class="info-text">{{item.tallyTime}}分</span></h3>
 					</view>
 				</view>
-				<h4 style="margin: 30rpx 0;">销售方式</h4>
-				<view class="">
+				
+				<div class="section-divider"></div>
+				<h4 class="section-title">销售方式</h4>
+				<view class="info-section">
 					<view class="textd">
-						<h3>{{item.saleType == 1?"常规":item.saleType == 2?'次日达':'预定'}}</h3>
-						<h3 v-if="item.saleType == 1 && item.canSaleOne==1"><span
-								style="color:#ff7f00">延长天数:</span>{{item.saleDaysOne}}</h3>
+						<h3><span class="sale-type-badge">{{item.saleType == 1?"常规":item.saleType == 2?'次日达':'预定'}}</span></h3>
+						<h3 v-if="item.saleType == 1 && item.canSaleOne==1"><span class="label">延长天数:</span><span class="info-text">{{item.saleDaysOne}}</span></h3>
 					</view>
 					<view class="textd" v-if="item.saleType == 1">
-						<h3><span style="color:#ff7f00">库存:</span>{{item.stockShow}}</h3>
-						<h3><span style="color:#ff7f00">已购未发货:</span>{{item.stockBuyUnshipped}}</h3>
+						<h3><span class="label">库存:</span><span class="info-text">{{item.stockShow}}</span></h3>
+						<h3><span class="label">已购未发货:</span><span class="info-text">{{item.stockBuyUnshipped}}</span></h3>
 					</view>
 					<view class="textd">
-						<h3><span style="color:#ff7f00">预售库存:</span>{{item.stockPresale}}</h3>
-						<h3><span style="color:#ff7f00">已购:</span>{{item.stockPresaleBuy}}</h3>
+						<h3><span class="label">预售库存:</span><span class="info-text">{{item.stockPresale}}</span></h3>
+						<h3><span class="label">已购:</span><span class="info-text">{{item.stockPresaleBuy}}</span></h3>
 					</view>
-					<view class="textd">
+					<view class="textd multi-line">
 						<h3 v-if="item.saleType == 1 && item.inventorySetting.includes('2')">
-							<span style="color:#ff7f00">下单截止时间:</span>{{item.orderOneEndTime}}
+							<span class="label">下单截止时间:</span><span class="info-text">{{item.orderOneEndTime}}</span>
 						</h3>
-						<h3 v-if="item.saleType==2"><span style="color:#ff7f00">下单截止时间:</span>{{item.orderTwoEndTime}}
+						<h3 v-if="item.saleType==2"><span class="label">下单截止时间:</span><span class="info-text">{{item.orderTwoEndTime}}</span>
 						</h3>
-						<h3 v-if="item.saleType==3"><span style="color:#ff7f00">下单截止时间:</span>{{item.orderThreeEndTime}}
+						<h3 v-if="item.saleType==3"><span class="label">下单截止时间:</span><span class="info-text">{{item.orderThreeEndTime}}</span>
 						</h3>
 						<h3 v-if="(item.saleType == 1 || item.saleType == 2) && item.inventorySetting.includes('2')">
-							<span style="color:#ff7f00">备货时长:</span>{{item.stockTime}}
+							<span class="label">备货时长:</span><span class="info-text">{{item.stockTime}}</span>
 						</h3>
-						<h3 v-if="item.saleType == 3"><span style="color:#ff7f00">备货天数:</span>{{item.tallyDays}}</h3>
+						<h3 v-if="item.saleType == 3"><span class="label">备货天数:</span><span class="info-text">{{item.tallyDays}}</span></h3>
 					</view>
 				</view>
+				
+				<div class="section-divider"></div>
 				<view class="bottbu">
-					<view class="bu-l" @click="editFoundation(item)"
+					<view class="action-btn" @click="editFoundation(item)"
 						v-if="checkPermi(['bus:commodityMerchantSpecs:updateBaseSpecs'])">
 						基础信息
 					</view>
-					<view class="bu-l" @click="editServe(item)"
+					<view class="action-btn" @click="editServe(item)"
 						v-if="checkPermi(['bus:commodityMerchantSpecs:updateSpecsInfo'])">
 						规格信息
 					</view>
-					<view class="bu-l"
+					<view class="action-btn"
 						v-if="item.shareStock != 1 && checkPermi(['bus:commodityMerchantSpecs:updateSpecsSaleType'])"
 						@click="editIdea(item)">
 						销售方式
 					</view>
-					<view class="bu-l"
+					<view class="action-btn"
 						v-if="item.shareStock != 1 && checkPermi(['bus:commodityMerchantSpecs:updateStock'])"
 						@click="setUpStock(item)">
 						设置库存
 					</view>
-					<view class="bu-l" @click="setUpBargain(item)"
+					<view class="action-btn" @click="setUpBargain(item)"
 						v-if="checkPermi(['bus:commodityMerchantSpecs:updateSpecialPrice'])">
 						设置特价
 					</view>
-					<view class="bu-l"
+					<view class="action-btn"
 						v-if="item.bargain != 0 && checkPermi(['bus:commodityMerchantSpecs:closeSpecialPrice'])"
 						@click="changeBargain(item)">
 						关闭特价
 					</view>
-					<view class="bu-l" @click="deleteSpecs(item)"
+					<view class="action-btn" @click="deleteSpecs(item)"
 						v-if="checkPermi(['bus:commodityMerchantSpecs:removeSpecsOne'])">
 						删 除
 					</view>
@@ -337,7 +359,6 @@
 							pmBusinessTimeDay: this.pmBusinessTimeDay,
 						}
 					})
-					console.log('baseSpecs', this.baseSpecs);
 					this.specsList = res.data.specsList.map(val => {
 						let imgUrl = []
 						if (val.thumbnail) {
@@ -472,105 +493,285 @@
 
 <style lang="scss" scoped>
 	.u-page {
-		padding: 20rpx 30rpx;
+		padding: 15rpx 20rpx;
+		background-color: #f8f9fa;
 
 		.pagebox {
-			padding: 10rpx;
+			padding: 5rpx;
 
+			/* 标题栏样式 */
 			.linbox {
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
+				background-color: #fff;
+				padding: 15rpx 20rpx;
+				border-radius: 12rpx;
+				margin-bottom: 15rpx;
+				box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
 
-				.bu-l {
-					color: white;
-					font-size: 26rpx;
-					font-size: 500;
-					padding: 15rpx 30rpx;
-					background-color: #e52309;
-					border-radius: 30rpx;
-					margin-right: 20rpx;
-					text-align: center;
+				h3 {
+					color: #333;
+					font-size: 30rpx;
+					font-weight: 600;
+					margin: 0;
 				}
 			}
 
-			.box {
-				margin: 20rpx 0;
-				border-radius: 30rpx;
-				background-color: #fff;
-				box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3);
-				width: 100%;
-				min-height: 200rpx;
-				height: auto;
-				padding: 25rpx 30rpx;
+			/* 新增规格按钮 - 保持原有样式 */
+			.add-btn {
+				color: white;
+				font-size: 24rpx;
+				font-weight: 500;
+				padding: 12rpx 25rpx;
+				background-color: #ff8428;
+				border-radius: 25rpx;
+				margin-right: 15rpx;
+				text-align: center;
+			}
 
+			/* 卡片样式 */
+			.box {
+				margin: 15rpx 0;
+				border-radius: 15rpx;
+				background-color: #fff;
+				box-shadow: 0 3rpx 12rpx rgba(0, 0, 0, 0.06);
+				width: 100%;
+				min-height: 150rpx;
+				height: auto;
+				padding: 25rpx;
+
+				/* 图片区域 */
 				.boxone {
 					display: flex;
+					align-items: center;
 
 					.leftbox {
-						width: 40%;
-						height: 220rpx;
+						width: 30%;
+						height: 180rpx;
+						border-radius: 12rpx;
+						overflow: hidden;
+						background-color: #f5f5f5;
 
-						image {
+						.specs-img {
 							width: 100%;
 							height: 100%;
+							object-fit: cover;
+						}
+
+						.img-loading {
+							position: relative;
+							&:before {
+								content: '加载中...';
+								position: absolute;
+								top: 50%;
+								left: 50%;
+								transform: translate(-50%, -50%);
+								color: #999;
+								font-size: 22rpx;
+							}
 						}
 					}
 
 					.rightbox {
-						padding: 10rpx 0;
+						padding: 5rpx 0;
 						margin-left: 20rpx;
 						display: flex;
 						flex-direction: column;
-						justify-content: space-between
+						justify-content: space-between;
+						flex: 1;
 					}
 				}
 
-				.boxtwo {
+				/* 状态栏样式 */
+				.status-bar {
 					display: flex;
 					justify-content: space-between;
 					align-items: center;
+					margin-top: 15rpx;
+					padding: 10rpx 0;
+					border-radius: 8rpx;
 
-					.bu-l {
-						color: white;
-						font-size: 26rpx;
-						font-size: 500;
-						padding: 15rpx 30rpx;
-						background-color: #e52309;
-						border-radius: 30rpx;
-						margin-right: 20rpx;
+					.status-badge {
+						background-color: #f0f7ff;
+						color: #409eff;
+						padding: 6rpx 15rpx;
+						border-radius: 20rpx;
+						font-size: 24rpx;
+						font-weight: 500;
+						min-width: 100rpx;
 						text-align: center;
-						margin-top: 10rpx;
 					}
+
+					.status-message {
+						font-size: 24rpx;
+						flex: 1;
+						margin-left: 15rpx;
+					}
+
+					/* 状态切换按钮 - 保持原有样式 */
+					.state-btn {
+						color: white;
+						font-size: 24rpx;
+						font-weight: 500;
+						padding: 12rpx 25rpx;
+						background-color: #ff8428;
+						border-radius: 25rpx;
+						text-align: center;
+					}
+				}
+
+				/* 信息区域样式 */
+				.info-section {
+					padding: 10rpx 0;
 				}
 
 				.textd {
 					display: flex;
 					justify-content: space-between;
+					margin-bottom: 10rpx;
 
 					h3 {
-						width: 50%;
+						width: 48%;
+						font-size: 26rpx;
+						color: #666;
+						line-height: 1.5;
+						margin: 0;
 					}
 				}
 
+				/* 单行信息样式 */
+				.single-info {
+					margin-bottom: 10rpx;
+
+					h3 {
+						font-size: 26rpx;
+						color: #666;
+						line-height: 1.5;
+						margin: 0;
+					}
+				}
+
+				/* 多行动态信息样式 */
+				.multi-line {
+					flex-wrap: wrap;
+					
+					h3 {
+						width: 100%;
+						margin-bottom: 8rpx;
+					}
+				}
+
+				/* 区块标题样式 */
+				.section-title {
+					color: #333;
+					font-size: 28rpx;
+					font-weight: 600;
+					margin: 20rpx 0 15rpx;
+					display: flex;
+					align-items: center;
+
+					&:before {
+						content: '';
+						display: inline-block;
+						width: 6rpx;
+						height: 24rpx;
+						background-color: #ff8428;
+						border-radius: 3rpx;
+						margin-right: 10rpx;
+					}
+				}
+
+				/* 区块分隔线 */
+				.section-divider {
+					height: 1rpx;
+					background-color: #f2f3f5;
+					margin: 15rpx 0;
+				}
+
+				/* 操作按钮区域 - 保持原有边距 */
 				.bottbu {
 					display: flex;
 					flex-flow: row wrap;
+					gap: 15rpx;  /* 恢复按钮间距为15rpx */
+					margin-top: 15rpx;
+					margin-left: 20rpx;
 
-					.bu-l {
+					/* 其他操作按钮样式 */
+					.action-btn {
 						color: white;
-						font-size: 26rpx;
-						font-size: 500;
-						padding: 15rpx 30rpx;
-						background-color: #e52309;
-						border-radius: 30rpx;
-						margin-right: 20rpx;
+						font-size: 24rpx;
+						font-weight: 500;
+						padding: 12rpx 25rpx;
+						background-color: #ff8428;
+						border-radius: 25rpx;
 						text-align: center;
-						margin-top: 10rpx;
-						min-width: 180rpx;
+						min-width: 180rpx;  /* 恢复按钮宽度为180rpx */
+						
+						&:active {
+							background-color: #e87618;
+						}
 					}
 				}
 			}
 		}
+	}
+
+	/* 通用文字样式 */
+	h3 {
+		color: #333;
+		font-size: 28rpx;
+		margin: 8rpx 0;
+	}
+
+	/* 标签样式 */
+	.label {
+		color: #ff7f00;
+		font-weight: 500;
+		margin-right: 8rpx;
+	}
+
+	/* 价格样式区分 */
+	.price-text {
+		color: #666;
+	}
+
+	.vip-price {
+		color: #52c41a;
+		font-weight: 600;
+	}
+
+	.sale-price {
+		color: #f5222d;
+		font-weight: 600;
+	}
+
+	/* 销售类型标签 */
+	.sale-type-badge {
+		display: inline-block;
+		padding: 5rpx 14rpx;
+		border-radius: 16rpx;
+		font-weight: 500;
+		font-size: 24rpx;
+		
+		&:nth-of-type(1) {
+			background-color: #fff7e6;
+			color: #fa8c16;
+		}
+		
+		&:nth-of-type(2) {
+			background-color: #f6ffed;
+			color: #52c41a;
+		}
+		
+		&:nth-of-type(3) {
+			background-color: #e6f7ff;
+			color: #1890ff;
+		}
+	}
+
+	/* 信息文本样式 */
+	.info-text {
+		font-size: 30rpx;
 	}
 </style>
