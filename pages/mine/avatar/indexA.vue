@@ -3,36 +3,36 @@
 		<view class="page-body uni-content-info">
 			<view class='cropper-content'>
 				<view v-if="isShowImg" class="uni-corpper"
-					:style="'width:'+cropperInitW+'px;height:'+cropperInitH+'px;background:#000'">
+					:style="'width:'+cropperInitW+'px;background:#000'" style="max-height: 80vh;overflow-y: auto;">
 					<view class="uni-corpper-content"
 						:style="'width:'+cropperW+'px;height:'+cropperH+'px;left:'+cropperL+'px;top:'+cropperT+'px'">
 						<image :src="imageSrc" :style="'width:'+cropperW+'px;height:'+cropperH+'px'"></image>
 						<view class="uni-corpper-crop-box" @touchstart.stop="contentStartMove"
-							@touchmove.stop="contentMoveing" @touchend.stop="contentTouchEnd"
+							@touchmove.stop.prevent="contentMoveing" @touchend.stop="contentTouchEnd"
 							:style="'left:'+cutL+'px;top:'+cutT+'px;right:'+cutR+'px;bottom:'+cutB+'px'">
 							<view class="uni-cropper-view-box">
 								<view class="uni-cropper-dashed-h"></view>
 								<view class="uni-cropper-dashed-v"></view>
 								<view class="uni-cropper-line-t" data-drag="top" @touchstart.stop="dragStart"
-									@touchmove.stop="dragMove"></view>
+									@touchmove.stop.prevent="dragMove"></view>
 								<view class="uni-cropper-line-r" data-drag="right" @touchstart.stop="dragStart"
-									@touchmove.stop="dragMove"></view>
+									@touchmove.stop.prevent="dragMove"></view>
 								<view class="uni-cropper-line-b" data-drag="bottom" @touchstart.stop="dragStart"
-									@touchmove.stop="dragMove"></view>
+									@touchmove.stop.prevent="dragMove"></view>
 								<view class="uni-cropper-line-l" data-drag="left" @touchstart.stop="dragStart"
-									@touchmove.stop="dragMove"></view>
+									@touchmove.stop.prevent="dragMove"></view>
 								<view class="uni-cropper-point point-t" data-drag="top" @touchstart.stop="dragStart"
-									@touchmove.stop="dragMove"></view>
+									@touchmove.stop.prevent="dragMove"></view>
 								<view class="uni-cropper-point point-tr" data-drag="topTight"></view>
 								<view class="uni-cropper-point point-r" data-drag="right" @touchstart.stop="dragStart"
-									@touchmove.stop="dragMove"></view>
+									@touchmove.stop.prevent="dragMove"></view>
 								<view class="uni-cropper-point point-rb" data-drag="rightBottom"
-									@touchstart.stop="dragStart" @touchmove.stop="dragMove"></view>
+									@touchstart.stop="dragStart" @touchmove.stop.prevent="dragMove"></view>
 								<view class="uni-cropper-point point-b" data-drag="bottom" @touchstart.stop="dragStart"
-									@touchmove.stop="dragMove" @touchend.stop="dragEnd"></view>
+									@touchmove.stop.prevent="dragMove" @touchend.stop="dragEnd"></view>
 								<view class="uni-cropper-point point-bl" data-drag="bottomLeft"></view>
 								<view class="uni-cropper-point point-l" data-drag="left" @touchstart.stop="dragStart"
-									@touchmove.stop="dragMove"></view>
+									@touchmove.stop.prevent="dragMove"></view>
 								<view class="uni-cropper-point point-lt" data-drag="leftTop"></view>
 							</view>
 						</view>
@@ -118,7 +118,7 @@
 				cutR: '100%',
 				qualityWidth: DRAW_IMAGE_W,
 				innerAspectRadio: DRAFG_MOVE_RATIO,
-				tempImg:''
+				tempImg: ''
 			}
 		},
 		/**
@@ -159,6 +159,7 @@
 					src: _this.imageSrc,
 					success: function success(res) {
 						IMG_RATIO = res.width / res.height
+						console.log('IMG_RATIO', IMG_RATIO);
 						if (IMG_RATIO >= 1) {
 							IMG_REAL_W = SCREEN_WIDTH
 							IMG_REAL_H = SCREEN_WIDTH / IMG_RATIO
@@ -169,61 +170,89 @@
 						let minRange = IMG_REAL_W > IMG_REAL_H ? IMG_REAL_W : IMG_REAL_H
 						INIT_DRAG_POSITION = minRange > INIT_DRAG_POSITION ? INIT_DRAG_POSITION : minRange
 						// 根据图片的宽高显示不同的效果   保证图片可以正常显示
-						if (IMG_RATIO >= 1) {
-							let cutT = Math.ceil((SCREEN_WIDTH / IMG_RATIO - (SCREEN_WIDTH / IMG_RATIO -
-								INIT_DRAG_POSITION)) / 2)
-							let cutB = cutT
-							let cutL = Math.ceil((SCREEN_WIDTH - SCREEN_WIDTH + INIT_DRAG_POSITION) / 2)
-							let cutR = cutL
-							_this.setData({
-								cropperW: SCREEN_WIDTH,
-								cropperH: SCREEN_WIDTH / IMG_RATIO,
-								// 初始化left right
-								cropperL: Math.ceil((SCREEN_WIDTH - SCREEN_WIDTH) / 2),
-								cropperT: Math.ceil((SCREEN_WIDTH - SCREEN_WIDTH / IMG_RATIO) / 2),
-								cutL: cutL,
-								cutT: cutT,
-								cutR: cutR,
-								cutB: cutB,
-								// 图片缩放值
-								imageW: IMG_REAL_W,
-								imageH: IMG_REAL_H,
-								scaleP: IMG_REAL_W / SCREEN_WIDTH,
-								qualityWidth: DRAW_IMAGE_W,
-								innerAspectRadio: IMG_RATIO
-							})
-						} else {
-							let cutL = Math.ceil((SCREEN_WIDTH * IMG_RATIO - (SCREEN_WIDTH * IMG_RATIO)) /
-								2)
-							let cutR = cutL
-							let cutT = Math.ceil((SCREEN_WIDTH - INIT_DRAG_POSITION) / 2)
-							let cutB = cutT
-							_this.setData({
-								cropperW: SCREEN_WIDTH * IMG_RATIO,
-								cropperH: SCREEN_WIDTH,
-								// 初始化left right
-								cropperL: Math.ceil((SCREEN_WIDTH - SCREEN_WIDTH * IMG_RATIO) / 2),
-								cropperT: Math.ceil((SCREEN_WIDTH - SCREEN_WIDTH) / 2),
+						const imageW = SCREEN_WIDTH;
+						const imageH = SCREEN_WIDTH / IMG_RATIO;
 
-								cutL: cutL,
-								cutT: cutT,
-								cutR: cutR,
-								cutB: cutB,
-								// 图片缩放值
-								imageW: IMG_REAL_W,
-								imageH: IMG_REAL_H,
-								scaleP: IMG_REAL_W / SCREEN_WIDTH,
-								qualityWidth: DRAW_IMAGE_W,
-								innerAspectRadio: IMG_RATIO
-							})
-						}
+						// 裁剪框大小固定为 200x200
+						const cropSize = 200;
+
+						// 裁剪框居中计算
+						const cutL = (imageW - cropSize) / 2;
+						const cutT = (imageH - cropSize) / 2;
+						const cutR = cutL;
+						const cutB = cutT;
+
+						_this.setData({
+							imageW,
+							imageH,
+							cropperW: imageW,
+							cropperH: imageH,
+							cropperL: 0,
+							cropperT: 0,
+							cutL,
+							cutT,
+							cutR,
+							cutB,
+							scaleP: imageW / SCREEN_WIDTH,
+							qualityWidth: DRAW_IMAGE_W,
+							innerAspectRadio: IMG_RATIO,
+						});
+
+						// if (IMG_RATIO >= 1) {
+						// 	let cutT = Math.ceil((SCREEN_WIDTH / IMG_RATIO - (SCREEN_WIDTH / IMG_RATIO -
+						// 		INIT_DRAG_POSITION)) / 2)
+						// 	let cutB = cutT
+						// 	let cutL = Math.ceil((SCREEN_WIDTH - SCREEN_WIDTH + INIT_DRAG_POSITION) / 2)
+						// 	let cutR = cutL
+						// 	_this.setData({
+						// 		cropperW: SCREEN_WIDTH,
+						// 		cropperH: SCREEN_WIDTH / IMG_RATIO,
+						// 		// 初始化left right
+						// 		cropperL: Math.ceil((SCREEN_WIDTH - SCREEN_WIDTH) / 2),
+						// 		cropperT: Math.ceil((SCREEN_WIDTH - SCREEN_WIDTH / IMG_RATIO) / 2),
+						// 		cutL: cutL,
+						// 		cutT: cutT,
+						// 		cutR: cutR,
+						// 		cutB: cutB,
+						// 		// 图片缩放值
+						// 		imageW: IMG_REAL_W,
+						// 		imageH: IMG_REAL_H,
+						// 		scaleP: IMG_REAL_W / SCREEN_WIDTH,
+						// 		qualityWidth: DRAW_IMAGE_W,
+						// 		innerAspectRadio: IMG_RATIO,
+						// 	})
+						// } else {
+						// 	let cutL = Math.ceil((SCREEN_WIDTH * IMG_RATIO - (SCREEN_WIDTH * IMG_RATIO)) /
+						// 		2)
+						// 	let cutR = cutL
+						// 	let cutT = Math.ceil((SCREEN_WIDTH - INIT_DRAG_POSITION) / 2)
+						// 	let cutB = cutT
+						// 	_this.setData({
+						// 		cropperW: SCREEN_WIDTH * IMG_RATIO,
+						// 		cropperH: SCREEN_WIDTH,
+						// 		// 初始化left right
+						// 		cropperL: Math.ceil((SCREEN_WIDTH - SCREEN_WIDTH * IMG_RATIO) / 2),
+						// 		cropperT: Math.ceil((SCREEN_WIDTH - SCREEN_WIDTH) / 2),
+
+						// 		cutL: cutL,
+						// 		cutT: cutT,
+						// 		cutR: cutR,
+						// 		cutB: cutB,
+						// 		// 图片缩放值
+						// 		imageW: IMG_REAL_W,
+						// 		imageH: IMG_REAL_H,
+						// 		scaleP: IMG_REAL_W / SCREEN_WIDTH,
+						// 		qualityWidth: DRAW_IMAGE_W,
+						// 		innerAspectRadio: IMG_RATIO
+						// 	})
+						// }
 						_this.setData({
 							isShowImg: true
 						})
 						uni.hideLoading()
 					}
 				})
-			
+
 			},
 			// 拖动时候触发的touchStart事件
 			contentStartMove(e) {
@@ -290,12 +319,12 @@
 						success: function(res) {
 							console.log(123, res, 'res')
 							uni.hideLoading()
-							
+
 							let data = {
 								name: 'file',
 								filePath: res.tempFilePath
 							}
-							_this.tempImg=res.tempFilePath
+							_this.tempImg = res.tempFilePath
 							// uploadAvatar(data).then(response => {
 							// 	console.log(123,data)
 							// 	// store.commit('SET_AVATAR', baseUrl + response.imgUrl)
@@ -313,7 +342,7 @@
 							// 		// 		});
 							// 		// 	}
 							// 		// });
-									
+
 
 							// 	}
 							// })
