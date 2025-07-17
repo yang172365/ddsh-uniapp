@@ -4,24 +4,32 @@
 			<view class="fansinfo">
 				<view class="fanscontent">
 					<view class="">
-						订单数量：{{user.num}}单
+						订单总数量：{{user.num}}单
 					</view>
 					<view class="">
-						累计收益：{{user.income}}
+						累计总收益：{{user.income}}
 					</view>
 				</view>
 				<view class="fanscontent">
 					<view class="">
-						可提现金额：{{user.price}}
+						可提现金额：{{user.canWithdrawAllIncome}}
 					</view>
 				</view>
 				<view class="fanscontent">
 					<view class="">
-						提现金额：{{user.oldPrice}}
+						已提现金额：{{user.finishAllIncome}}
 					</view>
-					<view class="" style="display: flex;">
-						提现记录<u-icon name="arrow-right-double" color="#000" size="20"></u-icon>
+					<view class="" style="display: flex;" @click="changeDetail">
+						佣金提现记录<u-icon name="arrow-right-double" color="#000" size="20"></u-icon>
 					</view>
+				</view>
+				<view class="hea-top">
+					<view class="withdrawal" @click="drawalClick(1)">
+						{{ drawalFlag && txtype == 1 ? '取消提现' : '提现' }}
+					</view>
+		<!-- 			<view class="withdrawal" @click="drawalClick(2)">
+						{{ drawalFlag && txtype == 2 ? '取消转余额' : '转余额' }}
+					</view> -->
 				</view>
 			</view>
 		</view>
@@ -29,10 +37,21 @@
 			<u-button type="warning" text="筛选" style="width: 30%;margin:10rpx 0;" @click="fulterClick"
 				color='#ff7f00'></u-button>
 		</view>
-
+		<view class="" style="padding: 20rpx 30rpx;">
+			<view class="fansinfo">
+				<view class="fanscontent">
+					<view class="">
+						订单数量：{{user.orderCount}}单
+					</view>
+					<view class="">
+						订单金额：{{user.allIncome}}
+					</view>
+				</view>
+			</view>
+		</view>
 		<scroll-view class="scrlist" scroll-y="true" :show-scrollbar="false" scroll-with-animation
 			@scrolltolower="scrolltolower">
-			<view class="" style="padding: 10rpx 30rpx;" v-for="fans in fansList" :key="fans.orderCode">
+			<view class="" style="padding: 10rpx 30rpx;" v-for="(fans,index) in fansList" :key="index">
 				<view class="cardbox">
 					<view class="cardtop"></view>
 					<view class="" style="padding:5rpx 25rpx">
@@ -69,12 +88,28 @@
 									{{fans.customerNickName}}
 								</view>
 							</view>
-							<view class="info-t">
+							<view class="info-t" style="color: red">
 								<view class="">
 									结算状态
 								</view>
 								<view class="">
-									{{fans.settlementState==1?'待结算':fans.settlementState==2?'可结算':'已结算'}}
+									{{fans.settlementState==1?'待生效':fans.settlementState==2?'待结算':fans.settlementState==3?'已结算':''}}
+								</view>
+							</view>
+							<view class="info-t">
+								<view class="">
+									提现状态
+								</view>
+								<view class="">
+									{{fans.withdrawState==1?'可提现':fans.withdrawState==2?'提现待审批':fans.withdrawState==3?'已完成':fans.withdrawState==0?'待生效':''}}
+								</view>
+							</view>
+							<view class="info-t">
+								<view class="">
+									佣金类型
+								</view>
+								<view class="">
+									{{fans.commissionType==1?'优惠金':fans.commissionType==2?'粉丝':''}}
 								</view>
 							</view>
 							<view class="info-t" style="color: #ff7b00">
@@ -99,6 +134,12 @@
 						</view> -->
 
 						</view>
+						<view class="bu-list" v-if="drawalFlag">
+							<u-checkbox-group v-model="fans.checkboxValue" placement="column" @change="checkboxChange">
+								<u-checkbox activeColor="#e52309" :customStyle="{marginBottom: '8px'}">
+								</u-checkbox>
+							</u-checkbox-group>
+						</view>
 					</view>
 				</view>
 			</view>
@@ -116,7 +157,7 @@
 								border="none"></u--input>
 							<u-icon slot="right" name="arrow-right"></u-icon>
 						</u-form-item>
-						<u-form-item label="结算状态:" borderBottom @click="dataClick(2)">
+						<u-form-item label="结算状态:" borderBottom @click="!drawalFlag && dataClick(2)">
 							<u--input v-model="form.orderName" disabled disabledColor="#ffffff" placeholder="请选择结算状态"
 								border="none"></u--input>
 							<u-icon slot="right" name="arrow-right"></u-icon>
@@ -134,12 +175,26 @@
 			:allowSameDay="true"></u-calendar>
 		<u-picker :show="pickershow" ref="uPicker" keyName="label" :columns="pickercolumns" @confirm="pickerconfirm"
 			@cancel="pickercancel"></u-picker>
+		<view style="height: 140rpx;" v-if="drawalFlag && fansList.length">
+		</view>
+		<view class="listButton" v-if="drawalFlag && fansList.length">
+			<view class="bu-l" @click="alldrawal">
+				全部提现
+			</view>
+			<view class="" style="display: flex;align-items: center;">
+				<span style="color: #ff7b00;margin-right: 10rpx;">￥{{batchmoney}}</span>
+				<view class="bu-l" @click="batchdrawal">
+					批量提现
+				</view>
+			</view>
+		</view>
 	</view>
 </template>
 
 <script>
 	import {
-		getCommissionList
+		getCommissionList,
+		withdrawalOperation
 	} from "@/api/system/userOrder"
 	const d = new Date()
 	const year = d.getFullYear()
@@ -155,7 +210,7 @@
 					keyTime: '',
 					startTime: '',
 					endTime: '',
-					orderName: '',
+					orderName: '全部',
 					orderState: '',
 				},
 				alltotal: 0,
@@ -165,8 +220,10 @@
 				user: {
 					num: 0,
 					income: 0,
-					price: 0,
-					oldPrice: 0,
+					canWithdrawAllIncome: 0,
+					finishAllIncome: 0,
+					allIncome: 0,
+					orderCount: 0,
 				},
 				tidyshow: false,
 				calendarShow: false,
@@ -177,19 +234,24 @@
 				pickershow: false,
 				pickercolumns: [
 					[{
+						label: '全部',
+						value: ''
+					}, {
 						label: '待生效',
 						value: 1
 					}, {
 						label: '待结算',
 						value: 2
 					}, {
-						label: '提现待确认',
-						value: 3
-					}, {
 						label: '已结算',
-						value: 4
+						value: 3
 					}]
-				]
+				],
+				txtype: 1,
+				batchList: [],
+				drawalFlag: false,
+				batchmoney: 0,
+				apinum: 0
 			}
 		},
 		onLoad() {
@@ -220,10 +282,19 @@
 			fncgetCommissionList() {
 				getCommissionList(this.form).then(res => {
 					if (res.code == 200) {
+						this.apinum++
 						this.fansList = this.fansList.concat(res.rows)
 						this.alltotal = res.total
-						this.user.num = this.alltotal
-						this.user.income = res.rows && res.rows.length ? res.rows[0].allIncome : 0
+						if (this.apinum == 1) {
+							this.user.num = this.alltotal
+							this.user.income = res.rows && res.rows.length ? res.rows[0].allIncome : 0
+							this.user.canWithdrawAllIncome = res.rows && res.rows.length ? res.rows[0]
+								.canWithdrawAllIncome : 0
+							this.user.finishAllIncome = res.rows && res.rows.length ? res.rows[0].finishAllIncome :
+								0
+						}
+						this.user.orderCount = res.total
+						this.user.allIncome = res.rows && res.rows.length ? res.rows[0].allIncome : 0
 					}
 				})
 			},
@@ -252,7 +323,7 @@
 				this.form.keyTime = ''
 				this.form.startTime = ''
 				this.form.endTime = ''
-				this.form.orderName = ''
+				this.form.orderName = '全部'
 				this.form.orderState = ''
 				this.defaultDateMultiple = []
 				this.find()
@@ -285,6 +356,124 @@
 			pickercancel() {
 				this.tidyshow = true
 				this.pickershow = false
+			},
+			drawalClick(type) {
+				if (this.txtype == type) {
+					this.drawalFlag = !this.drawalFlag
+				} else {
+					this.drawalFlag = true
+				}
+				this.txtype = type
+				this.batchmoney = 0
+				this.batchList = []
+				if (this.form.withdrawState) this.form.withdrawState = ''
+				if (this.drawalFlag) {
+					this.form.orderName = '待结算'
+					if (type == 1) this.form.withdrawState = 1
+					this.form.orderState = 2
+					this.find()
+				} else {
+					this.form.orderName = '全部'
+					this.form.orderState = ''
+					this.find()
+				}
+			},
+			checkboxChange(e) {
+				this.$nextTick(() => {
+					this.batchList = []
+					this.batchmoney = 0
+					this.fansList.forEach(item => {
+						if (item.checkboxValue && item.checkboxValue.length) {
+							this.batchList.push(item)
+						}
+					})
+					console.log(this.batchList);
+					this.batchList.forEach(item => {
+						this.batchmoney += item.income * 1
+					})
+				})
+			},
+			alldrawal() {
+				uni.showModal({
+					title: '提现',
+					content: `是否提现${this.user.allIncome}元到${this.txtype==1?'微信':'余额'}?`,
+					confirmText: '确认',
+					success: (res) => {
+						if (res.confirm) {
+							let query = {
+								orderState: 2,
+								startTime: this.form.startTime,
+								endTime: this.form.endTime,
+								operateType: this.txtype,
+								allIncome: this.user.allIncome,
+								isAllWithdrawal: 1,
+								withdrawState: 1
+							}
+							withdrawalOperation(query).then(res => {
+								if (res.code == 200) {
+									this.drawalFlag = false
+									uni.showToast({
+										title: '提现成功',
+										icon: 'none'
+									})
+									this.form.orderName  = '全部'
+									this.form.orderState = ''
+									if (this.form.withdrawState) this.form.withdrawState = ''
+									this.find()
+								}
+							})
+							// this.openPhoneSystemSettings();
+						}
+					}
+				});
+			},
+			batchdrawal() {
+				uni.showModal({
+					title: '提现',
+					content: `是否提现${this.batchmoney}元到${this.txtype==1?'微信':'余额'}?`,
+					confirmText: '确认',
+					success: (res) => {
+						if (res.confirm) {
+							let data = []
+							this.batchList.forEach(item => {
+								data.push({
+									id: item.id,
+									commissionType: item.commissionType
+								})
+							})
+							let query = {
+								orderState: 2,
+								startTime: this.form.startTime,
+								endTime: this.form.endTime,
+								operateType: this.txtype,
+								allIncome: this.batchmoney,
+								data,
+								isAllWithdrawal: 0,
+			
+							}
+							console.log(query, 'query');
+							withdrawalOperation(query).then(res => {
+								if (res.code == 200) {
+									this.drawalFlag = false
+									uni.showToast({
+										title: '提现成功',
+										icon: 'none'
+									})
+									this.form.orderName  = '全部'
+									this.form.orderState = ''
+									if (this.form.withdrawState) this.form.withdrawState = ''
+									this.find()
+								}
+							})
+							// this.openPhoneSystemSettings();
+						}
+					}
+				});
+			},
+			changeDetail(){
+				uni.navigateTo({
+					url: '/pages/mine/commission/commissionDetail'
+				})
 			}
 		}
 	}
@@ -293,8 +482,8 @@
 
 <style lang="scss" scoped>
 	.container {
-		display: flex;
-		flex-direction: column;
+		// display: flex;
+		// flex-direction: column;
 		height: 93vh;
 	}
 
@@ -314,6 +503,19 @@
 			height: 50rpx;
 		}
 
+		.hea-top {
+			padding-top: 20rpx;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+
+			.withdrawal {
+				background: #ff7f00;
+				padding: 20rpx 25rpx;
+				color: white;
+				border-radius: 20rpx;
+			}
+		}
 
 
 
@@ -333,8 +535,8 @@
 	}
 
 	.scrlist {
-		// height: calc(100vh - 380rpx);
-		flex: 1;
+		height: calc(100vh - 38rpx);
+		// flex: 1;
 		overflow-y: auto;
 		// padding: 0 10rpx;
 		box-sizing: border-box;
@@ -407,6 +609,33 @@
 			padding-bottom: 20rpx;
 			padding-top: 20rpx;
 			font-size: 24rpx;
+		}
+	}
+
+	.listButton {
+		position: fixed;
+		bottom: 0;
+		left: 0;
+		width: 100vw;
+		height: 120rpx;
+		background-color: #fff;
+		padding: 0 60rpx;
+		box-sizing: border-box;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+
+		.bu-l {
+			color: white;
+			font-size: 26rpx;
+			font-size: 500;
+			background-color: #e52309;
+			border-radius: 30rpx;
+			margin-right: 20rpx;
+			text-align: center;
+			height: 80rpx;
+			width: 150rpx;
+			line-height: 80rpx;
 		}
 	}
 
