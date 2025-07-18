@@ -235,6 +235,11 @@
 		"style": {
 			"navigationBarTitleText": "我的佣金"
 		}
+	},{
+		"path": "pages/mine/commission/commissionDetail",
+		"style": {
+			"navigationBarTitleText": "佣金提现记录"
+		}
 	}, {
 		"path": "pages/mine/discounted/index",
 		"style": {

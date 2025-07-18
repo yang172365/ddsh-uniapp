@@ -626,4 +626,20 @@ export function getCustomerInfo(params) {
 		params
 	})
 }
+//## 提现操作
+export function withdrawalOperation(data) {
+	return request({
+		url: `/bus/my/withdrawalOperation`,
+		method: 'post',
+		data
+	})
+}
+//** 佣金提取记录
+export function getWithdrawRecordList(params) {
+	return request({
+		url: `/bus/my/getWithdrawRecordList`,
+		method: 'get',
+		params
+	})
+}
 

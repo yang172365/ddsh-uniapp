@@ -2,8 +2,8 @@
 	<view class="container">
 		<view class="page-body uni-content-info">
 			<view class='cropper-content'>
-				<view v-if="isShowImg" class="uni-corpper"
-					:style="'width:'+cropperInitW+'px;background:#000'" style="max-height: 80vh;overflow-y: auto;">
+				<view v-if="isShowImg" class="uni-corpper" :style="'width:'+cropperInitW+'px;background:#000'"
+					style="max-height: 80vh;overflow-y: auto;">
 					<view class="uni-corpper-content"
 						:style="'width:'+cropperW+'px;height:'+cropperH+'px;left:'+cropperL+'px;top:'+cropperT+'px'">
 						<image :src="imageSrc" :style="'width:'+cropperW+'px;height:'+cropperH+'px'"></image>
@@ -324,28 +324,30 @@
 								name: 'file',
 								filePath: res.tempFilePath
 							}
-							_this.tempImg = res.tempFilePath
+							// _this.tempImg = res.tempFilePath
 							// uploadAvatar(data).then(response => {
 							// 	console.log(123,data)
 							// 	// store.commit('SET_AVATAR', baseUrl + response.imgUrl)
 							// 	// uni.showToast({ title: "修改成功", icon: 'success' })
 							// 	// uni.navigateBack()
 							// })
-							// uploadImgA(data).then(ress => {
-							// 	console.log(ress);
-							// 	if (ress.code == 200) {
-							// 		// uni.navigateBack({
-							// 		// 	delta: 1,
-							// 		// 	success: () => {
-							// 		// 		uni.$emit('refreshPreviousPage', {
-							// 		// 			data: ress
-							// 		// 		});
-							// 		// 	}
-							// 		// });
+							uploadImgA(data).then(ress => {
+								console.log(ress);
+								if (ress.code == 200) {
+									ress.filePath = res.tempFilePath
+									uni.navigateBack({
+										delta: 1,
+										success: () => {
+
+											uni.$emit('refreshPreviousPage', {
+												data: ress
+											});
+										}
+									});
 
 
-							// 	}
-							// })
+								}
+							})
 						}
 					})
 				})

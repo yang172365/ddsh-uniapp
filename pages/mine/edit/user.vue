@@ -39,7 +39,9 @@
 <script>
 	import storage from '@/utils/storage'
 	import config from '@/config'
-
+	import {
+		uploadAvatar
+	} from "@/api/system/user"
 	export default {
 		data() {
 			return {
@@ -53,7 +55,8 @@
 					email: '',
 					sex: '0'
 				},
-				avatarFlag: false
+				avatarFlag: false,
+				imgFile: {}
 			}
 		},
 		mounted() {
@@ -70,6 +73,14 @@
 					this.avatarfile.path = config.baseUrl + user.avatar
 				}
 			}
+			uni.$on('refreshPreviousPage', (data) => {
+				console.log('data', data);
+				console.log('data', data.data.fileName);
+				this.imgFile = data.data
+				// this.refreshPage(data);
+				this.avatarFlag = true
+				this.avatarfile.path = config.baseUrl + data.data.fileName
+			});
 		},
 		computed: {
 			windowHeight() {
@@ -81,10 +92,10 @@
 				var _this = this
 				uni.chooseImage({
 					success: function(res) {
-						console.log('res',res);
-						_this.avatarfile = res.tempFiles[0]
-						_this.$tab.navigateTo('/pages/mine/avatar/indexA?img='+_this.avatarfile.path )
-						_this.avatarFlag = true
+						console.log('res', res);
+						// _this.avatarfile = res.tempFiles[0]
+						_this.$tab.navigateTo('/pages/mine/avatar/indexA?img=' + res.tempFiles[0].path)
+						// _this.avatarFlag = true
 					},
 				})
 			},
@@ -94,21 +105,33 @@
 			handleLogin() {
 				if (this.avatarFlag) {
 					console.log(this.avatarfile, 'sss', this.$store.state.user)
-					uni.uploadFile({
-						url: '/api/prod-api/system/user/profile/avatar', //仅为示例，非真实的接口地址
-						filePath: this.avatarfile.path,
-						name: this.avatarfile.name,
-						formData: {
-							'avatarfile': this.avatarfile
-						},
-						header: {
-							'authorization': this.$store.state.user.token
-						},
-						success: (uploadFileRes) => {
-							console.log(uploadFileRes.data);
-							this.avatarfile.path = config.baseUrl + uploadFileRes.data.imgUrl
+					// uni.uploadFile({
+					// 	url: '/api/prod-api/system/user/profile/avatar', //仅为示例，非真实的接口地址
+					// 	filePath: this.avatarfile.path,
+					// 	name: this.avatarfile.name,
+					// 	formData: {
+					// 		'avatarfile': this.avatarfile
+					// 	},
+					// 	header: {
+					// 		'authorization': this.$store.state.user.token
+					// 	},
+					// 	success: (uploadFileRes) => {
+					// 		console.log(uploadFileRes.data);
+					// 		this.avatarfile.path = config.baseUrl + uploadFileRes.data.imgUrl
+					// 	}
+					// });
+					let data = {
+						name: 'avatarfile',
+						filePath: this.imgFile.filePath,
+					}
+					uploadAvatar(data).then(uploadFileRes => {
+						if (uploadFileRes.code == 200) {
+							this.$store.commit('SET_USER_DATA', {
+								...this.$store.state.user.userData,
+								avatar: uploadFileRes.imgUrl
+							})
 						}
-					});
+					})
 				}
 				if (this.loginForm.nickName === "") {
 					this.$modal.showToast("请输入您的用户名")

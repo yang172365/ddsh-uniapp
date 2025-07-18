@@ -31,7 +31,7 @@
 		data() {
 			return {
 				version: getApp().globalData.config.appInfo.version,
-				avatar: this.$store.state.user.userData.avatar ? config.baseUrl + this.$store.state.user.userData.avatar : '/static/profile.jpg',
+				avatar: '',
 				menuList: [{
 						id: 1,
 						icon: 'icon-user',
@@ -86,6 +86,10 @@
 				})
 			}
 		},
+		onShow() {
+			this.avatar = this.$store.state.user.userData.avatar ? config.baseUrl + this.$store.state.user.userData
+				.avatar : '/static/profile.jpg'
+		},
 		computed: {
 			windowHeight() {
 				return uni.getSystemInfoSync().windowHeight - 50
@@ -98,7 +102,7 @@
 			changePassword() {
 				this.$tab.navigateTo('/pages/mine/edit/password')
 			},
-			
+
 			handleLogout() {
 				this.$modal.confirm('确定注销并退出系统吗？').then(() => {
 					this.$store.dispatch('LogOut').then(() => {
@@ -146,7 +150,7 @@
 				}
 			}
 		}
-		
+
 		.login-btn {
 			margin: 30rpx;
 			background-color: #FF7F00;
