@@ -1,93 +1,27 @@
 <template>
 	<view class="work-container">
-		<!-- 轮播图 -->
-		<!-- 		<uni-swiper-dot class="uni-swiper-dot-box" :info="data" :current="current" field="content">
-			<swiper class="swiper-box" :current="swiperDotIndex" @change="changeSwiper">
-				<swiper-item v-for="(item, index) in data" :key="index">
-					<view class="swiper-item" @click="clickBannerItem(item)">
-						<image :src="item.image" mode="aspectFill" :draggable="false" />
+		<!-- 系统管理标题 -->
+		<!-- <view class="section-title">系统管理</view> -->
+		
+		<!-- 宫格布局 -->
+		<view class="grid-layout">
+			<view 
+				class="grid-item"
+				v-for="(item, index) in gridList"
+				:key="index" 
+				@click="changeGrid(index)"
+			>
+				<view class="card">
+					<view class="icon-container">
+						<uni-icons 
+							:type="item.icon" 
+							size="80rpx" 
+							color="#333"
+						/>
 					</view>
-				</swiper-item>
-			</swiper>
-		</uni-swiper-dot> -->
-
-		<!-- 宫格组件 -->
-		<uni-section title="系统管理" type="line"></uni-section>
-		<view class="grid-body">
-			<uni-grid :column="4" :showBorder="false" @change="changeGrid">
-				<uni-grid-item>
-					<view class="grid-item-box">
-						<uni-icons type="person-filled" size="30"></uni-icons>
-						<text class="text">用户管理</text>
-					</view>
-				</uni-grid-item>
-				<uni-grid-item>
-					<view class="grid-item-box">
-						<uni-icons type="staff-filled" size="30"></uni-icons>
-						<text class="text">角色管理</text>
-					</view>
-				</uni-grid-item>
-				<uni-grid-item>
-					<view class="grid-item-box">
-						<uni-icons type="color" size="30"></uni-icons>
-						<text class="text">菜单管理</text>
-					</view>
-				</uni-grid-item>
-				<uni-grid-item>
-					<view class="grid-item-box">
-						<uni-icons type="settings-filled" size="30"></uni-icons>
-						<text class="text">部门管理</text>
-					</view>
-				</uni-grid-item>
-				<uni-grid-item>
-					<view class="grid-item-box">
-						<uni-icons type="heart-filled" size="30"></uni-icons>
-						<text class="text">岗位管理</text>
-					</view>
-				</uni-grid-item>
-				<uni-grid-item>
-					<view class="grid-item-box">
-						<uni-icons type="bars" size="30"></uni-icons>
-						<text class="text">字典管理</text>
-					</view>
-				</uni-grid-item>
-				<uni-grid-item>
-					<view class="grid-item-box">
-						<uni-icons type="gear-filled" size="30"></uni-icons>
-						<text class="text">参数设置</text>
-					</view>
-				</uni-grid-item>
-				<uni-grid-item>
-					<view class="grid-item-box">
-						<uni-icons type="chat-filled" size="30"></uni-icons>
-						<text class="text">通知公告</text>
-					</view>
-				</uni-grid-item>
-				<uni-grid-item>
-					<view class="grid-item-box">
-						<uni-icons type="wallet-filled" size="30"></uni-icons>
-						<text class="text">日志管理</text>
-					</view>
-				</uni-grid-item>
-				<uni-grid-item :index="10">
-					<view class="grid-item-box">
-						<uni-icons type="smallcircle-filled" size="30"></uni-icons>
-						<text class="text">基础数据</text>
-					</view>
-				</uni-grid-item>
-				<uni-grid-item :index="11">
-					<view class="grid-item-box">
-						<uni-icons type="smallcircle-filled" size="30"></uni-icons>
-						<text class="text">商户运维</text>
-					</view>
-				</uni-grid-item>
-				<uni-grid-item :index="12">
-					<view class="grid-item-box">
-						<uni-icons type="smallcircle-filled" size="30"></uni-icons>
-						<text class="text">商户订单管理</text>
-					</view>
-				</uni-grid-item>
-			</uni-grid>
+					<text class="item-text">{{ item.text }}</text>
+				</view>
+			</view>
 		</view>
 	</view>
 </template>
@@ -96,36 +30,30 @@
 	export default {
 		data() {
 			return {
-				current: 0,
-				swiperDotIndex: 0,
-				data: [{
-						image: '/static/images/banner/banner01.jpg'
-					},
-					{
-						image: '/static/images/banner/banner02.jpg'
-					},
-					{
-						image: '/static/images/banner/banner03.jpg'
-					}
+				// 宫格数据列表
+				gridList: [
+					{ icon: 'person-filled', text: '用户管理' },
+					{ icon: 'staff-filled', text: '角色管理' },
+					{ icon: 'color', text: '菜单管理' },
+					{ icon: 'settings-filled', text: '部门管理' },
+					{ icon: 'heart-filled', text: '岗位管理' },
+					{ icon: 'bars', text: '字典管理' },
+					{ icon: 'gear-filled', text: '参数设置' },
+					{ icon: 'chat-filled', text: '通知公告' },
+					{ icon: 'wallet-filled', text: '日志管理' },
+					{ icon: 'smallcircle-filled', text: '基础数据' },
+					{ icon: 'smallcircle-filled', text: '商户运维' },
+					{ icon: 'smallcircle-filled', text: '商户订单管理' }
 				]
 			}
 		},
 		methods: {
-			clickBannerItem(item) {
-				console.info(item)
-			},
-			changeSwiper(e) {
-				this.current = e.detail.current
-			},
-			changeGrid(e) {
-				let {
-					index
-				} = e.detail
-				if (index == 10 || index == 11) {
+			changeGrid(index) {
+				if (index == 9 || index == 10) { // 基础数据(9)、商户运维(10)
 					this.$tab.navigateTo(
-						'/pages/foundation/index?index=' + index
+						'/pages/foundation/index?index=' + (index + 1) // 原逻辑使用10、11索引
 					);
-				} else if (index == 12) {
+				} else if (index == 11) { // 商户订单管理(11)
 					this.$tab.navigateTo(
 						'/pages/ordercontrol/index'
 					);
@@ -137,78 +65,92 @@
 	}
 </script>
 
-<style lang="scss">
-	/* #ifndef APP-NVUE */
-	page {
+<style lang="scss" scoped>
+	.work-container {
+		padding: 30rpx 20rpx;
+		background-color: #f5f7fa;
+		min-height: 100vh;
+	}
+	
+	// 标题样式
+	.section-title {
+		font-size: 32rpx;
+		color: #333;
+		margin-bottom: 20rpx;
+		padding-left: 10rpx;
+		font-weight: 500;
+	}
+	
+	// 网格布局
+	.grid-layout {
 		display: flex;
-		flex-direction: column;
-		box-sizing: border-box;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 20rpx; // 网格间距
+	}
+	
+	// 网格项
+	.grid-item {
+		width: 23%; // 4列布局 (100% / 4 - 间距)
+	}
+	
+	// 卡片样式
+	.card {
 		background-color: #fff;
-		min-height: 100%;
-		height: auto;
-	}
-
-	view {
-		font-size: 14px;
-		line-height: inherit;
-	}
-
-	/* #endif */
-
-	.text {
-		text-align: center;
-		font-size: 26rpx;
-		margin-top: 10rpx;
-	}
-
-	.grid-item-box {
-		flex: 1;
-		/* #ifndef APP-NVUE */
+		border-radius: 16rpx;
+		box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+		padding: 20rpx;
 		display: flex;
-		/* #endif */
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		padding: 15px 0;
-	}
-
-	.uni-margin-wrap {
-		width: 690rpx;
-		width: 100%;
-		;
-	}
-
-	.swiper {
-		height: 300rpx;
-	}
-
-	.swiper-box {
-		height: 150px;
-	}
-
-	.swiper-item {
-		/* #ifndef APP-NVUE */
-		display: flex;
-		/* #endif */
-		flex-direction: column;
-		justify-content: center;
-		align-items: center;
-		color: #fff;
-		height: 300rpx;
-		line-height: 300rpx;
-	}
-
-	@media screen and (min-width: 500px) {
-		.uni-swiper-dot-box {
-			width: 400px;
-			/* #ifndef APP-NVUE */
-			margin: 0 auto;
-			/* #endif */
-			margin-top: 8px;
+		height: 220rpx;
+		transition: all 0.2s ease;
+		
+		&:hover {
+			box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.12);
+			transform: translateY(-2rpx);
 		}
-
-		.image {
-			width: 100%;
+		
+		&:active {
+			box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.1);
+			transform: translateY(1rpx);
+		}
+	}
+	
+	// 图标容器
+	.icon-container {
+		width: 120rpx;
+		height: 120rpx;
+		border-radius: 50%;
+		background-color: #f5f7fa;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 16rpx;
+	}
+	
+	// 文本样式
+	.item-text {
+		color: #333;
+		font-size: 26rpx;
+		text-align: center;
+		word-break: break-all;
+		line-height: 1.4;
+	}
+	
+	// 适配不同屏幕宽度
+	@media screen and (max-width: 375px) {
+		.grid-item {
+			width: 22%;
+		}
+		
+		.card {
+			height: 200rpx;
+		}
+		
+		.uni-icons {
+			size: 70rpx !important;
 		}
 	}
 </style>

@@ -1181,6 +1181,7 @@
 		height: auto;
 		background-color: #fff;
 		padding-bottom: 30rpx;
+		margin-bottom: -40rpx;
 
 		.cardtop {
 			width: 100%;
