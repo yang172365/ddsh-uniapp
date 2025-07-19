@@ -1414,7 +1414,7 @@
 		}
 	}
 
-	.tidyboxB {
+	.tidyboxA {
 		padding: 20rpx 30rpx;
 		box-sizing: border-box;
 		width: 80vw;
