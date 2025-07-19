@@ -39,7 +39,7 @@
 										<view class="specsMerchantName">
 											{{ type!=100? (type!=4? item.startNodeName:item.endNodeName):(stype==1? item.startNodeName:item.endNodeName)}}
 										</view>
-										<view class="" style="color: #000;" v-if="item.orderCount">
+										<view class="" style="color: #ff8428;" v-if="item.orderCount">
 											共{{item.orderCount}}单
 										</view>
 									</view>
@@ -97,7 +97,7 @@
 									</view>
 									<view class="reachboxinside" @click.stop=" arrClickB(index,indexa,indexb,itemb)">
 										<view class="itedis">
-											<view class="" style="color: #000;font-size: 30rpx;margin-bottom: 10rpx;">
+											<view class="" style="color: #ff8428;font-size: 30rpx;margin-bottom: 10rpx;">
 												{{type!=100? (type!=4? itemb.endNodeName:itemb.startNodeName):(stype==1? itemb.endNodeName:itemb.startNodeName)}}
 											</view>
 											<view class="" style="color: #000;font-size: 30rpx;"
@@ -1926,6 +1926,7 @@
 			justify-content: center;
 			text-align: center;
 			line-height: 1.5;
+			
 
 		}
 
@@ -2149,6 +2150,7 @@
 		font-size: 30rpx;
 		padding: 0rpx 10rpx;
 		color: #ff8428;
+		border:0.25rem solid #a25e2b;
 
 		.itedisbox {
 			display: flex;

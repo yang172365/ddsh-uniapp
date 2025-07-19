@@ -5,10 +5,14 @@
 				@click="fulterClick(1)" color='#ff7f00'></u-button>
 			<orderfilteringbut @findsu="findsu" style="width: 30%;margin-top: 30rpx;" />
 			<view style="display: flex;margin-top: 30rpx;" v-if="type==2">
-				<h3 style="margin-right: 20rpx;">全部</h3>
+				<h3 :class="{'active-text':!isSelf }" style="margin-right: 20rpx;">全部
+				<span v-if="!isSelf" class="underline-animation"></span>
+				</h3>
 				<u-switch v-model="isSelf" asyncChange activeColor="#e52309" size="22"
 					@change="isSelfChange"></u-switch>
-				<h3 style="margin-left: 20rpx;">个人</h3>
+				<h3 :class="{'active-text': isSelf }" style="margin-left: 20rpx;">个人
+				<span v-if="isSelf" class="underline-animation"></span>
+				</h3>
 			</view>
 		</view>
 		<scroll-view class="listscroll" scroll-y="true" :show-scrollbar="false" scroll-with-animation
@@ -919,6 +923,51 @@
 </script>
 
 <style lang="scss" scoped>
+	.active-text{
+		position: relative;
+	}
+	
+	.underline-animation{
+		position: absolute;
+		bottom:-5px;
+		left: 0;
+		width: 100%;
+		height: 2px;
+		background-color: #e52309;
+		animation:underlineAppear 0.3s ease-in-out;
+	}
+	
+	@keyframes underlineApper {
+		from{
+			width:0;
+		}
+		to{
+			width: 100%;
+		}
+	}
+	
+	.active-text{
+		position: relative;
+	}
+	
+	.underline-animation{
+		position: absolute;
+		bottom: -5px;
+		left: 0;
+		width: 100%;
+		height: 2px;
+		background-color: #e52309;
+		animation: underlineAppear 0.3s ease-in-out;
+	}
+	
+	@keyframes underlineApper{
+		from{
+			width: 0;
+		}
+		to{
+			width: 100%;
+		}
+	}
 	.container {
 		display: flex;
 		flex-direction: column;
