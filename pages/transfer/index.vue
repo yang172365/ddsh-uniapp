@@ -188,7 +188,7 @@
 											</view>
 											<view class="bu-list" v-if="checkPermi(['shddzzwzqh','shddzzdhcz'])">
 												<u-checkbox-group v-model="itemd.checkboxValue" placement="column"
-													v-if="type!=100" @change="checkboxChange">
+													v-if="type!=100 && type!=3" @change="checkboxChange">
 													<u-checkbox activeColor="#e52309"
 														:customStyle="{marginBottom: '8px'}">
 													</u-checkbox>
@@ -198,11 +198,11 @@
 														查看配送信息
 													</view>
 													<view class="bu-l" @click.stop="positionChange(itemd,false)"
-														v-if="checkPermi(['shddzzwzqh'])" style="margin-left: 10rpx;">
+														v-if="checkPermi(['shddzzwzqh']) && type==4" style="margin-left: 10rpx;">
 														位置切换
 													</view>
 													<view class="bu-l" @click.stop="positionChange(itemd,true)"
-														v-if="checkPermi(['shddzzdhcz'])" style="margin-left: 10rpx;">
+														v-if="checkPermi(['shddzzdhcz']) && type==3" style="margin-left: 10rpx;">
 														确认到货
 													</view>
 												</view>

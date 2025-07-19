@@ -5,6 +5,7 @@
   export default {
     onLaunch: function() {
       this.initApp()
+	  uni.hideTabBar();
     },
     methods: {
       // 初始化应用
@@ -38,4 +39,5 @@
   ::v-deep uni-modal{
 	z-index: 10076 !important;
   }
+
 </style>

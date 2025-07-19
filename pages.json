@@ -14,7 +14,7 @@
 	}, {
 		"path": "pages/index",
 		"style": {
-			"navigationBarTitleText": "地道生活"
+			"navigationBarTitleText": "经营数据"
 		}
 	}, {
 		"path": "pages/work/index",

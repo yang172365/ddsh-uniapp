@@ -1,52 +1,55 @@
 <template>
-	<view class="mine-container" :style="{height: `${windowHeight}px`}">
-		<view class="header-section">
-			<view class="flex padding justify-between">
-				<view class="flex align-center user-flex">
-					<image :src="avatar" class="cu-avatar xl round" mode="widthFix">
-					</image>
-					<view class="user-info">
-						<view class="u_title">
-							{{ name }}
-						</view>
-						<view class="u_text">
-							{{ phonenumber }}
+	<view class="">
+		<view class="mine-container" :style="{height: `${windowHeight}px`}">
+			<view class="header-section">
+				<view class="flex padding justify-between">
+					<view class="flex align-center user-flex">
+						<image :src="avatar" class="cu-avatar xl round" mode="widthFix">
+						</image>
+						<view class="user-info">
+							<view class="u_title">
+								{{ name }}
+							</view>
+							<view class="u_text">
+								{{ phonenumber }}
+							</view>
 						</view>
 					</view>
-				</view>
-				<view class="flex align-center" @click="changeUser">
-					<view class="iconfont icon-setting" style="font-size: 50rpx;"></view>
-				</view>
-			</view>
-			<view class="user-list">
-				<view v-for="item in userList" :key="item.id" @click="changeMe(item.url)">
-					<view>{{item.data}}</view>
-					<text>{{item.text}}</text>
-				</view>
-			</view>
-		</view>
-
-		<view class="content-section">
-			<view class="menu-list">
-				<view class="list-cell menu-title">我的服务</view>
-				<view v-for="item in menuList" :key="item.id" class="list-cell list-cell-arrow"
-					@click="handleToEditInfo(item.page, item.id)">
-					<view class="menu-item-box">
-						<image :src="item.icon" ></image>
-						<!-- <view class="iconfont menu-icon" :class="item.icon"></view> -->
-						<view>{{item.name}}</view>
+					<view class="flex align-center" @click="changeUser">
+						<view class="iconfont icon-setting" style="font-size: 50rpx;"></view>
 					</view>
 				</view>
-				<view class="list-cell list-cell-arrow" @click="handleLogout">
-					<view class="menu-item-box">
-						<image src="/static/images/tcdl.png" mode=""></image>
-						<!-- <view class="iconfont menu-icon icon-setting"></view> -->
-						<view>退出登录</view>
+				<view class="user-list">
+					<view v-for="item in userList" :key="item.id" @click="changeMe(item.url)">
+						<view>{{item.data}}</view>
+						<text>{{item.text}}</text>
 					</view>
 				</view>
 			</view>
 
+			<view class="content-section">
+				<view class="menu-list">
+					<view class="list-cell menu-title">我的服务</view>
+					<view v-for="item in menuList" :key="item.id" class="list-cell list-cell-arrow"
+						@click="handleToEditInfo(item.page, item.id)">
+						<view class="menu-item-box">
+							<image :src="item.icon"></image>
+							<!-- <view class="iconfont menu-icon" :class="item.icon"></view> -->
+							<view>{{item.name}}</view>
+						</view>
+					</view>
+					<view class="list-cell list-cell-arrow" @click="handleLogout">
+						<view class="menu-item-box">
+							<image src="/static/images/tcdl.png" mode=""></image>
+							<!-- <view class="iconfont menu-icon icon-setting"></view> -->
+							<view>退出登录</view>
+						</view>
+					</view>
+				</view>
+
+			</view>
 		</view>
+		<CustomTabBar :current="2" />
 	</view>
 </template>
 
@@ -58,6 +61,7 @@
 	import {
 		getCustomerInfo,
 	} from "@/api/system/userOrder"
+	import CustomTabBar from '@/components/CustomTabBar.vue';
 	export default {
 		data() {
 			return {
@@ -102,12 +106,12 @@
 					text: '优惠金卡',
 					data: 0,
 					url: '/pages/mine/discounted/index'
-				},{
+				}, {
 					id: 5,
 					text: '粉丝数量',
 					data: 0,
 					url: '/pages/mine/fans/FansList'
-				} ]
+				}]
 			}
 		},
 		mounted() {
@@ -115,12 +119,15 @@
 				console.log(res, 'userClass 1')
 			})
 		},
+		components: {
+			CustomTabBar
+		},
 		onLoad() {
-			getCustomerInfo().then(res=>{
-				console.log('res',res);
-				if(res.code==200){
-					this.userList[0].data=res.data.discountGoldCnt
-					this.userList[1].data=res.data.fansCnt
+			getCustomerInfo().then(res => {
+				console.log('res', res);
+				if (res.code == 200) {
+					this.userList[0].data = res.data.discountGoldCnt
+					this.userList[1].data = res.data.fansCnt
 				}
 			})
 		},
@@ -234,6 +241,7 @@
 				// margin: 30rpx 0;
 				padding: 20rpx 30rpx;
 				font-size: 30rpx;
+
 				>view {
 					display: flex;
 					flex-direction: column;
@@ -272,7 +280,8 @@
 			.menu-list {
 				background-color: #fff;
 				border-radius: 30rpx;
-				image{
+
+				image {
 					margin-right: 10rpx;
 					width: 35rpx;
 					height: 35rpx;
