@@ -342,6 +342,7 @@
 											uni.$emit('refreshPreviousPage', {
 												data: ress
 											});
+											
 										}
 									});
 

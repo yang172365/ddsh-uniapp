@@ -1,5 +1,5 @@
 // 应用全局配置
-module.exports = {
+export default {
 	// baseUrl: 'https://vue.ruoyi.vip/prod-api',
 	// baseUrl: 'http://192.168.10.3:20005/prod-api',
 	// baseUrl: 'https://paysz.hzqiyun.com/prod-api',

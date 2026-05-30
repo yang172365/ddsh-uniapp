@@ -57,8 +57,7 @@
 					<view class="spec" v-for="val in item.specsList" :key="val.id">
 						<view class="text">
 							<view class="data">
-								<!-- <image :src="val.image" mode="widthFix" @click="handleGoodsDetail(item, 2, val.id)"> -->
-								</image>
+								<!-- <image :src="val.image" mode="widthFix" @click="handleGoodsDetail(item, 2, val.id)"></image> -->
 								<view class="left">
 									<view>
 										<text :class="

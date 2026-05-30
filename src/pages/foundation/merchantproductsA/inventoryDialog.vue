@@ -17,7 +17,7 @@
 				</view>
 				<view class="inp">
 					规格:
-					<u--input style="margin-top: 10rpx;" v-model="queryupdate.specsNum + queryupdate.unitName" disabled
+					<u--input style="margin-top: 10rpx;" :value="queryupdate.specsNum + queryupdate.unitName" disabled
 						placeholder="请填写规格" border="surround"></u--input>
 				</view>
 				<view class="inp">
